@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Security Tooling — SecOps Center{% endblock %}
+
+{% block content %}
+<div class="mb-4 d-flex align-items-end justify-content-between">
+  <div>
+    <h4 class="fw-bold mb-0" style="color:var(--soc-text);">Security Tooling</h4>
+    <small style="color:var(--soc-text-muted);">{{ all_tools|length }} tool{{ all_tools|length|pluralize }} available</small>
+  </div>
+</div>
+
+{% for category, tools in tool_groups %}
+<div class="mb-4">
+  <h6 class="text-uppercase fw-semibold mb-3" style="color:var(--soc-text-muted);font-size:0.72rem;letter-spacing:0.08em;">
+    {{ category }}
+  </h6>
+  <div class="row g-3">
+    {% for tool in tools %}
+      {% include "dashboard/_tool_card.html" %}
+    {% endfor %}
+  </div>
+</div>
+{% empty %}
+<p class="small" style="color:var(--soc-text-muted);">No tools registered.</p>
+{% endfor %}
+
+{% for tool in all_tools %}
+  {% include "dashboard/_tool_modal.html" %}
+{% endfor %}
+{% endblock %}
+
+{% block extra_js %}
+<script>const CSRF = "{{ csrf_token }}";</script>
+<script src="{% static 'dashboard/tools.js' %}"></script>
+{% endblock %}

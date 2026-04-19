@@ -1,0 +1,23 @@
+<div class="col-sm-6 col-xl-4">
+  <div class="card h-100" style="border-radius:10px;border:1px solid var(--soc-border);cursor:pointer;"
+       data-bs-toggle="modal" data-bs-target="#modal-{{ tool.slug }}">
+    <div class="card-body p-4">
+      <div class="d-flex align-items-start justify-content-between mb-3">
+        <div class="d-flex align-items-center justify-content-center"
+             style="width:40px;height:40px;border-radius:8px;background:color-mix(in srgb,var(--soc-accent) 12%,transparent);">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+               fill="none" stroke="var(--soc-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/>
+          </svg>
+        </div>
+        <span class="badge{% if tool.destructive %} text-warning{% endif %}"
+              style="background:color-mix(in srgb,var(--soc-accent) 15%,transparent);color:var(--soc-accent);font-size:0.7rem;font-weight:600;border-radius:4px;padding:3px 8px;">
+          {% if tool.destructive %}DESTRUCTIVE{% else %}AVAILABLE{% endif %}
+        </span>
+      </div>
+      <h6 class="fw-bold mb-1" style="color:var(--soc-text);">{{ tool.title }}</h6>
+      <p class="small mb-0" style="color:var(--soc-text-muted);">{{ tool.description }}</p>
+    </div>
+  </div>
+</div>

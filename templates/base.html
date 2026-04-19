@@ -1,0 +1,95 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}SecOps Center{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'bootstrap/css/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/themes.css' %}">
+  <script src="{% static 'js/theme.js' %}"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+    .navbar-brand svg { flex-shrink: 0; }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg px-3 px-lg-4" style="height:56px;">
+  <a class="navbar-brand d-flex align-items-center gap-2 fw-bold me-4 text-decoration-none" href="{% url 'dashboard:index' %}">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+         fill="none" stroke="var(--soc-accent)" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+    </svg>
+    <span style="font-size:0.95rem;">SecOps Center</span>
+  </a>
+
+  <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+
+  <div class="collapse navbar-collapse" id="navMain">
+    <ul class="navbar-nav me-auto gap-1">
+      {% if user.is_authenticated %}
+      <li class="nav-item">
+        <a class="nav-link small" href="{% url 'dashboard:index' %}">Dashboard</a>
+      </li>
+      {% if user.is_staff %}
+      <li class="nav-item">
+        <a class="nav-link small" href="{% url 'soc_admin:index' %}">Analytics</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link small" href="{% url 'soc_admin:logs' %}">Audit</a>
+      </li>
+      {% endif %}
+      {% endif %}
+    </ul>
+
+    <ul class="navbar-nav align-items-center gap-2 ms-auto">
+      <!-- Theme switcher -->
+      <li class="nav-item dropdown">
+        <a class="nav-link small dropdown-toggle" href="#" data-bs-toggle="dropdown">Theme</a>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item small" href="#" data-theme-choice="light">Light</a></li>
+          <li><a class="dropdown-item small" href="#" data-theme-choice="dark">Dark</a></li>
+          <li><a class="dropdown-item small" href="#" data-theme-choice="cyberpunk">Cyberpunk</a></li>
+          <li><a class="dropdown-item small" href="#" data-theme-choice="ocean">Ocean</a></li>
+          <li><a class="dropdown-item small" href="#" data-theme-choice="sunset">Sunset</a></li>
+        </ul>
+      </li>
+
+      {% if user.is_authenticated %}
+      <li class="nav-item">
+        <span class="navbar-text small" style="color:var(--soc-text-muted);">{{ user.username }}</span>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link small" href="{% url 'accounts:logout' %}">Logout</a>
+      </li>
+      {% else %}
+      <li class="nav-item">
+        <a class="nav-link small" href="{% url 'accounts:login' %}">Login</a>
+      </li>
+      {% endif %}
+    </ul>
+  </div>
+</nav>
+
+<div class="container-fluid py-4 px-4">
+  {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show py-2 small" role="alert">
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</div>
+
+<script src="{% static 'bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}SecOps Center — Sign In{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-center" style="min-height: 80vh;">
+  <div style="width: 100%; max-width: 420px;">
+
+    <!-- Icon + heading -->
+    <div class="text-center mb-4">
+      <div class="d-inline-flex align-items-center justify-content-center mb-3"
+           style="width:64px;height:64px;border-radius:16px;
+                  background-color:var(--soc-surface);
+                  border:1.5px solid var(--soc-accent);
+                  box-shadow:0 0 18px color-mix(in srgb, var(--soc-accent) 30%, transparent);">
+        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24"
+             fill="none" stroke="var(--soc-accent)" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+      </div>
+      <h3 class="fw-bold mb-1" style="color:var(--soc-text);">SecOps Center</h3>
+      <p class="mb-0 small" style="color:var(--soc-text-muted);">
+        Authenticate to access security operations tooling
+      </p>
+    </div>
+
+    <!-- Card -->
+    <div style="background-color:var(--soc-surface);border-radius:12px;padding:2rem;">
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold small" style="color:var(--soc-text);">Username</label>
+          <input type="text" name="username" id="id_username" autocomplete="username"
+                 class="form-control{% if form.username.errors %} is-invalid{% endif %}"
+                 placeholder="Enter username"
+                 {% if form.username.value %}value="{{ form.username.value }}"{% endif %}
+                 style="padding:0.65rem 0.85rem;border-radius:8px;">
+          {% for error in form.username.errors %}
+          <div class="invalid-feedback">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label fw-semibold small" style="color:var(--soc-text);">
+            Password{% if form.password.errors %}<span style="color:#ef4444;">*</span>{% endif %}
+          </label>
+          <input type="password" name="password" id="id_password" autocomplete="current-password"
+                 class="form-control{% if form.password.errors %} is-invalid{% endif %}"
+                 placeholder="Enter password"
+                 style="padding:0.65rem 0.85rem;border-radius:8px;">
+          {% for error in form.password.errors %}
+          <div class="invalid-feedback">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger py-2 small mb-3">
+          {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="d-grid">
+          <button type="submit" class="btn btn-soc-primary fw-bold"
+                  style="padding:0.7rem;border-radius:8px;font-size:1rem;">
+            Sign In
+          </button>
+        </div>
+      </form>
+
+      <div class="text-center mt-3">
+        <a href="{% url 'accounts:forgot_password' %}" class="small text-decoration-none"
+           style="color:var(--soc-text-muted);">
+          Forgot password?
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,267 @@
+/* ============================================================
+   SOC Portal — Theme System
+   Applied via data-theme attribute on <html>
+   ============================================================ */
+
+/* ---------- Light (default Bootstrap) ---------- */
+[data-theme="light"] {
+  --soc-bg: #f8f9fa;
+  --soc-surface: #ffffff;
+  --soc-text: #212529;
+  --soc-text-muted: #6c757d;
+  --soc-accent: #0d6efd;
+  --soc-accent-hover: #0b5ed7;
+  --soc-border: #dee2e6;
+  --soc-navbar-bg: #343a40;
+  --soc-navbar-text: #ffffff;
+  --soc-card-header: #0d6efd;
+  --soc-card-header-text: #ffffff;
+  --soc-modal-bg: #ffffff;
+  --soc-input-bg: #ffffff;
+  --soc-input-text: #212529;
+  --soc-badge-bg: #0d6efd;
+}
+
+/* ---------- Dark ---------- */
+[data-theme="dark"] {
+  --soc-bg: #0a0a0a;
+  --soc-surface: #161616;
+  --soc-surface-2: #1e1e1e;
+  --soc-text: #f0f0f0;
+  --soc-text-muted: #6b7280;
+  --soc-accent: #00d47e;
+  --soc-accent-hover: #00b86b;
+  --soc-accent-text: #000000;
+  --soc-border: #242424;
+  --soc-navbar-bg: #0f0f0f;
+  --soc-navbar-text: #f0f0f0;
+  --soc-card-header: #1a1a1a;
+  --soc-card-header-text: #f0f0f0;
+  --soc-modal-bg: #161616;
+  --soc-input-bg: #222222;
+  --soc-input-text: #f0f0f0;
+  --soc-input-placeholder: #4b5563;
+  --soc-badge-bg: #00d47e;
+  --soc-badge-text: #000000;
+  --soc-sidebar-bg: #0f0f0f;
+  --soc-sidebar-active: #00d47e;
+}
+
+/* ---------- Cyberpunk ---------- */
+[data-theme="cyberpunk"] {
+  --soc-bg: #0a0a0f;
+  --soc-surface: #0f0f1a;
+  --soc-text: #e0ffe0;
+  --soc-text-muted: #00cc88;
+  --soc-accent: #00ff99;
+  --soc-accent-hover: #00ccaa;
+  --soc-border: #003333;
+  --soc-navbar-bg: #050510;
+  --soc-navbar-text: #00ff99;
+  --soc-card-header: #003322;
+  --soc-card-header-text: #00ff99;
+  --soc-modal-bg: #0f0f1a;
+  --soc-input-bg: #0a1520;
+  --soc-input-text: #00ff99;
+  --soc-badge-bg: #006644;
+}
+
+/* ---------- Ocean ---------- */
+[data-theme="ocean"] {
+  --soc-bg: #0a1628;
+  --soc-surface: #0d1f3c;
+  --soc-text: #cce8ff;
+  --soc-text-muted: #7ab8d4;
+  --soc-accent: #00b4d8;
+  --soc-accent-hover: #48cae4;
+  --soc-border: #1a3a5c;
+  --soc-navbar-bg: #060e1c;
+  --soc-navbar-text: #cce8ff;
+  --soc-card-header: #023e8a;
+  --soc-card-header-text: #cce8ff;
+  --soc-modal-bg: #0d1f3c;
+  --soc-input-bg: #0a1628;
+  --soc-input-text: #cce8ff;
+  --soc-badge-bg: #023e8a;
+}
+
+/* ---------- Sunset ---------- */
+[data-theme="sunset"] {
+  --soc-bg: #12001f;
+  --soc-surface: #1a0030;
+  --soc-text: #ffe0cc;
+  --soc-text-muted: #cc8855;
+  --soc-accent: #ff6b35;
+  --soc-accent-hover: #ff8c42;
+  --soc-border: #3a0055;
+  --soc-navbar-bg: #0a0015;
+  --soc-navbar-text: #ffe0cc;
+  --soc-card-header: #6a0572;
+  --soc-card-header-text: #ffe0cc;
+  --soc-modal-bg: #1a0030;
+  --soc-input-bg: #12001f;
+  --soc-input-text: #ffe0cc;
+  --soc-badge-bg: #6a0572;
+}
+
+/* ============================================================
+   Global token application
+   ============================================================ */
+body {
+  background-color: var(--soc-bg) !important;
+  color: var(--soc-text) !important;
+}
+
+.soc-surface {
+  background-color: var(--soc-surface) !important;
+  border-color: var(--soc-border) !important;
+  color: var(--soc-text) !important;
+}
+
+.navbar {
+  background-color: var(--soc-navbar-bg) !important;
+}
+
+.navbar .nav-link,
+.navbar-brand,
+.navbar .navbar-text {
+  color: var(--soc-navbar-text) !important;
+}
+
+.navbar .nav-link:hover {
+  color: var(--soc-accent) !important;
+}
+
+.card {
+  background-color: var(--soc-surface) !important;
+  border-color: var(--soc-border) !important;
+  color: var(--soc-text) !important;
+}
+
+.card-header.soc-card-header {
+  background-color: var(--soc-card-header) !important;
+  color: var(--soc-card-header-text) !important;
+  border-color: var(--soc-border) !important;
+}
+
+.modal-content {
+  background-color: var(--soc-modal-bg) !important;
+  border-color: var(--soc-border) !important;
+  color: var(--soc-text) !important;
+}
+
+.modal-header {
+  border-color: var(--soc-border) !important;
+}
+
+.modal-footer {
+  border-color: var(--soc-border) !important;
+}
+
+.form-control,
+.form-select {
+  background-color: var(--soc-input-bg) !important;
+  color: var(--soc-input-text) !important;
+  border-color: var(--soc-border) !important;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--soc-accent) !important;
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--soc-accent) 25%, transparent) !important;
+}
+
+.btn-soc-primary {
+  background-color: var(--soc-accent) !important;
+  border-color: var(--soc-accent) !important;
+  color: var(--soc-accent-text, #000) !important;
+  font-weight: 600;
+}
+
+.btn-soc-primary:hover {
+  background-color: var(--soc-accent-hover) !important;
+  border-color: var(--soc-accent-hover) !important;
+}
+
+.text-muted {
+  color: var(--soc-text-muted) !important;
+}
+
+.border,
+.border-top,
+.border-bottom,
+.border-start,
+.border-end {
+  border-color: var(--soc-border) !important;
+}
+
+.table {
+  color: var(--soc-text) !important;
+  border-color: var(--soc-border) !important;
+}
+
+.table td,
+.table th {
+  border-color: var(--soc-border) !important;
+}
+
+.dropdown-menu {
+  background-color: var(--soc-surface) !important;
+  border-color: var(--soc-border) !important;
+}
+
+.dropdown-item {
+  color: var(--soc-text) !important;
+}
+
+.dropdown-item:hover {
+  background-color: var(--soc-accent) !important;
+  color: #000 !important;
+}
+
+.badge-soc {
+  background-color: var(--soc-badge-bg) !important;
+  color: var(--soc-badge-text, #fff) !important;
+}
+
+/* Dark theme: placeholder text */
+[data-theme="dark"] .form-control::placeholder,
+[data-theme="dark"] .form-select::placeholder {
+  color: var(--soc-input-placeholder) !important;
+}
+
+/* Dark theme: card header uses subtle dark, not blue */
+[data-theme="dark"] .card-header.soc-card-header {
+  background-color: var(--soc-card-header) !important;
+  border-bottom: 1px solid var(--soc-border) !important;
+}
+
+/* Dark theme: navbar bottom border accent line */
+[data-theme="dark"] .navbar {
+  border-bottom: 1px solid var(--soc-border) !important;
+}
+
+/* Dark theme: active nav link gets green */
+[data-theme="dark"] .navbar .nav-link.active,
+[data-theme="dark"] .navbar .nav-link:focus {
+  color: var(--soc-accent) !important;
+}
+
+/* Dark theme: table striping */
+[data-theme="dark"] .table-hover tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.03) !important;
+}
+
+/* Dark theme: modal close button */
+[data-theme="dark"] .btn-close {
+  filter: invert(1);
+}
+
+/* Cyberpunk glow effect */
+[data-theme="cyberpunk"] .card {
+  box-shadow: 0 0 8px color-mix(in srgb, var(--soc-accent) 20%, transparent);
+}
+
+[data-theme="cyberpunk"] .btn-soc-primary {
+  text-shadow: 0 0 6px var(--soc-accent);
+}

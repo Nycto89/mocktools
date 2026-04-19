@@ -1,0 +1,47 @@
+<div class="modal fade" id="modal-{{ tool.slug }}" tabindex="-1">
+  <div class="modal-dialog{% if not tool.form_schema %} modal-lg{% endif %}">
+    <div class="modal-content" style="border-radius:12px;border:1px solid var(--soc-border);">
+      <div class="modal-header" style="border-bottom:1px solid var(--soc-border);">
+        <h6 class="modal-title fw-bold">{{ tool.title }}</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        {% if tool.modal_template %}
+          {% include tool.modal_template %}
+        {% else %}
+          {% with schema=tool.form_schema %}
+            {% for field in schema.fields %}
+              {% include "dashboard/_form_field.html" with field=field slug=tool.slug %}
+            {% endfor %}
+
+            <div class="d-grid mb-3">
+              <button class="btn btn-soc-primary" style="border-radius:8px;"
+                      onclick="runToolGeneric('{{ tool.slug }}', '{{ schema.result_key }}')">
+                {{ schema.submit_label }}
+              </button>
+            </div>
+
+            <label class="form-label small fw-semibold">Result</label>
+            <div class="d-flex gap-2 align-items-center">
+              {% if schema.result_widget == "textarea" %}
+                <textarea id="result-{{ tool.slug }}" class="form-control font-monospace small"
+                          rows="5" readonly style="border-radius:8px;"></textarea>
+              {% elif schema.result_widget == "html" %}
+                <div id="result-{{ tool.slug }}" class="w-100"></div>
+              {% else %}
+                <input type="text" id="result-{{ tool.slug }}"
+                       class="form-control font-monospace small" readonly
+                       placeholder="Click {{ schema.submit_label }}…" style="border-radius:8px;">
+              {% endif %}
+              {% if schema.copyable and schema.result_widget != "html" %}
+                <button class="btn btn-sm flex-shrink-0"
+                        style="color:var(--soc-text-muted);border:1px solid var(--soc-border);border-radius:8px;white-space:nowrap;"
+                        onclick="copyText('result-{{ tool.slug }}')">Copy</button>
+              {% endif %}
+            </div>
+          {% endwith %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>

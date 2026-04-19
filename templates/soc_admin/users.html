@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Users — SOC Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold mb-0">User Management</h2>
+    <small style="color:var(--soc-text-muted)">{{ users|length }} user(s)</small>
+  </div>
+  <a href="{% url 'soc_admin:index' %}" class="btn btn-soc-primary ms-auto">Back to Dashboard</a>
+</div>
+
+<div class="card soc-surface">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Staff</th>
+            <th>Active</th>
+            <th>Joined</th>
+            <th>Last Login</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td>{{ u.username }}</td>
+            <td class="small">{{ u.email|default:"—" }}</td>
+            <td>{% if u.is_staff %}<span class="badge badge-soc">staff</span>{% endif %}</td>
+            <td>
+              {% if u.is_active %}
+                <span class="badge bg-success">active</span>
+              {% else %}
+                <span class="badge bg-danger">inactive</span>
+              {% endif %}
+            </td>
+            <td class="small">{{ u.date_joined|date:"Y-m-d" }}</td>
+            <td class="small">{{ u.last_login|date:"Y-m-d H:i"|default:"never" }}</td>
+            <td>
+              {% if u != request.user %}
+              <form method="post" action="{% url 'soc_admin:toggle_user' u.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm {% if u.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                  {% if u.is_active %}Deactivate{% else %}Activate{% endif %}
+                </button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="text-center py-3" style="color:var(--soc-text-muted)">No users found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

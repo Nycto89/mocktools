@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Activity Logs — SOC Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold mb-0">Activity Logs</h2>
+    <small style="color:var(--soc-text-muted)">Showing up to 500 results</small>
+  </div>
+  <a href="{% url 'soc_admin:index' %}" class="btn btn-soc-primary ms-auto">Back to Dashboard</a>
+</div>
+
+<!-- Filters -->
+<div class="card soc-surface mb-4">
+  <div class="card-body">
+    <form method="get" class="row g-3 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small">Action Type</label>
+        <select name="action_type" class="form-select form-select-sm">
+          <option value="">All</option>
+          {% for value, label in action_types %}
+          <option value="{{ value }}" {% if filter_action_type == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small">Username</label>
+        <input type="text" name="username" class="form-control form-control-sm"
+               value="{{ filter_username }}" placeholder="Filter by username...">
+      </div>
+      <div class="col-md-4">
+        <button type="submit" class="btn btn-soc-primary btn-sm w-100">Apply Filter</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card soc-surface">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-sm mb-0">
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>User</th>
+            <th>Action</th>
+            <th>Tool</th>
+            <th>Detail</th>
+            <th>IP</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in logs %}
+          <tr>
+            <td class="small text-nowrap">{{ log.timestamp|date:"Y-m-d H:i:s" }}</td>
+            <td class="small">{{ log.user.username|default:"—" }}</td>
+            <td><span class="badge badge-soc">{{ log.action_type }}</span></td>
+            <td class="small">{{ log.tool_name|default:"—" }}</td>
+            <td class="small" style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"
+                title="{{ log.detail }}">{{ log.detail|default:"—" }}</td>
+            <td class="small">{{ log.ip_address|default:"—" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center py-3" style="color:var(--soc-text-muted)">No logs match the filter.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

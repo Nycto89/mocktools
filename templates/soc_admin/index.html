@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Admin Panel — SOC Portal{% endblock %}
+{% block extra_head %}
+<script src="{% static 'chartjs/chart.min.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <h2 class="fw-bold mb-0">Admin Panel</h2>
+    <small style="color:var(--soc-text-muted);">Security Operations Metrics</small>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'soc_admin:users' %}" class="btn btn-soc-primary">Manage Users</a>
+    <a href="{% url 'soc_admin:logs' %}" class="btn btn-soc-primary">Activity Logs</a>
+  </div>
+</div>
+
+<!-- Summary cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card soc-surface text-center py-3">
+      <div class="fs-2 fw-bold" style="color:var(--soc-accent)">{{ total_users }}</div>
+      <div class="small" style="color:var(--soc-text-muted)">Total Users</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card soc-surface text-center py-3">
+      <div class="fs-2 fw-bold" style="color:var(--soc-accent)">{{ total_logs }}</div>
+      <div class="small" style="color:var(--soc-text-muted)">Total Events</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card soc-surface text-center py-3">
+      <div class="fs-2 fw-bold" style="color:var(--soc-accent)">{{ active_users|length }}</div>
+      <div class="small" style="color:var(--soc-text-muted)">Active Users (30d)</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card soc-surface text-center py-3">
+      <div class="fs-2 fw-bold" style="color:var(--soc-accent)">{{ failed_logins_total }}</div>
+      <div class="small" style="color:var(--soc-text-muted)">Failed Logins (7d)</div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts row -->
+<div class="row g-4 mb-4">
+  <div class="col-md-6">
+    <div class="card soc-surface">
+      <div class="card-header soc-card-header">Tool Usage</div>
+      <div class="card-body">
+        <canvas id="toolChart" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card soc-surface">
+      <div class="card-header soc-card-header">Top Users (30 days)</div>
+      <div class="card-body">
+        <canvas id="userChart" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent logs -->
+<div class="card soc-surface">
+  <div class="card-header soc-card-header d-flex justify-content-between align-items-center">
+    <span>Recent Activity</span>
+    <a href="{% url 'soc_admin:logs' %}" class="btn btn-sm btn-soc-primary">View All</a>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-sm mb-0">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>User</th>
+            <th>Action</th>
+            <th>Tool</th>
+            <th>IP</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in recent_logs %}
+          <tr>
+            <td class="small">{{ log.timestamp|date:"Y-m-d H:i" }}</td>
+            <td class="small">{{ log.user.username|default:"—" }}</td>
+            <td><span class="badge badge-soc">{{ log.action_type }}</span></td>
+            <td class="small">{{ log.tool_name|default:"—" }}</td>
+            <td class="small">{{ log.ip_address|default:"—" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="text-center py-3" style="color:var(--soc-text-muted)">No activity yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const accent = getComputedStyle(document.documentElement).getPropertyValue("--soc-accent").trim() || "#4dabf7";
+const textMuted = getComputedStyle(document.documentElement).getPropertyValue("--soc-text-muted").trim() || "#9e9e9e";
+
+const commonOpts = {
+  plugins: { legend: { labels: { color: textMuted } } },
+  scales: {
+    x: { ticks: { color: textMuted }, grid: { color: "rgba(255,255,255,0.05)" } },
+    y: { ticks: { color: textMuted }, grid: { color: "rgba(255,255,255,0.05)" } },
+  },
+};
+
+// Tool usage bar chart
+new Chart(document.getElementById("toolChart"), {
+  type: "bar",
+  data: {
+    labels: [{% for t in tool_usage %}"{{ t.tool_name }}"{% if not forloop.last %},{% endif %}{% endfor %}],
+    datasets: [{
+      label: "Uses",
+      data: [{% for t in tool_usage %}{{ t.count }}{% if not forloop.last %},{% endif %}{% endfor %}],
+      backgroundColor: accent + "cc",
+      borderColor: accent,
+      borderWidth: 1,
+    }],
+  },
+  options: { ...commonOpts, indexAxis: "y" },
+});
+
+// Top users doughnut
+new Chart(document.getElementById("userChart"), {
+  type: "doughnut",
+  data: {
+    labels: [{% for u in active_users %}"{{ u.user__username }}"{% if not forloop.last %},{% endif %}{% endfor %}],
+    datasets: [{
+      data: [{% for u in active_users %}{{ u.count }}{% if not forloop.last %},{% endif %}{% endfor %}],
+      backgroundColor: [
+        "#4dabf7","#74c0fc","#a5d8ff","#339af0","#1c7ed6",
+        "#1971c2","#1864ab","#145591","#0c3a6b","#07264a",
+      ],
+    }],
+  },
+  options: {
+    plugins: { legend: { labels: { color: textMuted } } },
+  },
+});
+</script>
+{% endblock %}
