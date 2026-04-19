@@ -1,152 +1,134 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Admin Panel — SOC Portal{% endblock %}
-{% block extra_head %}
-<script src="{% static 'chartjs/chart.min.js' %}"></script>
-{% endblock %}
+{% block title %}Analytics — SecOps Center{% endblock %}
+{% block page_title %}Analytics{% endblock %}
 
 {% block content %}
-<div class="d-flex align-items-center justify-content-between mb-4">
-  <div>
-    <h2 class="fw-bold mb-0">Admin Panel</h2>
-    <small style="color:var(--soc-text-muted);">Security Operations Metrics</small>
-  </div>
-  <div class="d-flex gap-2">
-    <a href="{% url 'soc_admin:users' %}" class="btn btn-soc-primary">Manage Users</a>
-    <a href="{% url 'soc_admin:logs' %}" class="btn btn-soc-primary">Activity Logs</a>
-  </div>
-</div>
+<div class="page">
 
-<!-- Summary cards -->
-<div class="row g-3 mb-4">
-  <div class="col-6 col-md-3">
-    <div class="card soc-surface text-center py-3">
-      <div class="fs-2 fw-bold" style="color:var(--soc-accent)">{{ total_users }}</div>
-      <div class="small" style="color:var(--soc-text-muted)">Total Users</div>
+  <!-- Hero -->
+  <div class="hero">
+    <div>
+      <h1 class="h-title">Analytics</h1>
+      <div class="h-sub">SOC-wide metrics · last 30 days</div>
+    </div>
+    <div class="h-actions">
+      <a href="{% url 'soc_admin:users' %}" class="btn">Manage Users</a>
+      <a href="{% url 'soc_admin:logs' %}" class="btn btn-soc-primary">Audit Log</a>
     </div>
   </div>
-  <div class="col-6 col-md-3">
-    <div class="card soc-surface text-center py-3">
-      <div class="fs-2 fw-bold" style="color:var(--soc-accent)">{{ total_logs }}</div>
-      <div class="small" style="color:var(--soc-text-muted)">Total Events</div>
-    </div>
-  </div>
-  <div class="col-6 col-md-3">
-    <div class="card soc-surface text-center py-3">
-      <div class="fs-2 fw-bold" style="color:var(--soc-accent)">{{ active_users|length }}</div>
-      <div class="small" style="color:var(--soc-text-muted)">Active Users (30d)</div>
-    </div>
-  </div>
-  <div class="col-6 col-md-3">
-    <div class="card soc-surface text-center py-3">
-      <div class="fs-2 fw-bold" style="color:var(--soc-accent)">{{ failed_logins_total }}</div>
-      <div class="small" style="color:var(--soc-text-muted)">Failed Logins (7d)</div>
-    </div>
-  </div>
-</div>
 
-<!-- Charts row -->
-<div class="row g-4 mb-4">
-  <div class="col-md-6">
-    <div class="card soc-surface">
-      <div class="card-header soc-card-header">Tool Usage</div>
-      <div class="card-body">
-        <canvas id="toolChart" height="220"></canvas>
+  <!-- Stats strip -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-label">Total users</div>
+      <div class="stat-value">{{ total_users }}</div>
+      <div class="stat-delta">registered accounts</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Total events</div>
+      <div class="stat-value">{{ total_logs }}</div>
+      <div class="stat-delta">all time</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Active users (30d)</div>
+      <div class="stat-value">{{ active_users|length }}</div>
+      <div class="stat-delta">unique analysts</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Failed logins (7d)</div>
+      <div class="stat-value">{{ failed_logins_total }}</div>
+      <div class="stat-delta {% if failed_logins_total > 5 %}text-warn{% endif %}">
+        {% if failed_logins_total > 5 %}⚠ elevated{% else %}normal range{% endif %}
       </div>
     </div>
   </div>
-  <div class="col-md-6">
-    <div class="card soc-surface">
-      <div class="card-header soc-card-header">Top Users (30 days)</div>
-      <div class="card-body">
-        <canvas id="userChart" height="220"></canvas>
+
+  <!-- Charts row -->
+  <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:var(--gap);margin-bottom:var(--gap);">
+
+    <!-- Tool usage CSS bar chart -->
+    <div class="panel" style="padding-bottom:18px;">
+      <div class="panel-title">Tool usage — all time <span class="mono muted">n={{ total_logs }}</span></div>
+      {% if tool_usage %}
+      {% with max_count=tool_usage.0.count %}
+      <div class="chart-box" id="tool-bars">
+        {% for t in tool_usage %}
+        <div class="chart-bar" style="height:{% widthratio t.count max_count 100 %}%"
+             title="{{ t.tool_name }}: {{ t.count }}"></div>
+        {% endfor %}
+      </div>
+      <div class="chart-labels">
+        {% for t in tool_usage %}
+        <div title="{{ t.tool_name }}">{{ t.tool_name|truncatechars:8 }}</div>
+        {% endfor %}
+      </div>
+      {% endwith %}
+      {% else %}
+      <p class="muted" style="padding:20px 0;text-align:center;">No tool usage data yet.</p>
+      {% endif %}
+    </div>
+
+    <!-- Top users donut -->
+    <div class="panel">
+      <div class="panel-title">Top users <span class="mono muted">30d</span></div>
+      <div style="padding:10px 0 14px;">
+        <div class="donut">
+          <div class="donut-center">
+            <div class="v">{{ total_logs }}</div>
+            <div class="l">events</div>
+          </div>
+        </div>
+      </div>
+      <div class="legend">
+        {% for u in active_users %}
+        <div class="k">
+          <span class="sw" style="background:var(--accent);opacity:{% if forloop.counter == 1 %}1{% elif forloop.counter == 2 %}0.7{% elif forloop.counter == 3 %}0.5{% else %}0.3{% endif %};"></span>
+          {{ u.user__username }}
+          <span class="mono muted" style="margin-left:auto;">{{ u.count }}</span>
+        </div>
+        {% empty %}
+        <span class="muted">No data yet.</span>
+        {% endfor %}
       </div>
     </div>
   </div>
-</div>
 
-<!-- Recent logs -->
-<div class="card soc-surface">
-  <div class="card-header soc-card-header d-flex justify-content-between align-items-center">
-    <span>Recent Activity</span>
-    <a href="{% url 'soc_admin:logs' %}" class="btn btn-sm btn-soc-primary">View All</a>
-  </div>
-  <div class="card-body p-0">
-    <div class="table-responsive">
-      <table class="table table-sm mb-0">
-        <thead>
-          <tr>
-            <th>Time</th>
-            <th>User</th>
-            <th>Action</th>
-            <th>Tool</th>
-            <th>IP</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for log in recent_logs %}
-          <tr>
-            <td class="small">{{ log.timestamp|date:"Y-m-d H:i" }}</td>
-            <td class="small">{{ log.user.username|default:"—" }}</td>
-            <td><span class="badge badge-soc">{{ log.action_type }}</span></td>
-            <td class="small">{{ log.tool_name|default:"—" }}</td>
-            <td class="small">{{ log.ip_address|default:"—" }}</td>
-          </tr>
-          {% empty %}
-          <tr><td colspan="5" class="text-center py-3" style="color:var(--soc-text-muted)">No activity yet.</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
+  <!-- Recent activity table -->
+  <div class="panel" style="padding:0;overflow:hidden;">
+    <div style="padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+      <div class="panel-title" style="margin:0;">Recent activity</div>
+      <a href="{% url 'soc_admin:logs' %}" class="btn btn-sm">View all →</a>
     </div>
+    <table class="soc-tbl">
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>User</th>
+          <th>Action</th>
+          <th>Tool</th>
+          <th>IP</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in recent_logs %}
+        <tr>
+          <td>{{ log.timestamp|date:"Y-m-d H:i" }}</td>
+          <td>{{ log.user.username|default:"—" }}</td>
+          <td>
+            <span class="soc-tag {% if log.action_type == 'login_failed' %}danger{% elif log.action_type == 'login' %}gray{% else %}{% endif %}">
+              {{ log.action_type }}
+            </span>
+          </td>
+          <td>{{ log.tool_name|default:"—" }}</td>
+          <td>{{ log.ip_address|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" style="text-align:center;padding:30px;color:var(--text-3);">No activity yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
   </div>
+
 </div>
-{% endblock %}
-
-{% block extra_js %}
-<script>
-const accent = getComputedStyle(document.documentElement).getPropertyValue("--soc-accent").trim() || "#4dabf7";
-const textMuted = getComputedStyle(document.documentElement).getPropertyValue("--soc-text-muted").trim() || "#9e9e9e";
-
-const commonOpts = {
-  plugins: { legend: { labels: { color: textMuted } } },
-  scales: {
-    x: { ticks: { color: textMuted }, grid: { color: "rgba(255,255,255,0.05)" } },
-    y: { ticks: { color: textMuted }, grid: { color: "rgba(255,255,255,0.05)" } },
-  },
-};
-
-// Tool usage bar chart
-new Chart(document.getElementById("toolChart"), {
-  type: "bar",
-  data: {
-    labels: [{% for t in tool_usage %}"{{ t.tool_name }}"{% if not forloop.last %},{% endif %}{% endfor %}],
-    datasets: [{
-      label: "Uses",
-      data: [{% for t in tool_usage %}{{ t.count }}{% if not forloop.last %},{% endif %}{% endfor %}],
-      backgroundColor: accent + "cc",
-      borderColor: accent,
-      borderWidth: 1,
-    }],
-  },
-  options: { ...commonOpts, indexAxis: "y" },
-});
-
-// Top users doughnut
-new Chart(document.getElementById("userChart"), {
-  type: "doughnut",
-  data: {
-    labels: [{% for u in active_users %}"{{ u.user__username }}"{% if not forloop.last %},{% endif %}{% endfor %}],
-    datasets: [{
-      data: [{% for u in active_users %}{{ u.count }}{% if not forloop.last %},{% endif %}{% endfor %}],
-      backgroundColor: [
-        "#4dabf7","#74c0fc","#a5d8ff","#339af0","#1c7ed6",
-        "#1971c2","#1864ab","#145591","#0c3a6b","#07264a",
-      ],
-    }],
-  },
-  options: {
-    plugins: { legend: { labels: { color: textMuted } } },
-  },
-});
-</script>
 {% endblock %}

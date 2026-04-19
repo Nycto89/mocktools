@@ -1,95 +1,163 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}SecOps Center{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'bootstrap/css/bootstrap.min.css' %}">
-  <link rel="stylesheet" href="{% static 'css/themes.css' %}">
-  <script src="{% static 'js/theme.js' %}"></script>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
-    .navbar-brand svg { flex-shrink: 0; }
-  </style>
+  <link rel="stylesheet" href="{% static 'css/secops.css' %}">
   {% block extra_head %}{% endblock %}
 </head>
-<body>
+<body data-variant="a">
 
-<nav class="navbar navbar-expand-lg px-3 px-lg-4" style="height:56px;">
-  <a class="navbar-brand d-flex align-items-center gap-2 fw-bold me-4 text-decoration-none" href="{% url 'dashboard:index' %}">
-    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
-         fill="none" stroke="var(--soc-accent)" stroke-width="2"
-         stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-    </svg>
-    <span style="font-size:0.95rem;">SecOps Center</span>
-  </a>
+<div class="shell{% if not user.is_authenticated %} shell-no-sidebar{% endif %}">
 
-  <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
-    <span class="navbar-toggler-icon"></span>
-  </button>
-
-  <div class="collapse navbar-collapse" id="navMain">
-    <ul class="navbar-nav me-auto gap-1">
-      {% if user.is_authenticated %}
-      <li class="nav-item">
-        <a class="nav-link small" href="{% url 'dashboard:index' %}">Dashboard</a>
-      </li>
-      {% if user.is_staff %}
-      <li class="nav-item">
-        <a class="nav-link small" href="{% url 'soc_admin:index' %}">Analytics</a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link small" href="{% url 'soc_admin:logs' %}">Audit</a>
-      </li>
-      {% endif %}
-      {% endif %}
-    </ul>
-
-    <ul class="navbar-nav align-items-center gap-2 ms-auto">
-      <!-- Theme switcher -->
-      <li class="nav-item dropdown">
-        <a class="nav-link small dropdown-toggle" href="#" data-bs-toggle="dropdown">Theme</a>
-        <ul class="dropdown-menu dropdown-menu-end">
-          <li><a class="dropdown-item small" href="#" data-theme-choice="light">Light</a></li>
-          <li><a class="dropdown-item small" href="#" data-theme-choice="dark">Dark</a></li>
-          <li><a class="dropdown-item small" href="#" data-theme-choice="cyberpunk">Cyberpunk</a></li>
-          <li><a class="dropdown-item small" href="#" data-theme-choice="ocean">Ocean</a></li>
-          <li><a class="dropdown-item small" href="#" data-theme-choice="sunset">Sunset</a></li>
-        </ul>
-      </li>
-
-      {% if user.is_authenticated %}
-      <li class="nav-item">
-        <span class="navbar-text small" style="color:var(--soc-text-muted);">{{ user.username }}</span>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link small" href="{% url 'accounts:logout' %}">Logout</a>
-      </li>
-      {% else %}
-      <li class="nav-item">
-        <a class="nav-link small" href="{% url 'accounts:login' %}">Login</a>
-      </li>
-      {% endif %}
-    </ul>
-  </div>
-</nav>
-
-<div class="container-fluid py-4 px-4">
-  {% if messages %}
-    {% for message in messages %}
-    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show py-2 small" role="alert">
-      {{ message }}
-      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  {% if user.is_authenticated %}
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">[&gt;_]</div>
+      <div>
+        <div class="brand-text">SecOps Center</div>
+        <div class="brand-sub">{{ user.username }} · {% if user.is_staff %}admin{% else %}analyst{% endif %}</div>
+      </div>
     </div>
-    {% endfor %}
+
+    <div class="nav-section">
+      <div class="nav-label">Workspace</div>
+      <a class="nav-item {% if request.resolver_match.app_name == 'dashboard' %}active{% endif %}"
+         href="{% url 'dashboard:index' %}">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+        Dashboard
+      </a>
+      {% if user.is_staff %}
+      <a class="nav-item {% if request.resolver_match.app_name == 'soc_admin' and request.resolver_match.url_name == 'index' %}active{% endif %}"
+         href="{% url 'soc_admin:index' %}">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg>
+        Analytics
+      </a>
+      <a class="nav-item {% if request.resolver_match.app_name == 'soc_admin' and request.resolver_match.url_name == 'logs' %}active{% endif %}"
+         href="{% url 'soc_admin:logs' %}">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+        Audit Log
+      </a>
+      {% endif %}
+    </div>
+
+    {% if nav_tool_groups %}
+    <div class="nav-section">
+      <div class="nav-label">Categories</div>
+      {% for cat, tools in nav_tool_groups %}
+      <a class="nav-item" href="{% url 'dashboard:index' %}#cat-{{ cat }}">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg>
+        {{ cat|title }}
+        <span class="nv-count">{{ tools|length }}</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="sidebar-user">
+      <div class="avatar">{{ user.username|slice:":2"|upper }}</div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:12.5px;color:var(--text);">{{ user.username }}</div>
+        <div style="font-size:11px;color:var(--text-3);font-family:var(--font-mono);">
+          {% if user.is_staff %}staff{% else %}analyst{% endif %}
+        </div>
+      </div>
+      <div class="dot ok" title="online"></div>
+    </div>
+
+    <div class="sidebar-footer">
+      <a href="{% url 'accounts:logout' %}" class="btn btn-ghost btn-sm" style="width:100%;justify-content:center;">
+        Sign out
+      </a>
+    </div>
+  </aside>
   {% endif %}
 
-  {% block content %}{% endblock %}
+  <!-- ===== MAIN ===== -->
+  <main class="main">
+
+    {% if user.is_authenticated %}
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="crumbs">
+        <span>SecOps</span>
+        <span class="topbar-sep">/</span>
+        <strong>{% block page_title %}Dashboard{% endblock %}</strong>
+      </div>
+      <div class="chip-status"><span class="dot ok"></span> Systems nominal</div>
+      <div class="cmdk" style="font-size:12px;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <span>Find a tool…</span>
+        <span class="kbd">⌘K</span>
+      </div>
+      <button class="btn btn-icon btn-ghost" onclick="toggleTweaks()" title="Tweaks" style="border:1px solid var(--border);">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15 1.65 1.65 0 0 0 3.09 14H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+    {% endif %}
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="{% if user.is_authenticated %}messages-wrap{% else %}container mt-3{% endif %}">
+      {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show py-2 small" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Page content -->
+    {% block content %}{% endblock %}
+
+  </main>
 </div>
 
+{% if user.is_authenticated %}
+<!-- Tweaks panel -->
+<div class="tweaks" id="tweaks-panel">
+  <div class="tweaks-head">
+    <h4>Tweaks</h4>
+    <button class="btn btn-ghost btn-sm" onclick="toggleTweaks()" style="padding:4px 8px;">×</button>
+  </div>
+  <div class="tweak-row">
+    <div class="tl">Variant</div>
+    <div class="tweak-options" data-tweak="variant">
+      <button class="tweak-opt on" data-val="a">Calm IDE</button>
+      <button class="tweak-opt" data-val="b">Terminal</button>
+      <button class="tweak-opt" data-val="c">Ops Floor</button>
+    </div>
+  </div>
+  <div class="tweak-row">
+    <div class="tl">Density</div>
+    <div class="tweak-options" data-tweak="density">
+      <button class="tweak-opt" data-val="compact">Compact</button>
+      <button class="tweak-opt on" data-val="balanced">Balanced</button>
+      <button class="tweak-opt" data-val="spacious">Spacious</button>
+    </div>
+  </div>
+  <div class="tweak-row">
+    <div class="tl">Accent</div>
+    <div class="tweak-options" data-tweak="accent">
+      <button class="tweak-opt on" data-val="default">Default</button>
+      <button class="tweak-opt" data-val="blue">Blue</button>
+      <button class="tweak-opt" data-val="amber">Amber</button>
+      <button class="tweak-opt" data-val="magenta">Magenta</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="soc-toast" id="soc-toast"></div>
+{% endif %}
+
 <script src="{% static 'bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'dashboard/tweaks.js' %}"></script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>

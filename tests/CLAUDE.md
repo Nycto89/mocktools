@@ -74,3 +74,6 @@ python -m pytest tests/tools/        # tools only
 python -m pytest tests/tools/ioc/    # one category
 python -m pytest -v -k "fang"        # by name
 ```
+
+_Update this file or the appropriate instruction file continuously. Every mistake Claude makes is a learning opportunity._
+

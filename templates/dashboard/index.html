@@ -1,30 +1,138 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Security Tooling — SecOps Center{% endblock %}
+{% block title %}Dashboard — SecOps Center{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
 
 {% block content %}
-<div class="mb-4 d-flex align-items-end justify-content-between">
-  <div>
-    <h4 class="fw-bold mb-0" style="color:var(--soc-text);">Security Tooling</h4>
-    <small style="color:var(--soc-text-muted);">{{ all_tools|length }} tool{{ all_tools|length|pluralize }} available</small>
+<div class="page">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div>
+      <h1 class="h-title">Security Tooling</h1>
+      <div class="h-sub">{{ all_tools|length }} tool{{ all_tools|length|pluralize }} available across {{ tool_groups|length }} categor{{ tool_groups|length|pluralize:"y,ies" }}</div>
+    </div>
+    <div class="h-actions">
+      {% if user.is_staff %}
+      <a href="{% url 'soc_admin:logs' %}" class="btn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Audit log
+      </a>
+      {% endif %}
+    </div>
   </div>
+
+  <!-- Stats strip -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-label">Tools run (7d)</div>
+      <div class="stat-value">{{ tools_7d }}</div>
+      <div class="stat-delta">by {{ user.username }}</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Tools available</div>
+      <div class="stat-value">{{ all_tools|length }}</div>
+      <div class="stat-delta">across {{ tool_groups|length }} categories</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Categories</div>
+      <div class="stat-value">{{ tool_groups|length }}</div>
+      <div class="stat-delta">ioc · email · file · network…</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Status</div>
+      <div class="stat-value" style="font-size:18px;color:var(--accent);">Operational</div>
+      <div class="stat-delta"><span class="up">●</span> all systems nominal</div>
+    </div>
+  </div>
+
+  <!-- Two-col: tool grid + side panel -->
+  <div class="two-col">
+    <div>
+      <!-- Tool grid grouped by category -->
+      {% for category, tools in tool_groups %}
+      <div id="cat-{{ category }}">
+        <div class="section-title">
+          {{ category|title }}
+          <span class="line"></span>
+          <span class="mono muted">{{ tools|length }}</span>
+        </div>
+        <div class="tool-grid">
+          {% for tool in tools %}
+            {% include "dashboard/_tool_card.html" %}
+          {% endfor %}
+        </div>
+      </div>
+      {% empty %}
+      <p class="muted" style="padding:20px 0;">No tools registered.</p>
+      {% endfor %}
+    </div>
+
+    <!-- Side panel -->
+    <aside>
+      <!-- Your 7-day mix -->
+      {% if my_tool_mix %}
+      <div class="panel">
+        <div class="panel-title">Your 7-day mix</div>
+        <div class="usage-list">
+          {% for row in my_tool_mix %}
+          <div class="usage-row">
+            <div class="name">{{ row.tool_name }}</div>
+            <div class="cnt">{{ row.count }}</div>
+            <div class="bar"><i style="width:{% widthratio row.count max_mix 100 %}%"></i></div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Recent activity -->
+      {% if recent_activity %}
+      <div class="panel">
+        <div class="panel-title">
+          Recent
+          {% if user.is_staff %}<a href="{% url 'soc_admin:logs' %}">view all</a>{% endif %}
+        </div>
+        <div class="activity">
+          {% for log in recent_activity %}
+          <div class="activity-row">
+            <div class="t">{{ log.timestamp|timesince|truncatewords:2 }}</div>
+            <div class="a">
+              Ran {{ log.tool_name }}
+              {% if log.detail %}<span class="tg">{{ log.tool_name }}</span>{% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Quick links for staff -->
+      {% if user.is_staff %}
+      <div class="panel">
+        <div class="panel-title">Admin</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <a href="{% url 'soc_admin:index' %}" class="btn btn-sm" style="justify-content:flex-start;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg>
+            Analytics
+          </a>
+          <a href="{% url 'soc_admin:logs' %}" class="btn btn-sm" style="justify-content:flex-start;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            Audit Log
+          </a>
+          <a href="{% url 'soc_admin:users' %}" class="btn btn-sm" style="justify-content:flex-start;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Manage Users
+          </a>
+        </div>
+      </div>
+      {% endif %}
+    </aside>
+  </div>
+
 </div>
 
-{% for category, tools in tool_groups %}
-<div class="mb-4">
-  <h6 class="text-uppercase fw-semibold mb-3" style="color:var(--soc-text-muted);font-size:0.72rem;letter-spacing:0.08em;">
-    {{ category }}
-  </h6>
-  <div class="row g-3">
-    {% for tool in tools %}
-      {% include "dashboard/_tool_card.html" %}
-    {% endfor %}
-  </div>
-</div>
-{% empty %}
-<p class="small" style="color:var(--soc-text-muted);">No tools registered.</p>
-{% endfor %}
-
+<!-- Tool modals (Bootstrap) -->
 {% for tool in all_tools %}
   {% include "dashboard/_tool_modal.html" %}
 {% endfor %}
