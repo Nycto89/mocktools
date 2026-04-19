@@ -10,6 +10,7 @@ class ActivityLog(models.Model):
         ("logout", "Logout"),
         ("login_failed", "Login Failed"),
         ("password_reset", "Password Reset"),
+        ("api_call", "API Call"),
     ]
 
     user = models.ForeignKey(

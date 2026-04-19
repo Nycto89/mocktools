@@ -1,0 +1,9 @@
+Django==6.0.3
+django-mongodb-backend
+python-dotenv
+pika
+httpx
+pydantic>=2
+mcp
+pytest
+pytest-django

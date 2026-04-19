@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "dashboard",
     "tools",
     "soc_admin",
+    "api",
 ]
 
 MIDDLEWARE = [
@@ -104,6 +105,8 @@ LOGIN_REDIRECT_URL = "/dashboard/"
 LOGOUT_REDIRECT_URL = "/accounts/login/"
 
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+MOCKTOOLS_API_TOKEN = os.environ.get("MOCKTOOLS_API_TOKEN", "")
 
 DEFAULT_AUTO_FIELD = "django_mongodb_backend.fields.ObjectIdAutoField"
 

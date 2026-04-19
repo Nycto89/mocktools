@@ -9,4 +9,5 @@ urlpatterns = [
     path("dashboard/", include("dashboard.urls")),
     path("tools/", include("tools.urls")),
     path("admin-panel/", include("soc_admin.urls")),
+    path("api/", include("api.urls")),
 ]

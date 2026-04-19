@@ -15,9 +15,9 @@ tools/
     creds/password.py
     regex/regex_tester.py
     ...
-apps/api/              ← plain Django JsonResponse API endpoints
-  endpoints/<domain>.py
-  urls.py
+api/                   ← plain Django JsonResponse API endpoints
+  endpoints/<domain>/views.py
+  endpoints/<domain>/urls.py
 core/
   utils.py             ← log_action(request, action_type, tool_name, detail)
   models.py            ← ActivityLog
@@ -34,11 +34,26 @@ static/dashboard/
 tests/
   conftest.py          ← auth_client fixture, post_tool(slug, payload) fixture
   tools/<category>/test_<slug>.py
-djangosite/
+mocktools/
   settings.py          ← INSTALLED_APPS, MIGRATION_MODULES, DEFAULT_AUTO_FIELD
   apps.py              ← MongoDB AppConfig overrides for built-in apps
 mongo_migrations/      ← pre-built migrations for admin/auth/contenttypes/core ONLY
 ```
+
+---
+
+## SOAR Roadmap
+
+The SOAR build-order roadmap lives at `docs/SOAR_ROADMAP.md`. Read it before proposing new architectural directions. When a phase is completed or a significant architectural decision is made, update the **Phase Status** table and Mermaid diagram in that file — change `⬜ Pending` to `✅ Complete` for the finished phase and add the green `fill:#2d6a2d` style to its node in the diagram.
+
+## Merge context
+
+This repo has two versions in flight:
+
+- **Local (this copy):** carries Phase 0 changes — `api/` app, `core/auth.py`, `docs/`, `requirements.txt`, doc fixes.
+- **Work production repo:** near-production, likely has more apps, different INSTALLED_APPS order, possibly an `apps/api/` directory.
+
+Before making structural changes (new apps, settings edits, URL changes), check `docs/MERGE_PLAN.md` to understand what is local-only vs. already in production. If the production layout differs from what this file describes (e.g., `apps/api/` still exists), follow the conflict guidance in `docs/MERGE_PLAN.md` rather than assuming local == production.
 
 ---
 
@@ -75,7 +90,7 @@ Import order:
 | Change | Where |
 |--------|-------|
 | User-facing modal tool on the dashboard | `tools/categories/<cat>/<slug>.py` |
-| Programmatic JSON endpoint for scripts/integrations | `apps/api/endpoints/<domain>.py` |
+| Programmatic JSON endpoint for scripts/integrations | `api/endpoints/<domain>/views.py` |
 | Cross-app utility or logging helper | `core/utils.py` or `core/models.py` |
 | New persistent model | whichever app owns the domain — if unclear, **STOP and ask** |
 | Blade template → Django modal | `templates/dashboard/tools/<slug>_modal.html` |

@@ -2,6 +2,10 @@
 
 You are helping Chris build a Security Operations Center internal tooling website. The site serves analysts, QA, and management with common SOC tasks. Extensive logging and metrics are required throughout.
 
+SOAR roadmap of record: `docs/SOAR_ROADMAP.md`. Check it before proposing new architectural directions. When a phase is completed or a significant architectural decision is made, update the **Phase Status** table and Mermaid diagram in that file to reflect the current state.
+
+Merge plan (local → work production repo): `docs/MERGE_PLAN.md`. This local copy carries Phase 0 changes that have not yet been merged into the production repo. If the work production repo has diverged (e.g., has `apps/api/` instead of `api/`, or additional INSTALLED_APPS), follow the conflict guidance in that file rather than assuming the local layout matches production.
+
 ## Rules
 
 - Write in plain, clear language
@@ -46,7 +50,7 @@ tools/
     ioc/fang.py
     creds/password.py
     regex/regex_tester.py
-apps/api/            ← plain Django JsonResponse API endpoints (not DRF, not Ninja)
+api/                 ← plain Django JsonResponse API endpoints (not DRF, not Ninja)
   endpoints/<domain>/views.py
   endpoints/<domain>/urls.py
 core/
@@ -78,7 +82,7 @@ mongo_migrations/    ← pre-built migrations for admin/auth/contenttypes/core O
 | Change | Where |
 |--------|-------|
 | User-facing modal tool on the dashboard | `tools/categories/<cat>/<slug>.py` |
-| Programmatic JSON endpoint for scripts/integrations | `apps/api/endpoints/<domain>/views.py` |
+| Programmatic JSON endpoint for scripts/integrations | `api/endpoints/<domain>/views.py` |
 | Cross-app utility or logging | `core/utils.py` |
 | New persistent model | whichever app owns the domain — ask if unclear |
 | Custom modal UI | `templates/dashboard/tools/<slug>_modal.html` |
@@ -106,7 +110,7 @@ See `tools/CLAUDE.md` for the full recipe.
 
 ### API layer
 
-`apps/api/` uses plain Django `JsonResponse` — no DRF, no Ninja. Same decorator stack as tools. Endpoints organized by domain under `apps/api/endpoints/<domain>/`.
+`api/` uses plain Django `JsonResponse` — no DRF, no Ninja. Same decorator stack as tools. Endpoints organized by domain under `api/endpoints/<domain>/`.
 
 ### Frontend
 
