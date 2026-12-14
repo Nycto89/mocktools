@@ -1,0 +1,84 @@
+/* Give the original shell and Bootstrap lower precedence than the workspace views. */
+@import url('../bootstrap/css/bootstrap.min.css') layer(bootstrap);
+@import url('../css/secops.css') layer(shell);
+
+body[data-screen] .mast {display:grid;grid-template-columns:auto 1fr auto;gap:18px}
+body[data-screen] .switcher {position:static;transform:none;justify-self:center}
+body[data-screen] .switcher a {min-width:0;padding-inline:clamp(14px,1.3vw,23px)}
+body[data-screen] .view-switch button {padding-inline:clamp(10px,.86vw,16px)}
+body[data-screen] .account-name {max-width:230px;overflow-wrap:anywhere}
+body[data-screen] .dropdown-menu {max-height:75vh;overflow-y:auto}
+body[data-screen] > .foot {display:none}
+body[data-screen] .mast {height:clamp(70px,9vh,112px)}
+body[data-screen] .mast .product {flex:none}
+#save-status {position:fixed;inset:auto auto 30px 50%;transform:translateX(-50%);background:var(--bg);border:1px solid var(--line);padding:1em 1.5em;border-radius:18px;z-index:1100}
+#desk {font:400 var(--medium)/1.4 var(--sans);margin-inline:auto;width:min(88.5%,clamp(1590px,83vw,2120px));letter-spacing:-.012em;color:var(--ink);font-variant-numeric:tabular-nums}
+#desk :is(dialog,table){color:var(--ink)}
+#desk .admin-links {display:flex;gap:clamp(12px,2vw,40px);align-items:center;border-bottom:1px solid var(--line);margin:0 auto 1.4vh;font-size:var(--small)}
+#desk .admin-links a {padding:.6em 0 .85em;color:var(--muted);font-weight:600;white-space:nowrap;border-bottom:2px solid transparent}
+#desk .admin-links a[aria-current],#desk .admin-links a:hover {color:var(--accent);border-bottom-color:currentColor}
+#desk .admin-links a:first-child {margin-left:0}
+#desk .title {margin:clamp(11px,1.8vh,26px) 0 clamp(14px,2.3vh,32px)}
+#desk .title h1 {line-height:1.15}
+#desk .workspace {min-height:auto}
+#desk .tabs#nav {width:fit-content;margin:1.35vh 0}
+#desk a {color:inherit}
+#desk a:hover {color:var(--accent)}
+#desk #graph {width:100%;height:100%;stroke:none;fill:initial}
+#desk .spark {stroke:none}
+#desk .primary {padding-inline:1.2em}
+#desk #tmActions {margin-left:auto}
+#desk .mtProfileLink {display:block;margin-block:1em;color:var(--accent);font-weight:600}
+#desk .mtProfileLink:hover {text-decoration:underline}
+#desk :is(.modal,.dialog) {font-family:inherit}
+#desk :where(p,dl,dt,dd,h1,h2,h3,ul,table) {margin:0}
+#desk svg use {pointer-events:none}
+#desk :where(.panel,.tabs,dialog,table,.grid) {min-width:0}
+@media(max-width:1260px){
+  body[data-screen] .mast,#desk{width:92%}
+  body[data-screen] .mast {gap:10px}
+  body[data-screen] .utilities {gap:6px}
+  body[data-screen] .switcher a {font-size:13px;padding:8px 12px}
+  body[data-screen] .view-switch button {font-size:12px;padding:7px 9px}
+  body[data-screen] .product img {width:131px}
+  body[data-screen] .product {width:131px}
+}
+@media(max-height:820px){#desk .title{margin:10px 0 14px}body[data-screen] .mast{height:66px}}
+@media(prefers-reduced-motion:reduce){#desk *{animation:none!important;transition:none!important}}
+#desk .sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+#desk #profileBody:focus{outline:none}
+#desk #profileBody{padding-bottom:1vh}
+#desk .tabs#nav{padding:3px;margin:1vh 0}
+#desk .tabs#nav button{min-height:clamp(31px,3.85vh,43px)}
+#desk .identity{margin:0 0 var(--block)}
+#desk .topline{margin:0}
+#desk .topline .small,#desk .topline .back{min-height:25px}
+#desk.people-page{--block:clamp(12px,1.7vh,27px)}
+#desk .chart, #desk .used{min-height:0}
+#desk.people-page .chart,#desk.people-page .used{height:clamp(275px,36vh,490px)}
+#desk[aria-busy] .workspace{display:none}
+#desk .admin-links a:focus-visible{outline-offset:1px}
+#desk .tabs#nav button:focus-visible{outline-offset:0}
+@media(max-height:820px){#desk .admin-links a{padding:.36em 0 .55em}#desk .admin-links{margin-bottom:6px}}
+#desk .foot{padding:0;position:static;font-size:var(--small)}
+#desk .foot>div{display:flex}
+#desk .foot button{font-size:var(--small)}
+#desk .finder:not(label){margin:0;padding:0;display:block;background:none;border:0;width:auto}
+#desk .chart .foot{align-self:stretch}
+#desk .title .small{color:var(--muted)}
+#desk .profile-side .box ul{max-height:28vh;overflow-y:auto}
+#desk .profiles .box{min-width:0}
+#desk .profiles .kv>strong{overflow-wrap:anywhere;text-align:right}
+#desk .profiles .line{gap:12px;overflow-wrap:anywhere}
+#desk .profiles .line .sub{max-width:52%;text-align:right}
+#desk.people-page .used .person{min-width:0}
+#desk .profiles .account-link .preferred{max-width:22vw;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#desk :where(#mtTeamCount,.mtWho,.mtCard,#mtDetail){overflow-wrap:anywhere}
+#desk .infoLink{font-weight:550}
+#desk #mtPath {margin-top:0}
+#desk .admin-links a{font-size:clamp(13px,.94vw,17px)}
+#desk div:is(.finder,.chart,.range,.stats,.profiles){box-shadow:none}
+@media(max-height:820px){
+ #desk.people-page .chart, #desk.people-page .used {height:clamp(250px,35vh,300px)}
+ #desk .stats .stat{padding-block:9px}
+}

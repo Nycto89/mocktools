@@ -1,163 +1,134 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="en">
+{% load static %}<!doctype html>
+<html lang="en" data-type="software">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}SecOps Center{% endblock %}</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1280">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#060d1b">
+  <script>
+    // Set the palette before the first paint, including in a new Teams window.
+    (() => {
+      let theme = new URLSearchParams(location.search).get('theme');
+      if (!['dark','light'].includes(theme)) {
+        try { theme = localStorage.getItem('soctools-theme'); } catch {}
+      }
+      document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
+    })();
+  </script>
+  <meta name="description" content="SOCTools Web brings security operations tools and usage history into one workspace.">
+  <title>{% block title %}SOCTools Web{% endblock %}</title>
+  <link rel="icon" href="{% static 'ascendancy/favicon.svg' %}">
+  {% if sample %}<link rel="stylesheet" href="{% static 'preview/frame.css' %}">{% else %}
   <link rel="stylesheet" href="{% static 'bootstrap/css/bootstrap.min.css' %}">
-  <link rel="stylesheet" href="{% static 'css/secops.css' %}">
+  <link rel="stylesheet" href="{% static 'css/secops.css' %}">{% endif %}
   {% block extra_head %}{% endblock %}
 </head>
-<body data-variant="a">
-
-<div class="shell{% if not user.is_authenticated %} shell-no-sidebar{% endif %}">
-
-  {% if user.is_authenticated %}
-  <!-- ===== SIDEBAR ===== -->
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-mark">[&gt;_]</div>
-      <div>
-        <div class="brand-text">SecOps Center</div>
-        <div class="brand-sub">{{ user.username }} · {% if user.is_staff %}admin{% else %}analyst{% endif %}</div>
-      </div>
-    </div>
-
-    <div class="nav-section">
-      <div class="nav-label">Workspace</div>
-      <a class="nav-item {% if request.resolver_match.app_name == 'dashboard' %}active{% endif %}"
-         href="{% url 'dashboard:index' %}">
-        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
-        Dashboard
+<body class="{% if user.is_authenticated %}workspace{% else %}entry{% endif %} {% block body_class %}{% endblock %}" {% if preview %}data-preview="{{ demo_role|default:'normal' }}" {% if sample %}data-screen="{{ demo_page }}"{% endif %}{% endif %}>
+  <a class="skip" href="#main">Skip to content</a>
+  {% include "_symbols.html" %}
+  {% if user.is_authenticated %}<div class="ocean" data-ocean aria-hidden="true"></div>{% endif %}
+  <header class="mast wrap">
+    <a class="product" href="{% if admin_view %}{% url 'soc_admin:index' %}{% elif user.is_authenticated %}{% url 'dashboard:index' %}{% else %}{% url 'accounts:login' %}{% endif %}" aria-label="SOCTools home">
+      <img src="{% static 'ascendancy/logo-dark.svg' %}" alt="SOCTools" width="151" height="28">
+    </a>
+    {% if user.is_authenticated %}
+    <nav class="switcher" aria-label="Workspace">
+      {% if preview %}
+      <a href="{% url 'dashboard:index' %}#tools" {% if demo_page == 'tools' or demo_page == 'app' %}aria-current="page"{% endif %}>Tools</a>
+      <a href="{% url 'soc_admin:teams' %}" {% if demo_page == 'teams' %}aria-current="page"{% else %}data-team-window target="_blank" rel="noopener" title="Open teams in a separate window"{% endif %}>
+        My teams{% if demo_page != 'teams' %}<svg aria-hidden="true"><use href="#diagonal"/></svg><span class="visually-hidden"> (opens in a new window)</span>{% endif %}
       </a>
-      {% if user.is_staff %}
-      <a class="nav-item {% if request.resolver_match.app_name == 'soc_admin' and request.resolver_match.url_name == 'index' %}active{% endif %}"
-         href="{% url 'soc_admin:index' %}">
-        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg>
-        Analytics
-      </a>
-      <a class="nav-item {% if request.resolver_match.app_name == 'soc_admin' and request.resolver_match.url_name == 'logs' %}active{% endif %}"
-         href="{% url 'soc_admin:logs' %}">
-        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
-        Audit Log
-      </a>
+      {% if admin_view %}<a href="{% url 'soc_admin:index' %}" {% if demo_page != 'teams' and demo_page != 'tools' and demo_page != 'app' and demo_page != 'profile' %}aria-current="page"{% endif %}>Admin</a>{% endif %}
+      {% else %}
+      <a data-tab="overview" href="{% url 'dashboard:index' %}#overview">Overview</a>
+      <a data-tab="tools" href="{% url 'dashboard:index' %}#tools">Tools</a>
+      <a data-tab="activity" href="{% url 'dashboard:index' %}#activity">Activity</a>
       {% endif %}
-    </div>
-
-    {% if nav_tool_groups %}
-    <div class="nav-section">
-      <div class="nav-label">Categories</div>
-      {% for cat, tools in nav_tool_groups %}
-      <a class="nav-item" href="{% url 'dashboard:index' %}#cat-{{ cat }}">
-        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg>
-        {{ cat|title }}
-        <span class="nv-count">{{ tools|length }}</span>
-      </a>
-      {% endfor %}
-    </div>
+    </nav>
     {% endif %}
-
-    <div class="sidebar-user">
-      <div class="avatar">{{ user.username|slice:":2"|upper }}</div>
-      <div style="flex:1;min-width:0;">
-        <div style="font-size:12.5px;color:var(--text);">{{ user.username }}</div>
-        <div style="font-size:11px;color:var(--text-3);font-family:var(--font-mono);">
-          {% if user.is_staff %}staff{% else %}analyst{% endif %}
+    <div class="utilities">
+      <span class="clock"><i></i><time data-clock>UTC</time></span>
+      {% if preview and user.is_authenticated %}
+      <div class="view-switch" role="group" aria-label="Demo view">
+        <button type="button" data-switch-view="{% url 'soc_admin:switch_view' 'normal' %}" aria-pressed="{% if demo_role == 'normal' %}true{% else %}false{% endif %}">Analyst</button>
+        <button type="button" data-switch-view="{% url 'soc_admin:switch_view' 'manager' %}" aria-pressed="{% if demo_role == 'manager' %}true{% else %}false{% endif %}">Manager</button>
+        <button type="button" data-switch-view="{% url 'soc_admin:switch_view' 'admin' %}" aria-pressed="{{ admin_view|yesno:'true,false' }}">Admin</button>
+      </div>
+      {% endif %}
+      <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode">
+        <svg aria-hidden="true"><use href="#sun"/><use href="#moon"/></svg>
+      </button>
+      <button class="icon-btn apps" type="button" data-directory title="Project Ascendancy" aria-label="Project Ascendancy directory">
+        <img src="{% static 'ascendancy/atlas.svg' %}" alt="" width="20" height="20">
+      </button>
+      {% if user.is_authenticated %}
+      <div class="dropdown">
+        <button class="user-toggle" data-bs-toggle="dropdown" aria-label="Account menu" aria-expanded="false">
+          <span>{% if preview %}{{ user.initials }}{% else %}{{ user.username|slice:":2"|upper }}{% endif %}</span><svg><use href="#down"/></svg>
+        </button>
+        <div class="dropdown-menu dropdown-menu-end">
+          <div class="account-name">{{ user.username }}<small>{% if preview %}{% if admin_view %}Administrator{% elif demo_role == 'manager' %}Team manager{% else %}Analyst{% endif %} · Sample data{% elif user.is_staff %}Administrator{% else %}Analyst{% endif %}</small></div>
+          {% if preview %}<a class="dropdown-item" href="{% url 'soc_admin:profile' %}">My profile</a>{% endif %}
+          {% if user.is_staff %}
+            <a class="dropdown-item" href="{% url 'soc_admin:index' %}">Analytics</a>
+            {% if preview %}
+            <a class="dropdown-item" href="{% url 'soc_admin:tools_log' %}">Tool usage</a>
+            <a class="dropdown-item" href="{% url 'soc_admin:api_log' %}">API usage</a>
+            {% endif %}
+            <a class="dropdown-item" href="{% url 'soc_admin:logs' %}">Audit log</a>
+            <a class="dropdown-item" href="{% url 'soc_admin:users' %}">Users</a>
+          {% endif %}
+          <button class="dropdown-item" data-settings>Display settings</button>
+          {% if sample %}<button class="dropdown-item" data-reset-demo>Reset sample data</button>{% endif %}
+          <a class="dropdown-item signout" href="{% url 'accounts:logout' %}">Sign out <svg><use href="#logout"/></svg></a>
         </div>
       </div>
-      <div class="dot ok" title="online"></div>
+      {% endif %}
     </div>
-
-    <div class="sidebar-footer">
-      <a href="{% url 'accounts:logout' %}" class="btn btn-ghost btn-sm" style="width:100%;justify-content:center;">
-        Sign out
-      </a>
-    </div>
-  </aside>
+  </header>
+  {% if messages %}<div class="alerts wrap">{% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible" role="alert">{{ message }}<button type="button" aria-label="Close" class="btn-close" data-bs-dismiss="alert"></button></div>{% endfor %}</div>{% endif %}
+  <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
+  <footer class="foot wrap">
+    <button type="button" data-directory><img src="{% static 'ascendancy/ascendancy.svg' %}" width="29" height="29" alt="">Project Ascendancy <svg><use href="#diagonal"/></svg></button>
+    <div>{% if preview %}<span>Sample data</span>{% endif %}{% block foot_action %}{% if user.is_authenticated %}<a href="{% url 'accounts:logout' %}">Sign out <svg><use href="#logout"/></svg></a>{% endif %}{% endblock %}</div>
+  </footer>
+  {% include "_directory.html" %}
+  {% if user.is_authenticated %}
+  <dialog class="surface prefs" id="settings" aria-labelledby="prefs-title">
+    <button type="button" class="icon-btn dismiss" data-close aria-label="Close"><svg><use href="#close"/></svg></button>
+    <h2 id="prefs-title">Display settings</h2>
+    <fieldset><legend>Theme</legend><div class="options" data-option="theme"><button data-value="dark">Dark</button><button data-value="light">Light</button></div></fieldset>
+    <fieldset><legend>Digital ocean</legend><div class="options" data-option="ocean">
+      <button data-value="binary">Binary</button>
+      <button data-value="matrix">Matrix</button>
+      <button data-value="travelers">Travelers</button>
+      <button data-value="sci-fi">Sci-Fi</button>
+      <button data-value="particles">Particles</button>
+    </div></fieldset>
+    <fieldset><legend>Ocean motion</legend><div class="options" data-option="motion">
+      <button data-value="live">Animate</button>
+      <button data-value="still">Still</button>
+      <button data-value="off">Hide ocean</button>
+    </div></fieldset>
+    <fieldset><legend>Tool animation <span class="lift-note">Requires Animate</span></legend>
+      <div class="options" data-option="lift">
+        <button type="button" data-value="on">On</button>
+        <button type="button" data-value="off">Off</button>
+      </div>
+    </fieldset>
+  </dialog>
   {% endif %}
-
-  <!-- ===== MAIN ===== -->
-  <main class="main">
-
-    {% if user.is_authenticated %}
-    <!-- Topbar -->
-    <div class="topbar">
-      <div class="crumbs">
-        <span>SecOps</span>
-        <span class="topbar-sep">/</span>
-        <strong>{% block page_title %}Dashboard{% endblock %}</strong>
-      </div>
-      <div class="chip-status"><span class="dot ok"></span> Systems nominal</div>
-      <div class="cmdk" style="font-size:12px;">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-        <span>Find a tool…</span>
-        <span class="kbd">⌘K</span>
-      </div>
-      <button class="btn btn-icon btn-ghost" onclick="toggleTweaks()" title="Tweaks" style="border:1px solid var(--border);">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15 1.65 1.65 0 0 0 3.09 14H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      </button>
-    </div>
-    {% endif %}
-
-    <!-- Messages -->
-    {% if messages %}
-    <div class="{% if user.is_authenticated %}messages-wrap{% else %}container mt-3{% endif %}">
-      {% for message in messages %}
-      <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show py-2 small" role="alert">
-        {{ message }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-      </div>
-      {% endfor %}
-    </div>
-    {% endif %}
-
-    <!-- Page content -->
-    {% block content %}{% endblock %}
-
-  </main>
-</div>
-
-{% if user.is_authenticated %}
-<!-- Tweaks panel -->
-<div class="tweaks" id="tweaks-panel">
-  <div class="tweaks-head">
-    <h4>Tweaks</h4>
-    <button class="btn btn-ghost btn-sm" onclick="toggleTweaks()" style="padding:4px 8px;">×</button>
-  </div>
-  <div class="tweak-row">
-    <div class="tl">Variant</div>
-    <div class="tweak-options" data-tweak="variant">
-      <button class="tweak-opt on" data-val="a">Calm IDE</button>
-      <button class="tweak-opt" data-val="b">Terminal</button>
-      <button class="tweak-opt" data-val="c">Ops Floor</button>
-    </div>
-  </div>
-  <div class="tweak-row">
-    <div class="tl">Density</div>
-    <div class="tweak-options" data-tweak="density">
-      <button class="tweak-opt" data-val="compact">Compact</button>
-      <button class="tweak-opt on" data-val="balanced">Balanced</button>
-      <button class="tweak-opt" data-val="spacious">Spacious</button>
-    </div>
-  </div>
-  <div class="tweak-row">
-    <div class="tl">Accent</div>
-    <div class="tweak-options" data-tweak="accent">
-      <button class="tweak-opt on" data-val="default">Default</button>
-      <button class="tweak-opt" data-val="blue">Blue</button>
-      <button class="tweak-opt" data-val="amber">Amber</button>
-      <button class="tweak-opt" data-val="magenta">Magenta</button>
-    </div>
-  </div>
-</div>
-
-<!-- Toast -->
-<div class="soc-toast" id="soc-toast"></div>
-{% endif %}
-
-<script src="{% static 'bootstrap/js/bootstrap.bundle.min.js' %}"></script>
-<script src="{% static 'dashboard/tweaks.js' %}"></script>
-{% block extra_js %}{% endblock %}
+  {% if not preview or user.is_authenticated or messages %}
+  <script src="{% static 'bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+  {% endif %}
+  <script src="{% static 'dashboard/tweaks.js' %}"></script>
+  {% if sample %}
+  {{ sample|json_script:"sample-data" }}
+  <div id="save-status" role="alert" hidden></div>
+  <script src="{% static 'preview/session.js' %}" data-token="{{ csrf_token }}"></script>
+  {% endif %}
+  {% block extra_js %}{% endblock %}
 </body>
 </html>

@@ -1,0 +1,62 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Tools · SOCTools Web{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'preview/tools.css' %}">{% endblock %}
+{% block content %}
+<div class="wrap">
+  <section id="tools" aria-label="Tool dashboard">
+    <div class="shelf">
+      <h1>Tools<span>.</span></h1>
+      <label class="finder"><svg><use href="#search"/></svg><input type="search" id="filter" aria-label="Find a tool or category" placeholder="Find a tool or category" autocomplete="off"><kbd>Ctrl K</kbd></label>
+      <select class="form-select" id="category" aria-label="Category"><option value="">All categories</option>
+        {% for category in categories %}<option value="{{ category }}">{{ category|capfirst }}</option>{% endfor %}
+      </select>
+    </div>
+    <div id="favorites" hidden>
+      <div class="catalog-head"><h2>Favorites</h2><div class="catalog-page"><span id="fav-range" class="note" aria-live="polite"></span>
+          <button id="fav-previous" class="icon-btn prev" type="button" aria-label="Previous favorites"><svg><use href="#arrow"/></svg></button>
+          <button id="fav-next" class="icon-btn" type="button" aria-label="Next favorites"><svg><use href="#arrow"/></svg></button>
+        </div></div>
+      <div class="favorite-grid"></div>
+    </div>
+    <div id="regular">
+      <div class="catalog-head"><h2>All tools</h2><div class="catalog-page"><span id="range" class="note" aria-live="polite"></span>
+          <button id="previous" class="icon-btn prev" type="button" aria-label="Previous tools"><svg><use href="#arrow"/></svg></button>
+          <button id="next" class="icon-btn" type="button" aria-label="Next tools"><svg><use href="#arrow"/></svg></button>
+        </div></div>
+      <div class="tool-grid">
+        {% for tool in all_tools %}
+        <article data-item="{{ tool.number }}" data-terms="{{ tool.terms }}" data-group="{{ tool.category }}">
+          {% if tool.app %}<a href="{% url 'soc_admin:app' %}?item={{ tool.slug }}"{% else %}<button type="button" data-bs-toggle="modal" data-bs-target="#modal-{{ tool.slug }}"{% endif %}
+            class="tool-card surface" data-slug="{{ tool.slug }}">
+            <span class="tool-symbol" data-tool="{{ tool.slug }}"><svg><use href="#{{ tool.icon }}"/></svg></span>
+            <strong>{{ tool.title }}</strong><span class="description">{{ tool.description }}</span>
+            <span class="tool-meta">{{ tool.category|upper }}</span>
+          {% if tool.app %}</a>{% else %}</button>{% endif %}
+          <button class="pin" aria-label="Favorite {{ tool.title }}" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.7 2.92 5.96 6.58.96-4.75 4.64 1.12 6.53L12 17.7l-5.87 3.09 1.12-6.53L2.5 9.62l6.58-.96Z"/></svg>
+          </button>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+    {% if all_tools %}<p id="no-tools" hidden>No matching tools. <button class="inline-link" data-clear>Clear filters</button></p>
+    {% else %}<div class="empty surface"><h2>No tools assigned yet.</h2><p>Your team manager can assign a role to give you access.</p><a class="inline-link" href="{% url 'soc_admin:teams' %}" data-team-window>My teams <svg><use href="#diagonal"/></svg></a></div>{% endif %}
+  </section>
+</div>
+{% for tool in all_tools %}{% if not tool.app %}
+<div class="modal fade" data-tool-modal data-size="{{ tool.size }}" id="modal-{{ tool.slug }}" tabindex="-1" aria-labelledby="title-{{ tool.slug }}">
+  <div class="modal-dialog modal-dialog-centered"></div>
+  <template>
+    <div class="modal-content">
+      <div class="modal-header"><span class="tool-symbol me-3"><svg><use href="#{{ tool.icon }}"/></svg></span><h2 class="modal-title" id="title-{{ tool.slug }}">{{ tool.title }}</h2><button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body">
+        <p>{{ tool.description }}</p><p class="muted">Sample data only. Tool execution is disabled.</p>
+        {% if admin_view %}<a class="primary" href="{% url 'soc_admin:tools_log' %}?item={{ tool.slug }}">View activity <svg><use href="#arrow"/></svg></a>
+        {% else %}{% for team in teams %}{% if tool.slug in team.tools %}<a class="inline-link me-4" href="{% url 'soc_admin:teams' %}?team={{ team.slug }}" data-team-window target="_blank" rel="noopener">{{ team.name }} <svg><use href="#diagonal"/></svg></a>{% endif %}{% endfor %}{% endif %}
+      </div>
+    </div>
+  </template>
+</div>
+{% endif %}{% endfor %}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'preview/tools.js' %}"></script>{% endblock %}

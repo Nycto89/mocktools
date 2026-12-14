@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="2 2 44 44" role="img" aria-labelledby="title">
+  <title id="title">SOCTools</title>
+  <defs>
+    <mask id="meridians-and-equator" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48">
+      <rect width="48" height="48" fill="white"/>
+      <g fill="none" stroke="black" stroke-width="2.65">
+        <ellipse cx="24" cy="24" rx="11.7" ry="22.1"/>
+        <path d="M1 23.4q23 6.1 46 0"/>
+      </g>
+    </mask>
+  </defs>
+  <g id="globe" transform="rotate(-9 24 24)" mask="url(#meridians-and-equator)">
+    <circle fill="#76dac9" cx="24" cy="24" r="21.8"/>
+    <path fill="#688da7" d="M24 2.2a21.8 21.8 0 0 1 0 43.6C31 36 32 12 24 2.2Z"/>
+  </g>
+</svg>

@@ -1,0 +1,55 @@
+SOCTools Globe Login — Third-party notices
+
+Included JavaScript libraries
+  D3 7.9.0 — ISC license; see licenses/D3-LICENSE.txt.
+  https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js
+  TopoJSON-client 3.1.0 — ISC license;
+  see licenses/TopoJSON-client-LICENSE.txt.
+  https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js
+
+Font
+  Public Sans, regular (400) and semibold (600), unmodified font files.
+  SIL Open Font License 1.1; see licenses/PublicSans-OFL.txt.
+  https://github.com/uswds/public-sans
+  https://fonts.google.com/specimen/Public+Sans
+
+Icon
+  Lucide log-in icon, embedded from the official project asset.
+  ISC and applicable Feather MIT notices; see licenses/Lucide-LICENSE.txt.
+  https://github.com/lucide-icons/lucide/blob/main/icons/log-in.svg
+  The SVG's geometry is unchanged. Accessibility attributes were added.
+
+Geographic data
+  Made with Natural Earth. Underlying map and populated-place datasets are
+  public domain. See https://www.naturalearthdata.com/about/terms-of-use/
+  Data: https://github.com/nvkelso/natural-earth-vector
+
+  World TopoJSON from @d3-maps/atlas 1.0.0, 110m countries.
+  MIT license; see licenses/Atlas-LICENSE.txt.
+  https://www.npmjs.com/package/@d3-maps/atlas/v/1.0.0
+
+  Irving city-center coordinate from GeoNames, feature 4700168:
+  longitude -96.94889, latitude 32.81402. Coordinates unchanged; only this
+  coordinate pair is extracted from the source record.
+  Attribution: GeoNames, https://www.geonames.org
+  Record: https://www.geonames.org/4700168/irving.html
+  RDF: https://sws.geonames.org/4700168/about.rdf
+  Creative Commons Attribution 4.0:
+  https://creativecommons.org/licenses/by/4.0/
+
+  Additional city-center coordinates adapted from GeoNames cities500,
+  https://www.geonames.org/ under CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+  The globe is a design illustration. Routes and activity are simulated.
+
+Interface
+  Bootstrap 5.3.3, copyright 2011-2024 The Bootstrap Authors.
+  https://github.com/twbs/bootstrap/blob/v5.3.3/LICENSE
+  See licenses/Bootstrap-LICENSE.txt.
+
+Demo video credits
+  Earth at night imagery courtesy of NASA Earth Observatory, Black Marble 2016.
+  Original instrumental score. Illustrative footage with synthetic records.
+
+Project names and artwork belong to their respective owners. The third-party
+dependency licenses apply to their respective components. This preview makes
+no claim of affiliation or endorsement. Source-credit URLs are for reference.

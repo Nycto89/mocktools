@@ -1,0 +1,378 @@
+import data from './geography.js';
+import {createNetwork} from './routes.js';
+
+// Orthographic projection of the bundled Natural Earth geometry. Routes and
+// the moving light are illustrative, independent of the analyst's actual runs.
+(() => {
+  const canvas = document.getElementById('network-globe');
+  const ctx = canvas.getContext('2d');
+  if (!ctx || !window.d3 || !window.topojson) return;
+  const countries = data.world.objects.features;
+  const land = topojson.merge(data.world,countries.geometries);
+  const borders = topojson.mesh(data.world,countries,(a,b)=>a!==b);
+  const stage = canvas.closest('.orbit');
+  const control = selector => stage.querySelector(selector);
+  // Pause applies only to this visit. Every fresh login starts in motion.
+  const {sin,cos,PI,max,min} = Math;
+  const tau=2*PI, rad=PI/180;
+  let width,height,cx,cy,radius,dpr;
+  const start=[-61,28];
+  let [lon,lat]=start;
+  let wire=false,paused=false;
+  const interval=1000/60;
+  let time=0,frame=0,previous=null,due=0,drag=null,hold=0,velocity=0,inView=true;
+  const projection=d3.geoOrthographic().precision(.38);
+  // Reproject the coastlines only when the map has moved visibly. The dots,
+  // sites and moving packets still use the current rotation on every frame.
+  const atlas=document.createElement('canvas');
+  const map=atlas.getContext('2d');
+  const path=d3.geoPath(projection,map);
+  let mapLon,mapLat,mapWire;
+  let s1,c1,s2,c2;
+  let seed=417;
+  const random=()=>(seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296;
+  // Draw the sky once, outside the animated canvas. A page-sized field
+  // lets the stars continue beyond the globe's rectangular drawing area.
+  function starfield(){
+    const ns='http://www.w3.org/2000/svg';
+    const sky=document.createElementNS(ns,'svg');
+    sky.setAttribute('class','stars');
+    sky.setAttribute('viewBox','0 0 1600 900');
+    sky.setAttribute('preserveAspectRatio','none');
+    sky.setAttribute('aria-hidden','true');
+    function points(d,size,alpha){
+      const path=document.createElementNS(ns,'path');
+      path.setAttribute('d',d);
+      path.setAttribute('stroke-width',size);
+      path.setAttribute('stroke-opacity',alpha);
+      path.setAttribute('vector-effect','non-scaling-stroke');
+      sky.append(path);
+    }
+    for(const [count,size,alpha] of [[1400,.85,.46],[540,1.2,.6],[150,1.6,.78],[44,2,.96]]){
+      let d='';
+      for(let i=0;i<count;i++)d+='M'+(random()*1600).toFixed(1)+','+(random()*900).toFixed(1)+'h.01';
+      if(size===2){points(d,9,.05);points(d,4,.21);}
+      points(d,size,alpha);
+    }
+    document.body.prepend(sky);
+  }
+  starfield();
+  const network=createNetwork(data,d3,land);
+
+  // Sample land once in a flat map and rotate the resulting sphere of dots.
+  // Vary longitude spacing with latitude so polar dots maintain their density.
+  function particles(){
+    const mask=document.createElement('canvas');mask.width=1440;mask.height=720;
+    const m=mask.getContext('2d',{willReadFrequently:true});
+    const map=d3.geoEquirectangular().scale(720/PI).translate([720,360]);
+    m.beginPath();d3.geoPath(map,m)(land);m.fill();
+    const pixels=m.getImageData(0,0,1440,720).data;
+    const dots=[];
+    function add(x,y,brightness){
+      const px=Math.floor((x+180)*4),py=Math.floor((90-y)*4);
+      if(!pixels[(py*1440+px)*4+3])return;
+      const a=x*rad,b=y*rad;
+      dots.push(cos(b)*sin(a),sin(b),cos(b)*cos(a),brightness);
+    }
+    for(let y=-66;y<84;y+=.665){
+      const step=.76/cos(y*rad);
+      for(let x=-180+random()*step;x<180;x+=step)add(x+random()*.2,y+random()*.18,random());
+    }
+    for(const {coord} of network.sites){
+      for(let i=0;i<12;i++){
+        const a=random()*tau,distance=random()**2*5.5;
+        add(coord[0]+cos(a)*distance,coord[1]+sin(a)*distance,.5+random());
+      }
+    }
+    return Float32Array.from(dots);
+  }
+  const dots=particles();
+  function disc(x,y,r,fill,stroke,weight=1){
+    ctx.beginPath();ctx.arc(x,y,r,0,tau);
+    if(fill){ctx.fillStyle=fill;ctx.fill();}
+    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=weight;ctx.stroke();}
+  }
+  function bloom(x,y,r,rgb,a){
+    const light=ctx.createRadialGradient(x,y,0,x,y,r);
+    light.addColorStop(0,'rgba('+rgb+','+a+')');
+    light.addColorStop(.25,'rgba('+rgb+','+(a*.44)+')');
+    light.addColorStop(1,'rgba('+rgb+',0)');
+    ctx.fillStyle=light;ctx.fillRect(x-r,y-r,r*2,r*2);
+  }
+  function geo(obj,stroke,weight,fill){
+    map.beginPath();path(obj);
+    if(fill){map.fillStyle=fill;map.fill();}
+    map.strokeStyle=stroke;map.lineWidth=weight;map.stroke();
+  }
+  function position(coord,lift=1){
+    // Apply the same camera rotation as paintDots directly in Cartesian
+    // space. No intermediate geographic angles or inverse trig per vertex.
+    const a=(coord[0]-lon)*rad,b=coord[1]*rad;
+    const equator=cos(b),north=sin(b),forward=cos(a)*equator;
+    const x=sin(a)*equator*lift,y=(forward*s2-north*c2)*lift,z=forward*c2+north*s2;
+    return {x:cx+x*radius,y:cy+y*radius,z,visible:z>0 || x*x+y*y>1.003};
+  }
+  const mesh=d3.geoGraticule().step([12,12])();
+  function paintMap(){
+    mapLon=lon;mapLat=lat;mapWire=wire;
+    projection.rotate([-lon,-lat]);
+    map.clearRect(0,0,width,height);
+    const gradient=map.createRadialGradient(cx+radius*.5,cy-radius*.77,0,cx,cy,radius*1.65);
+    gradient.addColorStop(0,wire?'#112030':'#323452');
+    gradient.addColorStop(.44,'#0c1d3a');gradient.addColorStop(.82,'#060f22');gradient.addColorStop(1,'#19243a');
+    map.beginPath();map.arc(cx,cy,radius,0,tau);
+    map.fillStyle=gradient;map.fill();
+    map.save();map.clip();
+    geo(mesh,wire?'#b4d9ff66':'#a2b7e228',.6);
+    if(wire){
+      map.beginPath();
+      for(let y=-84;y<84;y+=12){
+        for(let x=-180;x<180;x+=12){
+          const a=position([x,y]),b=position([x+12,y+12]);
+          if(a.visible&&b.visible){map.moveTo(a.x,a.y);map.lineTo(b.x,b.y);}
+        }
+      }
+      map.strokeStyle='#cbe2ff66';map.lineWidth=.55;map.stroke();
+      geo(land,'#d7ecff',1,'#a6bcd514');geo(borders,'#92abca99',.5);
+    }else{
+      geo(land,'#a0c9ff62',.7,'#689fea16');geo(borders,'#d1d1ef26',.55);
+    }
+    map.restore();
+  }
+  const tones=['#558fd382','#86afe19c','#9acbffb8','#c4dbf5bd','#ffd1a6de','#fff0d7'];
+  const batches=tones.map(()=>[]);
+  const lengths=new Uint32Array(tones.length);
+  function paintDots(){
+    lengths.fill(0);
+    const unit=max(.9,radius/215);
+    for(let i=0;i<dots.length;i+=4){
+      const x=dots[i],y=dots[i+1],z=dots[i+2],l=dots[i+3];
+      const zz=z*c1+x*s1,depth=zz*c2+y*s2;
+      if(depth<0)continue;
+      const dx=x*c1-z*s1,dy=y*c2-zz*s2;
+      const sz=unit*(.51+l*.77)*(.66+.34*depth);
+      const bright=min(5,max(0,Math.floor(l*3.4+dx*.94+dy*.76+.32)));
+      // Reuse each color buffer up to its high-water mark.
+      const batch=batches[bright],at=lengths[bright];
+      batch[at]=cx+dx*radius;
+      batch[at+1]=cy-dy*radius;
+      batch[at+2]=sz;
+      lengths[bright]=at+3;
+    }
+    // Group dots by color so we only change the canvas fill six times.
+    for(let n=0;n<tones.length;n++){
+      ctx.fillStyle=tones[n];
+      const batch=batches[n];
+      for(let i=0;i<lengths[n];i+=3)ctx.fillRect(batch[i],batch[i+1],batch[i+2],batch[i+2]);
+    }
+  }
+  function surface(){
+    const shift=(Math.abs(lon-mapLon)+Math.abs(lat-mapLat))*radius*rad;
+    if(wire!==mapWire||shift>=.55||((drag||paused)&&shift>0))paintMap();
+    ctx.drawImage(atlas,0,0,width,height);
+    ctx.save();
+    ctx.beginPath();ctx.arc(cx,cy,radius,0,tau);ctx.clip();
+    if(!wire)paintDots();
+    const rim=ctx.createRadialGradient(cx,cy,radius*.5,cx,cy,radius);
+    rim.addColorStop(0,'#00000000');rim.addColorStop(.72,'#10122718');
+    rim.addColorStop(.95,wire?'#b5deff21':'#568cff27');rim.addColorStop(1,wire?'#bcdaff60':'#c8dfff7a');
+    disc(cx,cy,radius,rim);
+    ctx.restore();
+    const edge=ctx.createLinearGradient(cx-radius,cy+radius*.5,cx+radius,cy-radius*.5);
+    edge.addColorStop(0,'#9ac3ff');edge.addColorStop(.45,'#7fbaff9c');edge.addColorStop(.78,'#c5d6ff');edge.addColorStop(1,'#ffc797');
+    ctx.save();ctx.shadowColor=wire?'#718bfb':'#489aff';ctx.shadowBlur=13*dpr;
+    disc(cx,cy,radius,null,edge,1.4);ctx.restore();
+  }
+  const project=([coord,lift])=>position(coord,lift);
+  function drawRoute(route){
+    const from=position(route.origin),to=position(route.target);
+    // As either endpoint goes over the horizon, fade the whole arc. This
+    // prevents detached lines or glowing heads floating beyond the rim.
+    const visibility=min(1,from.z/.16,to.z/.16);
+    if(visibility<=0)return;
+    const phase=(time-route.started)/route.duration;
+    const progress=route.progress(time);
+    const fade=visibility*min(1,phase/.065,(1-phase)/.12);
+    const defense=route.kind==='defense';
+    const ink=defense?'#56b3ff':'#ff5269';
+    const rgb=defense?'43,157,255':'255,43,76';
+
+    ctx.save();
+    ctx.lineCap='round';
+    ctx.lineJoin='round';
+    ctx.strokeStyle=ink;
+    ctx.globalAlpha=fade*(wire?.58:.78);
+    ctx.lineWidth=defense?1.35:1.1;
+    if(!defense)ctx.setLineDash([3,4]);
+    ctx.beginPath();ctx.moveTo(from.x,from.y);
+    for(let n=1;n<route.line.length;n++){
+      const p=project(route.line[n]);
+      ctx.lineTo(p.x,p.y);
+    }
+    ctx.stroke();ctx.setLineDash([]);
+    // An inbound launch point flashes briefly. Only the city endpoints
+    // retain permanent markers on the surface.
+    if(!defense&&phase<.26){
+      ctx.globalAlpha=fade*(1-phase/.26);
+      bloom(from.x,from.y,10,rgb,.9);
+      disc(from.x,from.y,1.6,ink);
+    }
+    const tail=Math.max(0,progress-.17);
+    let head=project(route.at(tail));
+    for(let i=1;i<=12;i++){
+      const next=project(route.at(tail+(progress-tail)*i/12));
+      ctx.globalAlpha=fade*(i/12)**1.4;
+      ctx.lineWidth=1+i*.14;
+      ctx.beginPath();ctx.moveTo(head.x,head.y);
+      ctx.lineTo(next.x,next.y);ctx.stroke();
+      head=next;
+    }
+    ctx.globalAlpha=fade;
+    bloom(head.x,head.y,14,rgb,1);
+    if(defense)disc(head.x,head.y,2.7,'#eefaff',ink,1.8);
+    else{
+      ctx.save();ctx.translate(head.x,head.y);ctx.rotate(PI/4);
+      ctx.fillStyle=ink;ctx.fillRect(-2.8,-2.8,5.6,5.6);
+      ctx.fillStyle='#fff5ed';ctx.fillRect(-1.2,-1.2,2.4,2.4);ctx.restore();
+    }
+    if(phase>.88){
+      const ring=(phase-.88)/.12;
+      ctx.globalAlpha=visibility*(1-ring);
+      disc(to.x,to.y,4+ring*16,null,ink,1.8);
+      bloom(to.x,to.y,18,rgb,.65);
+    }
+    ctx.restore();
+    return true;
+  }
+  function pathways(){
+    const active=new Set();
+    for(const route of network.advance(time)){
+      if(drawRoute(route)){
+        active.add(route.target);
+        if(route.kind==='defense')active.add(route.origin);
+      }
+    }
+    // A quiet point for every location. Only the endpoints of visible
+    // routes have halos so nearby towns read as a single patch of light.
+    for(const {coord} of network.sites){
+      const p=position(coord);
+      if(p.z<=0)continue;
+      ctx.globalAlpha=min(1,p.z/.12);
+      if(active.has(coord)){
+        bloom(p.x,p.y,14,'22,136,255',.91);
+        disc(p.x,p.y,3,'#3194ff','#daefff',1);
+      }else disc(p.x,p.y,min(1.75,radius*.0055),'#78bdff');
+    }
+    ctx.globalAlpha=1;
+  }
+  function draw(){
+    if(!width||!height)return;
+    s1=sin(lon*rad);c1=cos(lon*rad);
+    s2=sin(lat*rad);c2=cos(lat*rad);
+    ctx.clearRect(0,0,width,height);
+    surface();pathways();
+    canvas.classList.add('drawn');
+  }
+  function positionLight(){
+    const box=canvas.getBoundingClientRect(),page=document.body.getBoundingClientRect();
+    const style=document.body.style;
+    style.setProperty('--globe-x',box.left-page.left+cx+'px');
+    style.setProperty('--globe-y',box.top-page.top+cy+'px');
+    style.setProperty('--globe-radius',radius+'px');
+  }
+  function resize(){
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    if(!w||!h)return;
+    // Match the screen without allocating a huge surface on high-DPI displays.
+    const ratio=min(2,devicePixelRatio||1,Math.sqrt(3000000/(w*h)));
+    if(width===w&&height===h&&dpr===ratio){positionLight();return;}
+    width=w;height=h;dpr=ratio;
+    radius=min(.413*height,.385*width);
+    cx=width*.503;cy=height*.474;
+    positionLight();
+    projection.translate([cx,cy]).scale(radius);
+    for(const layer of [ctx,map]){
+      const surface=layer.canvas;
+      surface.width=Math.round(width*dpr);surface.height=Math.round(height*dpr);
+      layer.setTransform(surface.width/width,0,0,surface.height/height,0,0);
+    }
+    mapWire=undefined;
+    draw();
+  }
+  function tick(now){
+    frame=0;
+    if(!inView||document.hidden)return;
+    if(paused){draw();return;} // A single scheduled drag or keyboard update.
+    frame=requestAnimationFrame(tick);
+    if(now+.5<due)return;
+    // Keep the fractional remainder on fast monitors, discard missed frames.
+    if(!due||now-due>=interval)due=now;
+    due+=interval;
+    const dt=previous===null?0:min(.08,(now-previous)/1000);
+    previous=now;time+=dt;
+    if(!drag){
+      if(Math.abs(velocity)>.3){lon-=velocity*dt;velocity*=Math.exp(-dt*4.2);}
+      else if(now>hold){
+        lon+=dt*1.5;
+        lat+=(start[1]-lat)*(1-Math.exp(-dt*.75));
+      }
+    }
+    draw();
+  }
+  function sync(){
+    const b=control('[data-motion]');
+    b.title=paused?'Play animation':'Pause animation';b.setAttribute('aria-label',b.title);
+    b.querySelector('use').setAttribute('href',paused?'#play':'#pause');
+    cancelAnimationFrame(frame);frame=0;previous=null;due=0;
+    if(!paused&&inView&&!document.hidden)frame=requestAnimationFrame(tick);
+  }
+  function move(dx,dy){
+    lon-=dx;lat=max(-76,min(76,lat+dy));hold=performance.now()+2600;
+    // Many pointer events can arrive before the next screen refresh.
+    if(!frame)frame=requestAnimationFrame(tick);
+  }
+  canvas.onpointerdown=e=>{
+    if(e.button!==0)return;
+    drag={x:e.clientX,y:e.clientY,at:e.timeStamp};velocity=0;canvas.setPointerCapture(e.pointerId);
+  };
+  canvas.onpointermove=e=>{
+    if(!drag)return;
+    const dx=(e.clientX-drag.x)*57/radius;
+    velocity=max(-145,min(145,dx*1000/max(12,e.timeStamp-drag.at)));
+    move(dx,(e.clientY-drag.y)*57/radius);
+    drag={x:e.clientX,y:e.clientY,at:e.timeStamp};
+  };
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=()=>{drag=null;};
+  canvas.addEventListener('keydown',e=>{
+    const dirs={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,-8],ArrowDown:[0,8]};
+    if(dirs[e.key]){e.preventDefault();move(...dirs[e.key]);}
+  });
+  control('[data-motion]').onclick=()=>{
+    paused=!paused;
+    sync();
+  };
+  control('[data-wire]').onclick=e=>{wire=!wire;e.currentTarget.setAttribute('aria-pressed',wire);draw();};
+  const signature=control('.signature');
+  const reset=()=>{
+    signature.hidden=true;[lon,lat]=start;velocity=0;wire=false;hold=0;
+    control('[data-wire]').setAttribute('aria-pressed','false');draw();
+  };
+  control('[data-reset]').onclick=reset;
+  control('[data-return]').onclick=()=>{reset();canvas.focus();};
+  document.addEventListener('keydown',e=>{
+    if(!inView||e.target.closest('input,select,textarea,dialog,[contenteditable]'))return;
+    if(e.key==='Escape'&&!signature.hidden){reset();canvas.focus();}
+    if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='c'){
+      e.preventDefault();lon=-96.797;lat=32.7767;velocity=0;hold=Infinity;draw();
+      signature.hidden=false;control('[data-return]').focus();
+    }
+  });
+  window.addEventListener('pageshow',e=>{if(e.persisted)paused=false;sync();});
+  document.addEventListener('visibilitychange',sync);
+  new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;sync();}).observe(canvas);
+  new ResizeObserver(resize).observe(canvas);
+  window.addEventListener('resize',resize);
+  new ResizeObserver(positionLight).observe(document.body);
+  document.fonts.ready.then(resize);
+  resize();sync();
+})();

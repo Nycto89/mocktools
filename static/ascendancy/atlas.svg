@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" role="img" aria-labelledby="title">
+  <title id="title">SOCTools Web (Atlas)</title>
+  <style>
+    :root { --ink: #d5e9ff; --blue: #69b6ff; --aqua: #6fdfcd; }
+    @media (prefers-color-scheme: light) {
+      :root { --ink: #163b6d; --blue: #0067bd; --aqua: #00807d; }
+    }
+  </style>
+  <rect x="2" y="2" width="12" height="12" rx="1.7" fill="var(--ink)"/>
+  <path d="m23.5 1.1 7.1 7.1-7.1 7.1-7.1-7.1z" fill="var(--aqua)"/>
+  <rect x="2" y="18" width="12" height="12" rx="1.7" fill="var(--ink)"/>
+  <rect x="18" y="18" width="12" height="12" rx="1.7" fill="var(--ink)"/>
+</svg>

@@ -1,0 +1,198 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Administration · SOCTools Web{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'preview/reports.css' %}">{% endblock %}
+{% block content %}
+<div id="desk" class="report-page" aria-busy="true">
+  {% if admin_view and demo_page != 'teams' and demo_page != 'profile' %}{% include 'preview/_admin.html' %}{% endif %}
+  <section class="workspace" aria-labelledby="title">
+  <div class="title">
+    <div class="titletext"><h1 id="title">Analytics</h1><button class="icon" id="deskInfo" aria-label="About these metrics" title="About these metrics"><svg aria-hidden="true"><use href="#info"/></svg></button><button type="button" id="tlsSummary" aria-haspopup="dialog" aria-controls="tlsDetail" title="View site certificate health">
+      <svg aria-hidden="true"><use href="#icon-access"/></svg>
+      <span>Site certificate</span><span id="tlsState"></span><span id="tlsDays"></span>
+    </button></div>
+    <div class="dates"><span id="period"></span><div class="tabs" role="group" aria-label="Reporting period">
+    <button data-days="7" aria-label="Last 7 days">7D</button>
+    <button data-days="30" aria-label="Last 30 days" aria-pressed="true">30D</button>
+    <button data-days="90" aria-label="Last 90 days">90D</button>
+    </div></div>
+    <div class="tabs" id="regScope" role="group" aria-label="Registry review status" hidden>
+      <button data-scope="all" aria-pressed="true">All items <span id="regCount"></span></button>
+      <button data-scope="review" aria-pressed="false">Needs review <span id="regFlags"></span></button>
+    </div>
+  </div>
+  <section id="overview" aria-label="Usage overview">
+    <div id="metrics" class="panel" role="group" aria-label="Choose what to chart"></div>
+    <section class="reports">
+      <div class="panel chart">
+        <div class="heading"><h2 id="chart-title"></h2><button class="link" id="openlog"></button></div>
+        <div class="legend"><span id="legend-1"></span><span id="legend-2"></span></div>
+        <div id="plot">
+          <svg id="graph" role="img" aria-label="Daily values compared with the previous period"></svg>
+          <div id="picker" tabindex="0" role="slider" aria-orientation="horizontal" aria-label="Select a day. Use arrow keys, then Enter to open the log."></div>
+          <div id="tip" hidden></div>
+        </div>
+        <div class="chartfoot"><span id="peak"></span><button class="link" id="peaklink"></button></div>
+      </div>
+      <div class="panel breakdown">
+        <div class="heading"><h2 id="rank-title">Top tools</h2><label class="dropdown"><select id="group" aria-label="Rank results by"></select><svg aria-hidden="true"><use href="#down"/></svg></label></div>
+        <div class="columns"><span id="col-name"></span><span id="col-value"></span></div>
+        <div id="ranks"></div>
+        <div class="rankfoot"><span id="range"></span><div id="rankpages"></div></div>
+      </div>
+    </section>
+  </section>
+  <section id="logs" hidden aria-label="Fictional records">
+    <section class="panel log-panel">
+      <div class="toolbar">
+        <button class="link" id="back"><svg aria-hidden="true" class="flip"><use href="#arrow"/></svg>Analytics</button>
+        <div id="chips"></div>
+        <label class="query"><svg aria-hidden="true"><use href="#search"/></svg><input type="search" id="deskSearch" aria-label="Search log records" autocomplete="off"></label>
+        <label id="auditFilter" class="dropdown" hidden><select id="auditType" aria-label="Filter by event category"></select><svg aria-hidden="true"><use href="#down"/></svg></label>
+        <label id="authFilter" class="dropdown" hidden><select id="apiAuth" aria-label="Filter by authentication">
+          <option value="all">All auth types</option><option>Personal key</option><option>OIDC M2M</option><option>Unverified</option>
+        </select><svg aria-hidden="true"><use href="#down"/></svg></label>
+        <label id="activityType" class="dropdown" hidden><select id="kind" aria-label="Filter by activity">
+          <option value="all">All activity</option><option value="Tool">Tool runs</option><option value="App">App actions</option>
+        </select><svg aria-hidden="true"><use href="#down"/></svg></label>
+        <label class="dropdown"><select id="outcome" aria-label="Filter by result"></select><svg aria-hidden="true"><use href="#down"/></svg></label>
+        <button id="export" class="primary" aria-haspopup="dialog" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>Export</button>
+      </div>
+      <div id="auditChips" hidden></div>
+      <div id="summary" role="status"></div>
+      <table aria-label="Matching log records"><thead id="thead"></thead><tbody id="rows"></tbody></table>
+      <div class="rankfoot"><button class="link" id="reset">Clear filters</button><button class="link" id="refreshAudit" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-2 8M20 4v6h-6"/></svg>Refresh</button><span id="pagination"></span><div id="logpages"></div></div>
+    </section>
+  </section>
+  <section id="registry" aria-label="Tool and app registry" hidden>
+    <div class="panel log-panel">
+      <div class="toolbar">
+        <label class="query"><svg aria-hidden="true"><use href="#search"/></svg><input type="search" id="regSearch" placeholder="Search name, ID or owner" aria-label="Search by name, ID or owner" autocomplete="off"></label>
+        <label class="dropdown"><select id="regType" aria-label="Item type"></select><svg aria-hidden="true"><use href="#down"/></svg></label>
+        <label class="dropdown"><select id="regLevel" aria-label="Sensitivity"></select><svg aria-hidden="true"><use href="#down"/></svg></label>
+        <label class="dropdown"><select id="regData" aria-label="Data classification"></select><svg aria-hidden="true"><use href="#down"/></svg></label>
+        <label class="dropdown"><select id="regPCI" aria-label="PCI assessment"></select><svg aria-hidden="true"><use href="#down"/></svg></label>
+      </div>
+      <table aria-label="Registered tools and apps">
+        <thead><tr><th scope="col">Tool or app</th><th scope="col">Sensitivity &amp; data</th><th scope="col">Owner</th><th scope="col">PCI scope</th><th scope="col">Review status</th><th scope="col"><span class="sr">Details</span></th></tr></thead>
+        <tbody id="regRows"></tbody>
+      </table>
+      <div class="rankfoot"><button class="link" id="regClear">Clear filters</button><span id="regRange" aria-live="polite"></span><div id="registryPages"></div></div>
+    </div>
+  </section>
+  </section>
+  <div id="announce" class="sr" aria-live="polite"></div>
+<dialog id="registryDetail" aria-labelledby="regName" aria-describedby="regDescription">
+  <div class="heading">
+    <span id="regIdentity"></span>
+    <button class="icon" id="regClose" aria-label="Close registry record"><svg aria-hidden="true"><use href="#close"/></svg></button>
+  </div>
+  <h2 id="regName"></h2>
+  <p id="regDescription"></p>
+  <div class="tabs" role="group" aria-label="Record details">
+    <button data-reg-tab="record">Overview</button>
+    <button data-reg-tab="logging">Logging</button>
+    <button data-reg-tab="review">Review</button>
+  </div>
+  <div id="regBody"></div>
+  <div class="regFooter">
+    <button class="link" id="regAudit">View in Audit Log <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    <span id="regStatus"></span>
+  </div>
+</dialog>
+<dialog id="regHelp" aria-labelledby="regHelpName">
+  <div class="heading"><h2 id="regHelpName">Tool and App Registry</h2><button class="icon" id="regHelpClose" aria-label="Close registry help"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+  <p>Select an item to see who owns it, what data it can handle and what the audit log may retain. Tools open in a modal. Apps open within SOCTools.</p>
+  <p>Sensitivity describes the operation. Classification describes the data. PCI scope has a separate assessment. An unknown value needs review.</p>
+  <p>The Review tab lets you propose changes in this demo. A proposal stays in this tab until reload. It cannot publish a change.</p>
+  <p>Owners are responsible for the record. Site admins manage access in Admin → Teams. All names, reviews and policies here are fictional.</p>
+</dialog>
+<dialog id="auditDetail" aria-labelledby="auditName" aria-describedby="auditExplanation">
+  <div class="heading">
+    <span class="audit-kind"><span id="auditGlyph"></span><span id="auditCategory"></span></span>
+    <time id="auditTime"></time>
+    <button class="icon" id="closeAudit" aria-label="Close event details"><svg aria-hidden="true"><use href="#close"/></svg></button>
+  </div>
+  <div class="heading auditHeading"><h2 id="auditName"></h2><strong id="auditResult"></strong></div>
+  <p id="auditExplanation"></p>
+  <div class="change" id="auditChange" hidden>
+    <div><small>Before</small><strong id="priorValue"></strong></div>
+    <svg aria-hidden="true"><use href="#arrow"/></svg>
+    <div><small>After</small><strong id="newValue"></strong></div>
+  </div>
+  <dl class="auditFields" id="auditFields"></dl>
+  <button class="link inspectLink" id="findUsage" hidden>View in Tool Usage Log <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+  <button class="link inspectLink" id="findRegistry" hidden>Current registry record <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+  <div id="auditTrail" hidden><h3>Related events</h3><div id="relatedEvents"></div></div>
+</dialog>
+<dialog id="auditHelp" aria-labelledby="auditHelpTitle">
+  <div class="heading"><h2 id="auditHelpTitle">Reading the Audit Log</h2><button class="icon" id="closeAuditHelp" aria-label="Close audit help"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+  <p>Each row represents one event. Select a time or event to inspect it. Choose an actor or target to follow that person or resource across events.</p>
+  <dl>
+    <dt>Changes and attempts</dt><dd>Before and after values appear only for completed changes with approved fields. A denial leaves the original state in place.</dd>
+    <dt>Related events</dt><dd>Events from one operation share a correlation ID. Open a related step for the details behind a change or export.</dd>
+    <dt>Your sample activity</dt><dd>Refresh to include recent reviews and report exports from this tab. These fictional events stay in memory and disappear when the file reloads. No request contents or search terms are saved.</dd>
+  </dl>
+</dialog>
+<dialog id="apiDetail" aria-labelledby="apiTitle" aria-describedby="apiNote">
+  <div class="heading"><h2 id="apiTitle">Request details</h2><button class="icon" id="closeApi" aria-label="Close request details"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+  <div class="requestRoute"><span id="apiVerb" class="verb"></span><code id="apiPath"></code><strong id="apiStatus"></strong></div>
+  <dl class="apiFields" id="apiFields"></dl>
+  <p id="apiNote">Fictional request. Source references stand in for restricted network details. Submitted values and credentials are excluded.</p>
+</dialog>
+<dialog id="eventDetail" aria-labelledby="eventTitle">
+  <div class="heading"><h2 id="eventTitle">Action details</h2><button class="icon" id="closeEvent" aria-label="Close action details"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+  <dl id="eventFields" class="eventFields"></dl>
+  <button class="link inspectLink" id="findAudit" hidden>View in Audit Log <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+  <p>Fictional record. The source reference stands in for restricted origin information.</p>
+</dialog>
+<dialog id="exportDialog" aria-labelledby="exportTitle" aria-describedby="exportCount exportScope exportNote">
+  <div class="heading"><h2 id="exportTitle">Export tool and app activity</h2><button class="icon" id="closeExport" aria-label="Cancel export"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+  <p><strong id="exportCount"></strong><span id="exportScope"></span></p>
+  <div class="formats">
+    <button data-format="csv"><span><strong>CSV</strong><small>Matching actions</small></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg></button>
+    <button data-format="xlsx"><span><strong>Excel</strong><small>Summary and matching actions</small></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg></button>
+  </div>
+  <p id="exportNote">Sample files use caller IDs. They exclude names, IP addresses, inputs and outputs.</p>
+  <p id="exportStatus" role="status" hidden></p>
+</dialog>
+<dialog id="tlsDetail" aria-labelledby="tlsHeading" aria-describedby="tlsNote">
+  <div class="heading">
+    <h2 id="tlsHeading">Site certificate</h2>
+    <button class="icon" id="closeTls" aria-label="Close certificate details"><svg aria-hidden="true"><use href="#close"/></svg></button>
+  </div>
+  <div class="tls-summary">
+    <span class="tls-lock"><svg aria-hidden="true"><use href="#icon-access"/></svg></span>
+    <div><strong id="tlsHealth"></strong><span id="tlsRemaining"></span></div>
+  </div>
+  <dl class="tls-times">
+    <div><dt>Expires</dt><dd id="tlsExpires"></dd></div>
+    <div><dt>Last checked</dt><dd id="tlsChecked"></dd></div>
+  </dl>
+  <p id="tlsNote">This sample shows the latest TLS check, independent of the reporting period. The infrastructure team manages renewal and expiry alerts outside SOCTools.</p>
+</dialog>
+<dialog id="about" aria-labelledby="about-name">
+  <div class="heading"><h2 id="about-name">About these metrics</h2><button class="icon" id="dismiss" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+  <p>This preview uses fictional data through November 30, 2026. Each period uses complete UTC days and compares with the previous period of the same length.</p>
+  <dl>
+    <dt>Tool runs</dt><dd>One recorded execution, including failed attempts. A run counts once across the site and once for each team granting access. Team totals can overlap.</dd>
+    <dt>Tool Usage Log</dt><dd>Open the log directly for tool runs and app actions. From a chart, the log keeps the selected measure’s filters. Choose a time for details or a name to filter. Site admins can export every matching action as CSV or Excel.</dd>
+    <dt>Active users</dt><dd>Distinct people who ran a tool during the period. A person who used two tools counts once in the total and once for each tool.</dd>
+    <dt>API requests</dt><dd>One row per request. Clients count distinct verified applications. Callers count distinct user or service IDs. Select a time for details, a name to filter or Duration to find slow calls. Site admins can export all matches as CSV or Excel.</dd>
+    <dt>API errors</dt><dd>Requests with a 4xx or 5xx status. Choose a day or operation to see the errors. Unverified requests have no confirmed caller or client.</dd>
+    <dt>API latency · p95</dt><dd>95% of measured requests finished in this time or less. Each percentile uses the individual durations for that group and period.</dd>
+  </dl>
+  <p>Choose a metric to change both reports. Select a day or a ranked result to inspect the records behind it. Use the chart’s arrow keys and Enter for keyboard navigation.</p>
+</dialog>
+<p id="loading" role="status">Loading sample activity…</p>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'preview/common.js' %}"></script>
+<script src="{% static 'preview/reports.js' %}"></script>
+<script src="{% static 'preview/usage.js' %}"></script>
+<script src="{% static 'preview/xlsx.js' %}"></script>
+<script src="{% static 'preview/api.js' %}"></script>
+<script src="{% static 'preview/audit.js' %}"></script>
+<script src="{% static 'preview/registry.js' %}"></script>
+<script src="{% static 'preview/load-report.js' %}"></script>
+{% endblock %}

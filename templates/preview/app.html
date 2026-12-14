@@ -1,0 +1,26 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}{{ app.title }} · SOCTools Web{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'preview/tools.css' %}">{% endblock %}
+{% block content %}
+<section class="wrap">
+  <a class="inline-link" href="{% url 'dashboard:index' %}">← Tools</a>
+  <div class="app-heading"><span class="tool-symbol"><svg><use href="#{{ app.icon }}"/></svg></span><h1>{{ app.title }}<span>.</span></h1></div>
+  <p class="muted">{{ app.description }}</p>
+  <div class="surface app-frame">
+    <div class="shelf"><h2>{{ app.owner }}</h2><label class="finder"><svg><use href="#search"/></svg><input type="search" id="find-record" aria-label="Filter records" placeholder="Filter records"></label></div>
+    <table>
+      <thead><tr><th>Work item</th><th>Owner</th><th>Updated · UTC</th><th>Status</th></tr></thead>
+      <tbody>{% for record in records %}<tr><td>{{ record.0 }}</td><td>{{ record.1 }}</td><td>{{ record.2 }}</td><td>{{ record.3 }}</td></tr>{% endfor %}</tbody>
+    </table>
+    <p class="muted" id="no-records" hidden>No matching records.</p>
+    <p class="note">Read-only sample · {{ paths|join:" / " }}</p>
+  </div>
+</section>
+{% endblock %}
+{% block extra_js %}<script>
+document.getElementById('find-record').oninput = event => {
+  const rows = Array.from(document.querySelectorAll('.app-frame tbody tr'))
+  for (const row of rows) row.hidden = !row.textContent.toLowerCase().includes(event.target.value.trim().toLowerCase())
+  document.getElementById('no-records').hidden = rows.some(row=>!row.hidden)
+}
+</script>{% endblock %}

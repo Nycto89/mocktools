@@ -1,0 +1,17 @@
+{% load static %}
+<dialog class="surface directory" id="directory" aria-labelledby="directory-title">
+  <button type="button" class="icon-btn dismiss" data-close aria-label="Close"><svg><use href="#close"/></svg></button>
+  <div class="identity"><img src="{% static 'ascendancy/atlas-full.svg' %}" alt="SOCTools Web, Atlas"></div>
+  <div class="components">
+    <h2 id="directory-title">Project Ascendancy</h2>
+    <ul>
+      <li><img src="{% static 'ascendancy/atlas.svg' %}" width="22" height="22" alt=""><strong>Atlas</strong><span>SOCTools Web</span></li>
+      <li><img src="{% static 'ascendancy/waypoint.svg' %}" width="22" height="22" alt=""><strong>Waypoint</strong><span>SOCTools Desktop</span></li>
+      <li><img src="{% static 'ascendancy/holocron.svg' %}" width="22" height="22" alt=""><strong>Holocron</strong><span>Knowledge repository</span></li>
+      <li><img src="{% static 'ascendancy/oryn.svg' %}" width="22" height="22" alt=""><strong>Oryn</strong><span>AI assistant</span></li>
+      <li><img src="{% static 'ascendancy/conduit.svg' %}" width="22" height="22" alt=""><strong>Conduit</strong><span>API and MCP integrations</span></li>
+      <li><img src="{% static 'ascendancy/wellspring.svg' %}" width="22" height="22" alt=""><strong>Wellspring</strong><span>Data lake</span></li>
+      <li><img src="{% static 'ascendancy/aegis.svg' %}" width="22" height="22" alt=""><strong>Aegis</strong><span>Governance and audit</span></li>
+    </ul>
+  </div>
+</dialog>

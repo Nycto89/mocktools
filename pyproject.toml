@@ -1,4 +1,4 @@
 [tool.pytest.ini_options]
-DJANGO_SETTINGS_MODULE = "mocktools.settings"
+DJANGO_SETTINGS_MODULE = "mocktools.preview_settings"
 python_files = ["test_*.py"]
 addopts = "-ra --strict-markers"

@@ -1,0 +1,50 @@
+.landing main{display:flex;overflow:clip}
+.arrival{display:grid;grid-template-columns:41% 59%;align-items:center;min-height:485px}
+.welcome{position:relative;z-index:1;padding:20px 0 9vh}
+.welcome h1{font-size:clamp(65px,min(7vw,11vh),clamp(120px,6.25vw,156px));letter-spacing:-.065em;line-height:1.01}
+.welcome p{margin-top:26px;color:#c6c6d5;font-size:clamp(15px,1.25vw,21px);letter-spacing:-.025em}
+.soc-signin{gap:35px;min-width:166px;min-height:55px;font-size:17px;margin-top:36px}
+.soc-signin svg{width:20px;height:20px}
+.orbit{position:relative;align-self:center;isolation:isolate;height:clamp(480px,min(60vw,82vh),1180px)}
+@media(min-width:1920px) and (min-height:1080px){
+  .welcome p{font-size:clamp(21px,1.1vw,25px)}
+  .soc-signin{min-width:clamp(166px,8.65vw,196px);min-height:clamp(55px,2.9vw,64px);font-size:clamp(17px,.89vw,20px)}
+}
+/* The atmosphere spans the page, including the header and footer. The entire
+   lighting field follows the projected sphere across desktop aspect ratios. */
+.landing::after,.landing .stars{
+  position:absolute;inset:0;pointer-events:none;
+  --gx:var(--globe-x,68vw);--gy:var(--globe-y,49vh);--r:var(--globe-radius,30vh);
+}
+.landing .stars{
+  width:100%;height:100%;z-index:-1;stroke:#d8ecff;stroke-linecap:round;fill:none;
+  mask-image:radial-gradient(circle calc(var(--r)*2.3) at var(--gx) var(--gy),#000 48%,#0009 67%,transparent);
+}
+.landing::after{
+  content:"";z-index:-2;
+  background:
+    radial-gradient(circle calc(var(--r)*.98) at calc(var(--gx) + var(--r)*.7) calc(var(--gy) - var(--r)*.64),#ffaf8261,#ffaf8214 40%,#ffaf8200 85%),
+    radial-gradient(circle calc(var(--r)*1.55) at calc(var(--gx) + var(--r)*.38) calc(var(--gy) - var(--r)*.34),#1c78fb68,#1c78fb1d 57%,#1c78fb00),
+    radial-gradient(circle calc(var(--r)*1.8) at calc(var(--gx) - var(--r)*.42) calc(var(--gy) + var(--r)*.39),#447ff357,#447ff31b 53%,#447ff300),
+    radial-gradient(circle calc(var(--r)*1.65) at var(--gx) var(--gy),#4885ed46 52%,#4885ed15 72%,#4885ed00);
+}
+.landing:has([data-wire][aria-pressed=true])::after{opacity:.58}
+[data-theme=light] .landing::after{opacity:.6}
+[data-theme=light] .landing .stars{stroke:#23538e;opacity:.8}
+[data-theme=light] .welcome p{color:var(--soft)}
+[data-theme=light] .orb-controls{background:#eaf0f9de;border-color:#688dba66;box-shadow:0 6px 18px #15345b1a}
+[data-theme=light] .orb-controls button{color:var(--ink)}
+[data-theme=light] .orb-controls button[aria-pressed=true]{color:var(--accent);background:#cee1f6}
+.planet{position:absolute;inset:0 -4.8% 0 -8%;display:grid;place-items:center}
+.planet canvas{width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}
+.planet canvas:active{cursor:grabbing}
+.orb-controls{position:absolute;display:flex;align-items:center;bottom:2.5%;left:48.8%;transform:translateX(-50%);background:#09162ec9;border:1px solid #ffffff29;border-radius:40px;padding:4px;gap:4px;backdrop-filter:blur(14px);box-shadow:0 7px 25px #0005}
+.orb-controls button{height:35px;width:38px;color:#e4e4ef}
+.orb-controls button[aria-pressed=true]{color:var(--accent);background:#ffffff15}
+.orb-controls button svg{width:16px!important;height:16px!important}
+.signature{position:relative;z-index:2;display:grid;justify-items:center;gap:4px;font-size:15px;border:1px solid var(--line);padding:32px 60px;background:#0a0c16d6;border-radius:var(--radius);backdrop-filter:blur(14px);color:var(--gold)}
+.signature strong{font-size:28px;letter-spacing:-.045em;color:white}
+.signature button{position:absolute;right:5px;top:5px}
+
+@media(max-width:1140px){.welcome p{max-width:32ch}.arrival{grid-template-columns:42% 58%}}
+@media(max-height:700px){.welcome{padding-block:20px 50px}.orbit{height:clamp(430px,76vh,510px)}}

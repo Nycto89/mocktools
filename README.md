@@ -1,28 +1,63 @@
-# Django MongoDB Backend - Project Template
+# SOCTools Web · Atlas
 
-This is a Django project starter template for the Django MongoDB Backend.
-In order to use it with your version of Django: 
+A desktop design reference for an analyst workspace, team management and site administration. It runs locally with fictional people, permissions and activity. The sign-in button opens a demo. It never asks for credentials or runs a real tool.
 
-- Find your Django version. To do so from the command line, make sure you
-  have Django installed and run:
+**[Start with the three handoffs](docs/handoff/README.md)** · [25-page visual guide](docs/handoff/SOCTools-Web-Design-Guide.pdf) · [Run the preview](#run-the-preview)
 
-```bash
-django-admin --version
->> 5.2
+## Watch the walkthroughs
+
+| Audience | What to look for | Video |
+| --- | --- | --- |
+| Analysts and team managers | Find and favorite tools, launch an app, review access, edit team roles and explore activity. | [Analyst and manager · 2 min](docs/handoff/videos/SOCTools-Analyst-Manager-2min-1080p.mp4) |
+| Site administrators | Follow an error into a log, review a registry item, trace a grant and verify the outcome of offboarding. | [Administrator · 2 min](docs/handoff/videos/SOCTools-Admin-2min-1080p.mp4) |
+
+Both Full HD MP4s are ordinary Git files. Open them in `docs/handoff/videos/` after cloning. No Git LFS, extra media download or running server is required to watch. The films use a staged walkthrough and shortened interactions. The JSON Formatter output is illustrative. Live execution stays disabled in the preview.
+
+## Run the preview
+
+Use a separate directory and an approved Python 3.13 environment. These commands are for Windows PowerShell. If the repository is already cloned, start in its root and skip the first two commands.
+
+```powershell
+git clone --depth 1 https://github.com/Nycto89/mocktools.git soctools-review
+Set-Location ./soctools-review
+python --version
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-preview.txt
+.\.venv\Scripts\python.exe manage.py check --settings=mocktools.preview_settings
+.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000 --settings=mocktools.preview_settings
 ```
 
-## Create the Django project
+Open [the preview](http://127.0.0.1:8000/) in a desktop browser. Stop with Ctrl+C. On macOS or Linux, use `python3.13 -m venv .venv` and `.venv/bin/python`. Use the package source approved for your workstation. With an existing suitable environment, skip creation and installation. The preview needs no environment file, database, migration, external account or front-end build.
 
-From your shell, run the following command to create a new Django project
-replacing the `{{ project_name }}` and `{{ version }}` sections. 
+**Keep this server on loopback.** Anyone with access can change the demo identity, including to Admin. Use fictional values only. This checkout is for design review and has no production authentication, real API credentials, external providers or deployment configuration.
 
-```bash
-django-admin startproject {{ project_name }} --template https://github.com/mongodb-labs/django-mongodb-project/archive/refs/heads/{{ version }}.x.zip
+## Try one connected workflow
+
+1. Press **Login**. Search for `prettify`, open JSON Formatter and close it with Escape. Clear a nonsense query and check that the grid returns. Star Case Queue, then open it in the same tab. Check My profile for the favorite.
+2. Choose **Manager** in the header. Open My teams in its own window. In Detection Engineering, compare Members, Roles, Analytics and the Markdown manager guide. Switch to Operations and check which controls disappear.
+3. Choose **Admin**. Start in Analytics. Open a log and export a filtered result. Change a team catalog in Teams, check membership in My teams and trace the result in Users → Effective access.
+4. Use **Reset sample data** in the account menu before comparing totals. Keep one server process and hostname. Refresh other windows after changes. Sample edits expire after four hours without a write, cache eviction, restart, reset or sign-out. Registry proposals and review events stay on the open report page. Display settings belong to the browser.
+
+## Verify the reference
+
+Run the following from the checkout root in a second terminal. The Python application tests and the independent synthetic event checks have different scopes.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests -q
+.\.venv\Scripts\python.exe tests/measure_preview.py
+.\.venv\Scripts\python.exe docs/handoff/audit/test_contract.py
+.\.venv\Scripts\python.exe docs/handoff/audit/check_events.py docs/handoff/audit/events.jsonl docs/handoff/audit/expected.jsonl
 ```
 
-For a project named `5_2_example` that runs on `django==5.2.*`
-the command would look like this:
+The globe tests need Node.js with native module support. The browser walkthrough also needs an installed Node Playwright package, its compatible Chromium or Chrome selected via `CHROME_PATH`, and the running loopback server. Run it only against this sample.
 
-```bash
-django-admin startproject 5_2_example --template https://github.com/mongodb-labs/django-mongodb-project/archive/refs/heads/5.2.x.zip
+```powershell
+node --test tests/globe.test.mjs
+node tests/preview.cjs http://127.0.0.1:8000
 ```
+
+## Porting the design
+
+**Preserve every existing workflow and its usability.** Treat the current application as the authority for capabilities, permissions and exceptions. Compare it to the design one workflow at a time. Keep your approved sign-on, service logic, data access, Markdown help, audits and delivery process. Leave the role switch, generated records, sample settings, videos and handoff files out of deployed builds.
+
+Review the [transfer plan](docs/handoff/README.md), [measurement worksheet](docs/handoff/performance.md) and [asset credits](docs/soctools_login/THIRD-PARTY-NOTICES.txt). Keep organizational evidence, real data, work tickets and implementation details in approved private systems.

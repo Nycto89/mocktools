@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Sign in · SOCTools Web{% endblock %}
+{% block body_class %}landing{% endblock %}
+{% block extra_head %}{% include "accounts/_geography.html" %}
+<link rel="stylesheet" href="{% static 'soctools_login/soctools.css' %}">{% endblock %}
+{% block content %}
+<section id="soc-globe-review-login" class="arrival wrap" aria-labelledby="entry-title">
+  {% block entrance %}
+  <div class="welcome">
+    <h1 id="entry-title">Security<br>operations<span>.</span></h1>
+    <p>Analyst tools and activity in one workspace.</p>
+    <a class="soc-signin primary" href="{% if admin_view %}{% url 'soc_admin:index' %}{% else %}{% url 'dashboard:index' %}{% endif %}">Login <svg><use href="#arrow"/></svg></a>
+  </div>
+  {% endblock %}
+  <figure class="orbit" aria-label="Illustrative global network">
+    <div class="planet">
+      <canvas id="network-globe" tabindex="0" aria-label="Simulated city network. Blue packets connect cities. Red packets arrive from simulated locations on land. Drag or use the arrow keys to rotate."></canvas>
+      <div class="signature" hidden><span>Created by</span><strong>Project Ascendancy</strong>2026<button data-return class="icon-btn" aria-label="Return to the globe"><svg><use href="#close"/></svg></button></div>
+    </div>
+    <div class="orb-controls" role="group" aria-label="Globe controls">
+      <button class="icon-btn" data-motion aria-label="Pause animation" title="Pause animation"><svg><use href="#pause"/></svg></button>
+      <button class="icon-btn" data-wire aria-pressed="false" title="Wireframe" aria-label="Wireframe"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/></svg></button>
+      <button class="icon-btn" data-reset aria-label="Reset globe" title="Reset globe"><svg><use href="#locate"/></svg></button>
+    </div>
+  </figure>
+</section>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'soctools_login/vendor/d3-7.9.0.min.js' %}"></script>
+<script src="{% static 'soctools_login/vendor/topojson-client-3.1.0.min.js' %}"></script>
+<script type="module" src="{% static 'soctools_login/soctools.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,9 @@
+<nav class="admin-links" id="adminNavigation" aria-label="Administration">
+  <a href="{% url 'soc_admin:index' %}" data-view="overview"{% if demo_page == 'overview' %} aria-current="page"{% endif %}>Analytics</a>
+  <a href="{% url 'soc_admin:tools_log' %}" data-view="tools"{% if demo_page == 'tools-log' %} aria-current="page"{% endif %}>Tool Usage Log</a>
+  <a href="{% url 'soc_admin:api_log' %}" data-view="api"{% if demo_page == 'api' %} aria-current="page"{% endif %}>API Usage Log</a>
+  <a href="{% url 'soc_admin:logs' %}" data-view="audit"{% if demo_page == 'audit' %} aria-current="page"{% endif %}>Audit Log</a>
+  <a href="{% url 'soc_admin:registry' %}" data-view="registry"{% if demo_page == 'registry' %} aria-current="page"{% endif %}>Registry</a>
+  <a href="{% url 'soc_admin:catalog' %}"{% if demo_page == 'catalog' %} aria-current="page"{% endif %}>Teams</a>
+  <a href="{% url 'soc_admin:users' %}"{% if demo_page == 'users' %} aria-current="page"{% endif %}>Users</a>
+</nav>

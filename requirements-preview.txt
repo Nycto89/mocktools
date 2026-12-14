@@ -1,0 +1,4 @@
+# Standalone design preview and its Django checks. No database drivers.
+Django==6.0.3
+pytest==9.0.3
+pytest-django==4.12.0

@@ -1,0 +1,80 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Teams · SOCTools Web{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'preview/reports.css' %}">{% endblock %}
+{% block content %}
+<div id="desk" class="team-page">
+  {% if admin_view and demo_page != 'teams' and demo_page != 'profile' %}{% include 'preview/_admin.html' %}{% endif %}
+  <section class="workspace" aria-labelledby="title">
+  <div id="mtPath" hidden><button id="mtBack" class="link"><svg class="flip" aria-hidden="true"><use href="#arrow"/></svg>My teams</button><span id="tmRole"></span><span role="status" class="tmNotice" id="tmMineFeedback"></span></div>
+  <div class="title">
+    <div class="titletext"><h1 id="title">Teams</h1><label id="mtChoose" hidden><select id="tmSelector" aria-label="Select team"></select><svg aria-hidden="true"><use href="#down"/></svg></label><button class="icon" id="deskInfo" aria-label="About these metrics" title="About these metrics"><svg aria-hidden="true"><use href="#info"/></svg></button></div>
+    <div id="tmActions" hidden>
+      <button class="link" id="mtGuide" aria-haspopup="dialog" hidden><svg aria-hidden="true"><use href="#info"/></svg>Manager guide</button>
+      <button class="link" id="mtLog" aria-haspopup="dialog" hidden><svg aria-hidden="true"><use href="#calendar"/></svg>Activity log</button>
+      <button class="link" id="tmSwitch"></button>
+      <button class="primary" id="tmAdd" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>Add team</button>
+    </div>
+  </div>
+  <section id="tmTeams" aria-label="Teams">
+    <div class="panel log-panel" id="tmDirectory">
+      <div class="toolbar">
+        <h2>All teams <span id="tmTotal"></span></h2>
+        <span role="status" class="tmNotice" id="tmFeedback"></span>
+        <label class="query"><svg aria-hidden="true"><use href="#search"/></svg><input type="search" id="tmSearch" placeholder="Search name or slug" aria-label="Search teams by name or slug" autocomplete="off"></label>
+      </div>
+      <table aria-label="All teams">
+        <thead><tr><th scope="col">Team</th><th scope="col">Slug</th><th scope="col">Members</th><th scope="col">Tools</th><th scope="col">Apps</th><th scope="col"><span class="sr">Manage team</span></th><th scope="col"><span class="sr">Remove team</span></th></tr></thead>
+        <tbody id="tmRows"></tbody>
+      </table>
+      <div class="rankfoot"><span id="tmRange" aria-live="polite"></span><div id="tmPages"></div></div>
+    </div>
+    <div id="mtHome" hidden>
+      <div class="toolbar"><strong id="mtTeamCount"></strong><label class="query"><svg aria-hidden="true"><use href="#search"/></svg><input type="search" id="mtSearch" placeholder="Search teams" aria-label="Search teams" autocomplete="off"></label></div>
+      <div id="mtCards"></div>
+      <div id="mtFoot" class="rankfoot"><span id="mtRange" aria-live="polite"></span><div id="mtPages"></div></div>
+    </div>
+    <div id="mtDetail" hidden>
+      <p id="mtDescription"></p>
+      <div class="panel" id="mtMetrics" role="group" aria-label="Team summary"></div>
+      <div class="panel log-panel" id="tmMine">
+        <div class="tmBar">
+          <div class="tabs" id="tmTabs" role="group" aria-label="Team details">
+            <button data-tm-tab="members">Members</button><button data-tm-tab="roles">Roles</button>
+            <button data-tm-tab="items">Tools &amp; apps</button><button data-tm-tab="insights">Analytics</button>
+          </div>
+          <div id="mtWindows" class="tabs" role="group" aria-label="Team reporting period" hidden><button data-mt-days="7">7D</button><button data-mt-days="30">30D</button><button data-mt-days="90">90D</button></div>
+        <button class="link" id="tmAccess" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#icon-access"/></svg>Manage access</button>
+          <button class="link" id="mtBulk" aria-haspopup="dialog">Bulk remove</button>
+          <button class="primary" id="tmNew" aria-haspopup="dialog"></button>
+        </div>
+        <div class="toolbar" id="mtFilters">
+          <label class="query"><svg aria-hidden="true"><use href="#search"/></svg><input type="search" id="mtFind" placeholder="Search members" aria-label="Search members" autocomplete="off"></label><label class="dropdown"><select id="mtFilter" aria-label="Filter roster"></select><svg aria-hidden="true"><use href="#down"/></svg></label><label class="dropdown"><select id="mtRegion" aria-label="Filter by region"></select><svg aria-hidden="true"><use href="#down"/></svg></label>
+          <button class="link" id="mtClear">Clear filters</button>
+        </div>
+        <div id="mtSection">
+          <table aria-label="Team details"><thead id="tmMineHead"></thead><tbody id="tmMineRows"></tbody></table>
+          <div class="rankfoot"><span id="tmMineRange" aria-live="polite"></span><label class="dropdown"><select id="mtSize" aria-label="Rows per page"></select><svg aria-hidden="true"><use href="#down"/></svg></label><div id="tmMinePages"></div></div>
+        </div>
+        <div id="mtInsights" hidden></div>
+      </div>
+    </div>
+  </section>
+  </section>
+  <div id="announce" class="sr" aria-live="polite"></div>
+{% if manager_guide != None %}
+<template id="managerGuide">
+  {% for block in manager_guide %}
+    {% if block.heading %}<h3>{{ block.heading }}</h3>{% else %}<p>{{ block.paragraph }}</p>{% endif %}
+  {% empty %}<p>Guide unavailable. You can still manage your team.</p>{% endfor %}
+</template>
+{% endif %}
+<dialog id="tmDialog" aria-labelledby="tmDialogTitle">
+  <div class="tmTop"><span id="tmKicker"></span><button id="tmX" class="icon" aria-label="Close dialog"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+  <h2 id="tmDialogTitle" tabindex="-1"></h2><div id="tmBody"></div>
+</dialog>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'preview/common.js' %}"></script>
+<script src="{% static 'preview/teams.js' %}"></script>
+{% endblock %}

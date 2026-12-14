@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Profiles · SOCTools Web{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'preview/profiles.css' %}">{% endblock %}
+{% block content %}
+<div id="desk" class="people-page">
+  {% if admin_view and demo_page != 'teams' and demo_page != 'profile' %}{% include 'preview/_admin.html' %}{% endif %}
+  <nav class="tabs" id="nav" aria-label="Profile navigation"></nav>
+  <div id="profileBody" tabindex="-1"></div>
+<div class="status" id="status" role="status"></div>
+<dialog id="dialog" aria-labelledby="subject">
+  <div class="heading"><h2 id="subject"></h2><button class="icon" id="deskClose" aria-label="Close dialog"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+  <div id="dialogbody"></div>
+</dialog>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'preview/common.js' %}"></script>
+<script src="{% static 'preview/profiles.js' %}"></script>
+{% endblock %}
