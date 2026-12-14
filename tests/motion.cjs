@@ -1,0 +1,173 @@
+// Run against the local preview using the same Playwright installation as preview.cjs.
+// Control only browser frame delivery. Exercise the actual painters and DOM controls.
+const {chromium} = require('playwright')
+const assert = require('node:assert/strict')
+const origin = process.argv[2] || 'http://127.0.0.1:8000'
+if (!/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)) throw Error('Use a loopback demo server')
+
+async function measure(page, url, hz, steps = hz) {
+  await page.goto(url)
+  await page.evaluate(() => document.fonts.ready)
+  await page.waitForTimeout(100)
+  return page.evaluate(({hz, steps}) => {
+    const canvas = document.querySelector('#network-globe, .ocean canvas')
+    const ctx = canvas.getContext('2d')
+    const paint = ctx.clearRect
+    const draws = []
+    ctx.clearRect = function(...args) {
+      draws.push(window.testTime)
+      return paint.apply(this, args)
+    }
+    window.stepFrame(0)
+    draws.length = 0
+    for (let i = 1; i <= steps; i++) window.stepFrame(i * 1000 / hz)
+    const intervals = draws.slice(1).map((t,i) => t - draws[i])
+    return {count:draws.length, longest:Math.max(0,...intervals)}
+  }, {hz,steps})
+}
+
+;(async()=>{
+  const browser = await chromium.launch({executablePath:process.env.CHROME_PATH || undefined,
+    headless:true, args:['--disable-background-networking','--no-first-run','--no-proxy-server']})
+  const errors = []
+  try {
+    const page = await browser.newPage({baseURL:origin, viewport:{width:1440,height:900}, reducedMotion:'no-preference'})
+    page.on('pageerror', err => errors.push(err.message))
+    page.on('response', res => { if (!res.ok() && res.status() !== 304) errors.push(res.url()) })
+    await page.addInitScript(() => {
+      let id = 0
+      const queue = new Map()
+      window.requestAnimationFrame = fn => { queue.set(++id,fn); return id }
+      window.cancelAnimationFrame = i => queue.delete(i)
+      window.stepFrame = t => {
+        window.testTime = t
+        for (const [key,fn] of [...queue]) if (queue.delete(key)) fn(t)
+      }
+    })
+    const check = (ok, message) => { if (!ok) errors.push(message) }
+    for (const scene of ['globe','binary','matrix','travelers','sci-fi']) {
+      const url = scene === 'globe' ? '/' : '/dashboard/?motion=live&ocean='+scene
+      for (const hz of ['globe','binary'].includes(scene) ? [20,30,32,60,165] : [30]) {
+        const {count,longest} = await measure(page,url,hz)
+        const expected = Math.min(hz,30)
+        // At 32 Hz exactly two browser callbacks per second must be skipped.
+        const maxGap = hz===32 ? 63 : hz===20 ? 51 : 40
+        check(count === expected && longest <= maxGap,
+          scene+' at '+hz+' Hz gave '+count+' redraws and a longest gap of '+longest.toFixed(2)+' ms')
+      }
+      const lifecycle = await page.evaluate(() => {
+        const canvas = document.querySelector('#network-globe, .ocean canvas')
+        const ctx = canvas.getContext('2d')
+        const draw = ctx.clearRect
+        let n = 0
+        ctx.clearRect = function(...args) { n++; return draw.apply(this,args) }
+        function hidden(value) {
+          Object.defineProperty(document,'hidden',{configurable:true,value})
+          document.dispatchEvent(new Event('visibilitychange'))
+        }
+        hidden(true)
+        window.stepFrame(5000)
+        const sleeping = n
+        hidden(false)
+        window.stepFrame(6000)
+        window.stepFrame(6033.4)
+        const resumed = n
+        window.stepFrame(9000)
+        window.stepFrame(9002)
+        return {sleeping,resumed,afterDelay:n-resumed}
+      })
+      check(lifecycle.sleeping === 0 && lifecycle.resumed >= 1 && lifecycle.afterDelay === 1,
+        scene+' must sleep, resume and skip missed updates without a burst '+JSON.stringify(lifecycle))
+    }
+
+    // During automatic rotation, projection and painting of the long coastline
+    // path should fall on separate frames. A manual turn invalidates the path.
+    await measure(page,'/',30)
+    const coast = await page.evaluate(() => {
+      const created = new WeakMap()
+      const move = Path2D.prototype.moveTo
+      const fill = CanvasRenderingContext2D.prototype.fill
+      let reused = 0, projected = 0
+      Path2D.prototype.moveTo = function(...args) {
+        created.set(this,window.testTime)
+        projected++
+        return move.apply(this,args)
+      }
+      CanvasRenderingContext2D.prototype.fill = function(...args) {
+        if (created.get(args[0]) < window.testTime) reused++
+        return fill.apply(this,args)
+      }
+      let i=0
+      do {
+        projected = 0
+        window.stepFrame(1000 + ++i*1000/30)
+      } while (i<20 && (!projected || reused<2))
+      const before = reused
+      document.getElementById('network-globe').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft'}))
+      window.stepFrame(1000 + (i+1)*1000/30)
+      return {before,stale:reused-before}
+    })
+    check(coast.before>=2 && !coast.stale, 'Split coastline work and discard it on a turn '+JSON.stringify(coast))
+
+    // Keyboard rotation holds the camera for 2.6 seconds. Packets should
+    // keep moving without repainting thousands of unchanged land dots.
+    await measure(page,'/',30)
+    const held = await page.evaluate(() => {
+      const canvas = document.getElementById('network-globe')
+      const proto = CanvasRenderingContext2D.prototype
+      const fill = proto.fillRect
+      let fills = 0
+      proto.fillRect = function(...args) { fills++; return fill.apply(this,args) }
+      canvas.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}))
+      window.stepFrame(1034)
+      const rotated = fills
+      const before = canvas.toDataURL()
+      fills = 0
+      for (let i=1; i<=10; i++) window.stepFrame(1034+i*1000/30)
+      proto.fillRect = fill
+      return {rotated,held:fills,changed:before!==canvas.toDataURL()}
+    })
+    check(held.changed && held.rotated > 1000 && held.held < held.rotated,
+      'Replay the cached terrain while packets keep moving '+JSON.stringify(held))
+
+    await measure(page,'/dashboard/?ocean=binary&motion=still',60)
+    const still = await page.evaluate(() => {
+      const canvas = document.querySelector('.ocean canvas')
+      const ctx = canvas.getContext('2d')
+      const rgba = ctx.getImageData(0,0,canvas.width,canvas.height).data
+      let heights=[]
+      // Isolate bright crest characters from faint trails using their alpha.
+      for (let x=0;x<canvas.width;x++) {
+        let first=-1,last=-1
+        for(let y=0; y<canvas.height; y++) {
+          if (rgba[(y*canvas.width+x)*4+3] >= 90) {
+            if (first === -1) first=y
+            last=y
+          }
+        }
+        const height=last-first+1
+        if (first>=0 && height<=14) heights.push(height)
+      }
+      heights.sort((a,b)=>a-b)
+      return {peak:heights[Math.floor(heights.length*.9)],scale:canvas.width / canvas.clientWidth}
+    })
+    check(still.scale===1 && still.peak>=9, 'Binary crests must be readable at 1×. Measured '+still.peak+' pixels.')
+
+    const stopped = await measure(page,'/dashboard/?motion=still&ocean=binary',60)
+    check(stopped.count===0,'Still must not keep drawing')
+    await page.goto('/dashboard/?motion=live&ocean=particles')
+    const steps = await page.evaluate(() => [...document.querySelectorAll('.ocean svg > g')].map(group=>{
+      const anim=group.getAnimations()[0]
+      anim.pause()
+      function position(t) {
+        anim.currentTime=t
+        return getComputedStyle(group).transform
+      }
+      return [position(10005),position(10012),position(10044)]
+    }))
+    check(steps.length===2 && steps.every(([a,b,c])=>a===b && a!==c),
+      'Particles should change position on 30 Hz steps')
+    assert.deepEqual(errors,[])
+    console.log('Backgrounds paced across 20/30/32/60/165 Hz, suspended and resumed. Binary crest height at 1×:',still.peak)
+  } finally { await browser.close() }
+})().catch(err=>{console.error(err);process.exitCode=1})

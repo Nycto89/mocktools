@@ -29,6 +29,7 @@ For each stage, use the target application's normal release and rollback mechani
 - Match substrings anywhere in title, description, category and hidden search terms across both sections. Keep existing category filters available where useful. Search for `prettify`, enter a term with no matches and clear it. Verify the original columns, page controls and favorites return, including after resize.
 - Keep one spacious layout. Check 960 × 900 and 960 × 980 through 2560 × 1440. Keep the dashboard within the viewport, scroll inside dialogs and leave the digital ocean visible. Verify Escape, focus return, quick reopen and a response arriving after close.
 - Default to dark with Binary. Offer a light gray theme, five ocean patterns, browser-local motion preferences and a separate tool animation setting. Test Matrix, Travelers, Sci-fi and Particles as well as Binary. Still, hidden ocean or disabled lift must leave the ordinary dialog usable.
+- Target 30 FPS for the globe and ocean on every desktop. Keep foreground interactions independent of that limit. Include the shared clock, preserve canvas resolution and run the [desktop and remote checks](performance.md#desktop-and-remote-sessions) with standard workstation settings before rollout.
 
 ## Teams, roles and member scope
 

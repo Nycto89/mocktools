@@ -91,8 +91,9 @@ main{flex:1;position:relative}main:focus{outline:none}
 .ocean .crest{stroke-width:.75}
 .ocean svg>g+g .crest{stroke:var(--wave-warm)}
 body[data-motion=off] .ocean{display:none}
-body[data-motion=live][data-ocean=particles] .ocean svg>g{animation:current 38s alternate ease-in-out infinite}
-body[data-motion=live][data-ocean=particles] .ocean svg>g+g{animation-direction:alternate-reverse;animation-duration:52s}
+/* Keep the SVG waves on CSS transforms, with 30 steps per second of travel. */
+body[data-motion=live][data-ocean=particles] .ocean svg>g{animation:current 38s alternate steps(1140) infinite}
+body[data-motion=live][data-ocean=particles] .ocean svg>g+g{animation-direction:alternate-reverse;animation-duration:52s;animation-timing-function:steps(1560)}
 @keyframes current{from{transform:translate(-3%,0)}to{transform:translate(3%,2%)}}
 body:has(#overview:not([hidden])) .ocean{height:clamp(245px,40vh,460px)}
 body:has(#tools:not([hidden])) .ocean{height:clamp(220px,31vh,430px);opacity:.82;mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent 99%)}

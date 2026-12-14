@@ -1,3 +1,5 @@
+import {backgroundClock} from './motion.js';
+
 (() => {
   const $ = s=>document.querySelector(s);
   const clock=$('[data-clock]');
@@ -129,7 +131,7 @@
   }
 
   // Draw a local alphabet once per ocean selection. Coordinates use a 10-unit
-  // square centered in a 16px cell, leaving room for stems and descenders.
+  // square centered in an 18px cell, leaving room for stems and descenders.
   // Paths keep the symbols legible even on systems without Japanese fonts.
   function oceanAlphabet(style){
     const text=chars=>Array.from(chars,char=>({char}));
@@ -335,23 +337,24 @@
     return [...aurebesh,...sith,...piqad];
   }
 
-  // Rasterize once per palette, with one row of glyphs per wave.
-  function makeGlyphs(alphabet,colors,fontSize){
+  // Rasterize at the final pixel size. Each wave gets one row of the sheet.
+  function makeGlyphs(alphabet,colors,cell){
     const sheet=document.createElement('canvas');
-    sheet.width=32*alphabet.length;
-    sheet.height=32*colors.length;
+    sheet.width=cell*alphabet.length;
+    sheet.height=cell*colors.length;
     const pen=sheet.getContext('2d');
-    pen.scale(2,2);
-    pen.font='bold '+fontSize+'px Consolas, monospace';
+    pen.scale(cell/18,cell/18);
+    pen.font='bold 15px Consolas, monospace';
     pen.textAlign='center';
     pen.textBaseline='middle';
     pen.lineJoin='bevel';
     colors.forEach((color,row)=>{
       pen.strokeStyle=pen.fillStyle=color;
+      const depth=.91+row*.03;
       alphabet.forEach(({char,path,sx=1,sy=1,weight=1.5,fill},i)=>{
         pen.save();
-        pen.translate(8+i*16,8+row*16);
-        pen.scale(sx,sy);
+        pen.translate(9+i*18,9+row*18);
+        pen.scale(sx*depth,sy*depth);
         if(char)pen.fillText(char,0,0);
         else{
           pen.translate(-5,-5);
@@ -367,8 +370,6 @@
 
   function characterWaves(host,style){
     const alphabet=oceanAlphabet(style);
-    // Match the cap height of the letters and digits to the drawn symbols.
-    const fontSize=style==='binary' ? 12 : 14;
     // A new Sci-Fi mix on each selection, stable while paused or recoloring.
     const sequenceSeed=style==='sci-fi' ? Math.floor(Math.random()*4294967296) : 1842;
     const canvas=document.createElement('canvas');
@@ -382,14 +383,14 @@
       {ink:'--rain-amber',  speed:-.42, frequency:.92, phase: 4.7,  level:.67, depth:.14, scale:.94},
       {ink:'--rain-blue',   speed: .5,  frequency:1,   phase: 0,    level:.74, depth:.16, scale:1}
     ];
-    let width,height,ratio,top,amplitude,sheet,elapsed=0;
+    let width,height,ratio,top,amplitude,sheet,cell,elapsed=0;
     const spacing=4, padding=12;
     canvas.style.position='absolute';
     canvas.style.bottom='0';
     function palette(){
       const css=getComputedStyle(root);
       const colors=layers.map(layer=>css.getPropertyValue(layer.ink).trim());
-      sheet=makeGlyphs(alphabet,colors,fontSize);
+      sheet=makeGlyphs(alphabet,colors,cell);
       paint();
     }
     function resize(){
@@ -406,21 +407,24 @@
       canvas.style.height=(height-top)+'px';
       canvas.width=Math.round(width*ratio);
       canvas.height=Math.round((height-top)*ratio);
-      ctx.setTransform(ratio,0,0,ratio,0,-top*ratio);
+      const nextCell=Math.max(1,Math.round(18*ratio));
       // Fixed seeds preserve the code and timing on a theme or size change.
       let seed=sequenceSeed;
       const random=()=>(seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296;
-      const step=style==='travelers'||style==='sci-fi' ? 12 : 11;
+      const step=style==='travelers'||style==='sci-fi' ? 16 : 14;
       for(const layer of layers){
         layer.crest=new Float32Array(Math.ceil((width+2*padding)/spacing)+1);
-        layer.rows=Math.max(2,Math.round(height*layer.depth/(14*layer.scale)));
+        layer.rows=Math.max(2,Math.round(height*layer.depth/(17*layer.scale)));
         layer.streams=Array.from({length:Math.ceil(width/step)+12},(_,i)=>({
           x:(i-6)*step,offset:random(),rate:.44+random()*.35,
           strength:.7+.3*random(),
           chars:Array.from({length:32},()=>Math.floor(random()*alphabet.length))
         }));
       }
-      paint();
+      if(cell!==nextCell){
+        cell=nextCell;
+        palette();
+      }else paint();
     }
 
     function surface(layer,x,depth,t){
@@ -471,7 +475,7 @@
         const brightness=crest ? (.64+.36*shine*pulse)*(.16+.84*clearance)
           : (.15+.52*shine)*(1-.87*depth)*clearance;
         const alpha=c.strength*brightness;
-        if(alpha<.5/255)continue;
+        if(alpha<.025)continue;
         ctx.globalAlpha=alpha;
         const index=Math.floor(age*3)+j*7;
         const ch=c.chars[index & (c.chars.length-1)];
@@ -481,12 +485,15 @@
           c.crestY=y;
           c.visible=alpha>.28;
         }
-        ctx.drawImage(sheet,32*ch,32*ink,32,32,x-size/2,y-size/2,size,size);
+        // A one-to-one copy avoids resampling tiny bright strokes as the wave moves.
+        const leftPx=Math.round(x*ratio-cell/2);
+        const topPx=Math.round((y-top)*ratio-cell/2);
+        ctx.drawImage(sheet,cell*ch,cell*ink,cell,cell,leftPx,topPx,cell,cell);
       }
     }
     function paint(){
       if(!sheet||!width||!height)return;
-      ctx.clearRect(0,top,width,height-top);
+      ctx.clearRect(0,0,canvas.width,canvas.height);
       // Sample each crest once per frame. Only the overlap test interpolates
       // these values. Every visible glyph still follows the exact wave.
       for(const layer of layers){
@@ -501,17 +508,16 @@
       }
     }
     resize();
-    palette();
     function crests(bounds){
       return layers.flatMap((layer,row)=>layer.streams.filter(c=>c.visible).map(c=>({
-        x:bounds.left+c.crestX,y:bounds.top+c.crestY,color:'var('+layer.ink+')',sheet,row
+        x:bounds.left+c.crestX,y:bounds.top+c.crestY,color:'var('+layer.ink+')',sheet,row,cell
       })));
     }
     return {resize,palette,crests,advance(seconds){elapsed+=seconds;paint();}};
   }
 
   const host=$('.ocean');
-  let scene,timer;
+  let scene,frame;
   let lastOrigin=-Infinity;
   function waveOrigin(){
     const bounds=host.getBoundingClientRect();
@@ -543,14 +549,14 @@
   // Pull a handful of the selected wave's glyphs (or dots) up behind the
   // panel. Each sprite is painted once, then moves with a compositor transform.
   function drawWake(wake,origin,box,dx,dy,duration){
-    const {sheet,row}=origin;
+    const {sheet,row,cell}=origin;
     const at=(x,y,s)=>'translate('+x+'px,'+y+'px) scale('+s+')';
     for(let i=0;i<24;i++){
       const mote=document.createElement(sheet?'canvas':'i');
       if(sheet){
         mote.width=mote.height=32;
-        const column=Math.floor(Math.random()*sheet.width/32);
-        mote.getContext('2d').drawImage(sheet,column*32,row*32,32,32,0,0,32,32);
+        const column=Math.floor(Math.random()*sheet.width/cell);
+        mote.getContext('2d').drawImage(sheet,column*cell,row*cell,cell,cell,0,0,32,32);
       }
       wake.append(mote);
       const spread=(i+Math.random())/24-.5;
@@ -637,16 +643,18 @@
   });
 
   function play(){
-    clearInterval(timer);
+    cancelAnimationFrame(frame);
     if(!scene||document.hidden||document.body.dataset.motion!=='live')return;
-    let previous=performance.now();
-    timer=setInterval(()=>{
-      const now=performance.now();
-      scene.advance(Math.min(100,now-previous)/1000);
-      previous=now;
-    },40);
+    const step=backgroundClock();
+    function tick(now){
+      const dt=step(now);
+      if(dt!==null)scene.advance(dt);
+      frame=requestAnimationFrame(tick);
+    }
+    frame=requestAnimationFrame(tick);
   }
   new ResizeObserver(()=>scene?.resize()).observe(host);
+  window.addEventListener('resize',()=>scene?.resize());
   new MutationObserver(()=>scene?.palette()).observe(root,{attributes:true,attributeFilter:['data-theme']});
   document.addEventListener('visibilitychange',play);
   function drawOcean(){

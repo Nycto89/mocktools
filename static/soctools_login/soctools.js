@@ -1,5 +1,6 @@
 import data from './geography.js';
 import {createNetwork} from './routes.js';
+import {backgroundClock,backgroundFps} from '../dashboard/motion.js';
 
 // Orthographic projection of the bundled Natural Earth geometry. Routes and
 // the moving light are illustrative, independent of the analyst's actual runs.
@@ -14,20 +15,19 @@ import {createNetwork} from './routes.js';
   const control = selector => stage.querySelector(selector);
   // Pause applies only to this visit. Every fresh login starts in motion.
   const {sin,cos,PI,max,min} = Math;
-  const tau=2*PI, rad=PI/180;
+  const tau=2*PI, rad=PI/180, spin=1.5;
   let width,height,cx,cy,radius,dpr;
   const start=[-61,28];
   let [lon,lat]=start;
   let wire=false,paused=false;
-  const interval=1000/60;
-  let time=0,frame=0,previous=null,due=0,drag=null,hold=0,velocity=0,inView=true;
+  let time=0,frame=0,step=backgroundClock(),drag=null,hold=0,velocity=0,inView=true;
   const projection=d3.geoOrthographic().precision(.38);
-  // Reproject the coastlines only when the map has moved visibly. The dots,
-  // sites and moving packets still use the current rotation on every frame.
+  // Cache terrain, land dots and illumination together. Sites and packets
+  // stay on the foreground canvas and use the current rotation every frame.
   const atlas=document.createElement('canvas');
   const map=atlas.getContext('2d');
   const path=d3.geoPath(projection,map);
-  let mapLon,mapLat,mapWire;
+  let mapLon,mapLat,mapWire,nextLand;
   let s1,c1,s2,c2;
   let seed=417;
   const random=()=>(seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296;
@@ -100,6 +100,12 @@ import {createNetwork} from './routes.js';
     ctx.fillStyle=light;ctx.fillRect(x-r,y-r,r*2,r*2);
   }
   function geo(obj,stroke,weight,fill){
+    // A late frame or a manual turn can invalidate the prepared outline.
+    if(obj===land && nextLand && cameraShift(nextLand.lon,nextLand.lat)<.12){
+      map.fillStyle=fill;map.fill(nextLand.path);
+      map.strokeStyle=stroke;map.lineWidth=weight;map.stroke(nextLand.path);
+      return;
+    }
     map.beginPath();path(obj);
     if(fill){map.fillStyle=fill;map.fill();}
     map.strokeStyle=stroke;map.lineWidth=weight;map.stroke();
@@ -136,7 +142,19 @@ import {createNetwork} from './routes.js';
       geo(land,'#d7ecff',1,'#a6bcd514');geo(borders,'#92abca99',.5);
     }else{
       geo(land,'#a0c9ff62',.7,'#689fea16');geo(borders,'#d1d1ef26',.55);
+      paintDots();
     }
+    const rim=map.createRadialGradient(cx,cy,radius*.5,cx,cy,radius);
+    rim.addColorStop(0,'#00000000');rim.addColorStop(.72,'#10122718');
+    rim.addColorStop(.95,wire?'#b5deff21':'#568cff27');rim.addColorStop(1,wire?'#bcdaff60':'#c8dfff7a');
+    map.beginPath();map.arc(cx,cy,radius,0,tau);
+    map.fillStyle=rim;map.fill();
+    map.restore();
+
+    const edge=map.createLinearGradient(cx-radius,cy+radius*.5,cx+radius,cy-radius*.5);
+    edge.addColorStop(0,'#9ac3ff');edge.addColorStop(.45,'#7fbaff9c');edge.addColorStop(.78,'#c5d6ff');edge.addColorStop(1,'#ffc797');
+    map.save();map.shadowColor=wire?'#718bfb':'#489aff';map.shadowBlur=13*dpr;
+    map.strokeStyle=edge;map.lineWidth=1.4;map.stroke();
     map.restore();
   }
   const tones=['#558fd382','#86afe19c','#9acbffb8','#c4dbf5bd','#ffd1a6de','#fff0d7'];
@@ -161,27 +179,29 @@ import {createNetwork} from './routes.js';
     }
     // Group dots by color so we only change the canvas fill six times.
     for(let n=0;n<tones.length;n++){
-      ctx.fillStyle=tones[n];
+      map.fillStyle=tones[n];
       const batch=batches[n];
-      for(let i=0;i<lengths[n];i+=3)ctx.fillRect(batch[i],batch[i+1],batch[i+2],batch[i+2]);
+      for(let i=0;i<lengths[n];i+=3)map.fillRect(batch[i],batch[i+1],batch[i+2],batch[i+2]);
     }
   }
-  function surface(){
-    const shift=(Math.abs(lon-mapLon)+Math.abs(lat-mapLat))*radius*rad;
-    if(wire!==mapWire||shift>=.55||((drag||paused)&&shift>0))paintMap();
+  function cameraShift(x,y){
+    return (Math.abs(lon-x)+Math.abs(lat-y))*radius*rad;
+  }
+  function surface(spinning){
+    const shift=cameraShift(mapLon,mapLat);
+    const threshold=min(.55,1/dpr);
+    const turn=spin/backgroundFps;
+    if(wire!==mapWire||shift>=threshold||((drag||paused)&&shift>0)){
+      paintMap();
+      nextLand=null;
+    }else if(spinning && !nextLand && shift+turn*radius*rad>=threshold){
+      // Use the intervening frame to project the next coastline. This keeps
+      // the largest D3 path and the land dots off the same automatic frame.
+      nextLand={lon:lon+turn,lat,path:new Path2D()};
+      projection.rotate([-nextLand.lon,-lat]);
+      d3.geoPath(projection,nextLand.path)(land);
+    }
     ctx.drawImage(atlas,0,0,width,height);
-    ctx.save();
-    ctx.beginPath();ctx.arc(cx,cy,radius,0,tau);ctx.clip();
-    if(!wire)paintDots();
-    const rim=ctx.createRadialGradient(cx,cy,radius*.5,cx,cy,radius);
-    rim.addColorStop(0,'#00000000');rim.addColorStop(.72,'#10122718');
-    rim.addColorStop(.95,wire?'#b5deff21':'#568cff27');rim.addColorStop(1,wire?'#bcdaff60':'#c8dfff7a');
-    disc(cx,cy,radius,rim);
-    ctx.restore();
-    const edge=ctx.createLinearGradient(cx-radius,cy+radius*.5,cx+radius,cy-radius*.5);
-    edge.addColorStop(0,'#9ac3ff');edge.addColorStop(.45,'#7fbaff9c');edge.addColorStop(.78,'#c5d6ff');edge.addColorStop(1,'#ffc797');
-    ctx.save();ctx.shadowColor=wire?'#718bfb':'#489aff';ctx.shadowBlur=13*dpr;
-    disc(cx,cy,radius,null,edge,1.4);ctx.restore();
   }
   const project=([coord,lift])=>position(coord,lift);
   function drawRoute(route){
@@ -265,12 +285,12 @@ import {createNetwork} from './routes.js';
     }
     ctx.globalAlpha=1;
   }
-  function draw(){
+  function draw(spinning=false){
     if(!width||!height)return;
     s1=sin(lon*rad);c1=cos(lon*rad);
     s2=sin(lat*rad);c2=cos(lat*rad);
     ctx.clearRect(0,0,width,height);
-    surface();pathways();
+    surface(spinning);pathways();
     canvas.classList.add('drawn');
   }
   function positionLight(){
@@ -296,7 +316,7 @@ import {createNetwork} from './routes.js';
       surface.width=Math.round(width*dpr);surface.height=Math.round(height*dpr);
       layer.setTransform(surface.width/width,0,0,surface.height/height,0,0);
     }
-    mapWire=undefined;
+    mapWire=undefined;nextLand=null;
     draw();
   }
   function tick(now){
@@ -304,26 +324,25 @@ import {createNetwork} from './routes.js';
     if(!inView||document.hidden)return;
     if(paused){draw();return;} // A single scheduled drag or keyboard update.
     frame=requestAnimationFrame(tick);
-    if(now+.5<due)return;
-    // Keep the fractional remainder on fast monitors, discard missed frames.
-    if(!due||now-due>=interval)due=now;
-    due+=interval;
-    const dt=previous===null?0:min(.08,(now-previous)/1000);
-    previous=now;time+=dt;
+    const dt=step(now);
+    if(dt===null)return;
+    time+=dt;
+    let spinning=false;
     if(!drag){
       if(Math.abs(velocity)>.3){lon-=velocity*dt;velocity*=Math.exp(-dt*4.2);}
       else if(now>hold){
-        lon+=dt*1.5;
+        lon+=dt*spin;
         lat+=(start[1]-lat)*(1-Math.exp(-dt*.75));
+        spinning=Math.abs(lat-start[1])<.01;
       }
     }
-    draw();
+    draw(spinning);
   }
   function sync(){
     const b=control('[data-motion]');
     b.title=paused?'Play animation':'Pause animation';b.setAttribute('aria-label',b.title);
     b.querySelector('use').setAttribute('href',paused?'#play':'#pause');
-    cancelAnimationFrame(frame);frame=0;previous=null;due=0;
+    cancelAnimationFrame(frame);frame=0;step=backgroundClock();
     if(!paused&&inView&&!document.hidden)frame=requestAnimationFrame(tick);
   }
   function move(dx,dy){

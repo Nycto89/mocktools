@@ -57,7 +57,7 @@
     <details open>
       <summary>How to read these numbers</summary>
       <p><strong>Callbacks/s</strong> measures browser animation opportunities. The <strong>P95 gap</strong> is the interval that 95% of callbacks met or beat. Compare moving scenes with their paused or hidden counterparts. Long gaps also present at rest suggest checking the wider workload.</p>
-      <p><strong>Draws/s</strong> counts visible canvas redraws. The globe aims for up to 60 per second and Binary for 25. Particles uses SVG. <strong>P95 draw</strong> estimates the time spent issuing canvas work. These metrics cannot measure frames delivered by the monitor or GPU completion.</p>
+      <p><strong>Draws/s</strong> counts visible canvas redraws. The moving globe and Binary both target 30 per second. Particles uses SVG. <strong>P95 draw</strong> estimates the time spent issuing canvas work. The browser cannot measure how many frames a remote session delivers or how clearly it reproduces the image.</p>
       <p><strong>Canvas scale</strong> is backing pixels per CSS pixel. Compare with the browser pixel ratio above. A lower value can soften artwork. The dash means the metric does not apply.</p>
     </details>
   </section>

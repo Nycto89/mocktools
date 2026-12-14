@@ -40,7 +40,7 @@ def resources():
     static = ROOT / "static"
     assets = [
         "bootstrap/css/bootstrap.min.css", "bootstrap/js/bootstrap.bundle.min.js",
-        "css/secops.css", "dashboard/tweaks.js", "preview/frame.css", "preview/session.js",
+        "css/secops.css", "dashboard/tweaks.js", "dashboard/motion.js", "preview/frame.css", "preview/session.js",
         "preview/tools.js", "preview/tools.css", "soctools_login/soctools.css",
         "soctools_login/soctools.js", "soctools_login/geography.js", "soctools_login/routes.js",
         "soctools_login/vendor/d3-7.9.0.min.js", "soctools_login/vendor/topojson-client-3.1.0.min.js",

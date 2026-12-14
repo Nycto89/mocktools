@@ -215,7 +215,7 @@
         : 'The two runs used different viewport sizes or pixel ratios. Match them before comparing.';
     }
     $('compare').textContent = comparison;
-    $('summary').value = ['Atlas rendering check v1 | ' + result.size + ' | 4 s per scene',
+    $('summary').value = ['Atlas rendering check v2 | ' + result.size + ' | 4 s per scene | 30 FPS target',
       'Scene | callbacks/s | P95 gap ms | gaps >50 ms | redraws/s | P95 draw ms | canvas scale',
       ...result.rows.map(row => [row.name,row.callbacks,row.gap,row.stalls,row.draws,row.draw,row.scale]
         .map(v => v === null ? '-' : v).join(' | '))].join('\n');

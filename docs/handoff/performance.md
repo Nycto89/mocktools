@@ -29,7 +29,25 @@ The check renders fresh sample Login and Tools pages in memory and serves them w
 
 **Callbacks/s** counts browser animation callbacks. **P95 gap** is the 95th percentile of elapsed times between callbacks. Lower is better on the same display. Also check the count above 50 ms. The browser may deliver callbacks at a different rate from the display.
 
-**Draws/s** counts clears of the visible canvas. Each current painter clears once per update. The globe targets up to 60 updates per second and Binary targets 25. **P95 draw** estimates the synchronous work from the visible clear until the next microtask. **Canvas scale** divides the canvas backing width by its displayed width. A dash means no matching measurement. These are browser-side indicators. They cannot directly measure GPU completion, displayed frames or perceived sharpness.
+**Draws/s** counts clears of the visible canvas. Each current painter clears once per update. The moving globe and Binary both target 30 redraws per second. **P95 draw** estimates the synchronous work from the visible clear until the next microtask. **Canvas scale** divides the canvas backing width by its displayed width. A dash means no matching measurement. These are browser-side indicators. They cannot measure GPU completion, transmitted frames or perceived sharpness.
+
+## Desktop and remote sessions
+
+Use the same 30 FPS background target for everyone. No user needs to identify a remote session, change a workstation policy or select a quality tier. The browser has about 33 ms between updates at 30 Hz. Leave time for input, layout, compositing and other work.
+
+- Ship [the shared clock](../../static/dashboard/motion.js) with both JavaScript modules. Preserve their relative imports and the module script tag in [the base template](../../templates/base.html). Release the templates and static files together. Restart any running preview or rendering check after a pull.
+- Use browser animation timestamps for the globe and all four character patterns. Keep rotation, packet travel and wave speed independent of the refresh rate. Skip missed updates, stop canvas loops in a hidden tab and restart with a fresh clock. Keep the particle waves on stepped SVG transforms. Apply the budget only to decorative motion. Search, navigation and dialog controls remain independent.
+- Reuse terrain, dots and lighting between small camera changes. Project the next coastline on a lighter frame during steady rotation. Check its position before reuse and discard it on resize. Keep sites and packets live on the foreground canvas.
+- Draw the wave symbols at their final backing size, with whole-pixel placement and space between trails. Preserve the existing resolution limits of 2× for both canvases and three million backing pixels for the globe. Avoid scaling the canvas with a CSS transform.
+
+### Release checks
+
+1. Compare a direct session and a managed remote session when available. Keep the same browser and viewport for each comparison. Check half-width and full desktops, including a 2560 × 1440 display. Use the normal workstation defaults.
+2. At about 30 callbacks/s with a stable baseline, expect about 30 draws/s in both moving canvas scenes and zero in Globe paused and Binary still. On a faster screen the callback rate can exceed the redraw rate. Below 30 callbacks/s, expect fewer draws. Compare P95 draw and gaps over 50 ms against the same session before the change.
+3. Watch the globe on refresh, drag, keyboard rotation, Wireframe and reset. Check fine strokes and moving wave crests against Still at the same scale. If a sharp local image becomes blocky only during remote motion, record that comparison separately. A full-resolution canvas can still lose detail in transit.
+4. Run `node tests/motion.cjs http://127.0.0.1:8000` alongside the [browser walkthrough](../../README.md#verify-the-reference). This uses the same Playwright setup. It controls browser frame timestamps to check pacing, cache invalidation, visibility, long delays and Binary character size. A managed-session visual check is still needed.
+
+Rendering runs in each browser with no per-frame server requests. For a rollout to 600 or more people, establish expected concurrent use and separately measure sign-in bursts, static file delivery, API traffic and tool execution on a representative test deployment. If sessions share a virtual desktop host, include simultaneous sessions in that test. A single-browser rendering check cannot establish service capacity.
 
 ## Reproduce the sample baseline
 

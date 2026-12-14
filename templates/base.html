@@ -123,7 +123,7 @@
   {% if not preview or user.is_authenticated or messages %}
   <script src="{% static 'bootstrap/js/bootstrap.bundle.min.js' %}"></script>
   {% endif %}
-  <script src="{% static 'dashboard/tweaks.js' %}"></script>
+  <script type="module" src="{% static 'dashboard/tweaks.js' %}"></script>
   {% if sample %}
   {{ sample|json_script:"sample-data" }}
   <div id="save-status" role="alert" hidden></div>
