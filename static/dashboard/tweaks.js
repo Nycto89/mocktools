@@ -373,7 +373,12 @@ import {backgroundClock} from './motion.js';
     // A new Sci-Fi mix on each selection, stable while paused or recoloring.
     const sequenceSeed=style==='sci-fi' ? Math.floor(Math.random()*4294967296) : 1842;
     const canvas=document.createElement('canvas');
-    const ctx=canvas.getContext('2d');
+    // Only the standalone comparison can supply a different sprite batch
+    // or character size. The site always uses the original Canvas 2D path.
+    const trial=window.atlasRenderTrial;
+    const gpu=trial?.batch?.(canvas);
+    const large=trial?.large;
+    const ctx=gpu ? null : canvas.getContext('2d');
     host.append(canvas);
     // Four crests like Particles, ordered from farthest to nearest.
     // Speed controls travel direction while the rain always falls down the face.
@@ -403,18 +408,18 @@ import {backgroundClock} from './motion.js';
       // Keep the original host coordinates for modal launches. Allocate only
       // the part that can contain ink, including a margin for a full glyph.
       top=Math.max(0,Math.floor(Math.min(...layers.map(layer=>
-        height*layer.level-1.27*amplitude*layer.scale))-10));
+        height*layer.level-1.27*amplitude*layer.scale))-(large?13:10)));
       canvas.style.height=(height-top)+'px';
       canvas.width=Math.round(width*ratio);
       canvas.height=Math.round((height-top)*ratio);
-      const nextCell=Math.max(1,Math.round(18*ratio));
+      const nextCell=Math.max(1,Math.round((large?24:18)*ratio));
       // Fixed seeds preserve the code and timing on a theme or size change.
       let seed=sequenceSeed;
       const random=()=>(seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296;
-      const step=style==='travelers'||style==='sci-fi' ? 16 : 14;
+      const step=large ? 19 : style==='travelers'||style==='sci-fi' ? 16 : 14;
       for(const layer of layers){
         layer.crest=new Float32Array(Math.ceil((width+2*padding)/spacing)+1);
-        layer.rows=Math.max(2,Math.round(height*layer.depth/(17*layer.scale)));
+        layer.rows=Math.max(2,Math.round(height*layer.depth/((large?23:17)*layer.scale)));
         layer.streams=Array.from({length:Math.ceil(width/step)+12},(_,i)=>({
           x:(i-6)*step,offset:random(),rate:.44+random()*.35,
           strength:.7+.3*random(),
@@ -450,7 +455,7 @@ import {backgroundClock} from './motion.js';
         const x=x0+layer.scale*depth*(bend-24*depth);
         if(x < -8 || x > width+8)continue;
         const y=surface(layer,x,depth,t);
-        const size=(15+depth)*layer.scale;
+        const size=((large?20:15)+depth)*layer.scale;
         const crest=j===0;
         // Trails yield to any crest. Where crests cross, the nearer one stays bright.
         const sample=(x+padding)/spacing;
@@ -476,7 +481,6 @@ import {backgroundClock} from './motion.js';
           : (.15+.52*shine)*(1-.87*depth)*clearance;
         const alpha=c.strength*brightness;
         if(alpha<.025)continue;
-        ctx.globalAlpha=alpha;
         const index=Math.floor(age*3)+j*7;
         const ch=c.chars[index & (c.chars.length-1)];
         // Keep the actual crest positions, including the bend and crossings.
@@ -488,12 +492,18 @@ import {backgroundClock} from './motion.js';
         // A one-to-one copy avoids resampling tiny bright strokes as the wave moves.
         const leftPx=Math.round(x*ratio-cell/2);
         const topPx=Math.round((y-top)*ratio-cell/2);
-        ctx.drawImage(sheet,cell*ch,cell*ink,cell,cell,leftPx,topPx,cell,cell);
+        if(gpu)gpu.add(leftPx,topPx,ch,ink,alpha);
+        else{
+          ctx.globalAlpha=alpha;
+          ctx.drawImage(sheet,cell*ch,cell*ink,cell,cell,leftPx,topPx,cell,cell);
+        }
       }
     }
     function paint(){
       if(!sheet||!width||!height)return;
-      ctx.clearRect(0,0,canvas.width,canvas.height);
+      const started=trial && performance.now();
+      if(gpu)gpu.begin(sheet,cell);
+      else ctx.clearRect(0,0,canvas.width,canvas.height);
       // Sample each crest once per frame. Only the overlap test interpolates
       // these values. Every visible glyph still follows the exact wave.
       for(const layer of layers){
@@ -506,6 +516,8 @@ import {backgroundClock} from './motion.js';
         const t=elapsed*layer.speed;
         for(const current of layer.streams)stream(layer,current,t,ink);
       }
+      gpu?.end();
+      trial?.record(started);
     }
     resize();
     function crests(bounds){

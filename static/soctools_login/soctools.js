@@ -2,67 +2,33 @@ import data from './geography.js';
 import {createNetwork} from './routes.js';
 import {backgroundClock,backgroundFps} from '../dashboard/motion.js';
 
-// Orthographic projection of the bundled Natural Earth geometry. Routes and
-// the moving light are illustrative, independent of the analyst's actual runs.
-(() => {
-  const canvas = document.getElementById('network-globe');
-  const ctx = canvas.getContext('2d');
-  if (!ctx || !window.d3 || !window.topojson) return;
+const {sin,cos,PI,max,min} = Math;
+const tau=2*PI, rad=PI/180, spin=1.5;
+
+// The renderer only needs canvas surfaces and camera state. The local
+// comparison can run exactly the same drawing code on an OffscreenCanvas.
+export function createGlobePainter(canvas,makeCanvas,seed,routeRandom=Math.random){
+  const ctx=canvas.getContext('2d');
+  if(!ctx)return null;
   const countries = data.world.objects.features;
   const land = topojson.merge(data.world,countries.geometries);
   const borders = topojson.mesh(data.world,countries,(a,b)=>a!==b);
-  const stage = canvas.closest('.orbit');
-  const control = selector => stage.querySelector(selector);
-  // Pause applies only to this visit. Every fresh login starts in motion.
-  const {sin,cos,PI,max,min} = Math;
-  const tau=2*PI, rad=PI/180, spin=1.5;
-  let width,height,cx,cy,radius,dpr;
-  const start=[-61,28];
-  let [lon,lat]=start;
-  let wire=false,paused=false;
-  let time=0,frame=0,step=backgroundClock(),drag=null,hold=0,velocity=0,inView=true;
+  let width,height,cx,cy,radius,dpr,lon,lat,wire,paused,drag,time;
   const projection=d3.geoOrthographic().precision(.38);
   // Cache terrain, land dots and illumination together. Sites and packets
   // stay on the foreground canvas and use the current rotation every frame.
-  const atlas=document.createElement('canvas');
+  const atlas=makeCanvas();
   const map=atlas.getContext('2d');
   const path=d3.geoPath(projection,map);
   let mapLon,mapLat,mapWire,nextLand;
   let s1,c1,s2,c2;
-  let seed=417;
   const random=()=>(seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296;
-  // Draw the sky once, outside the animated canvas. A page-sized field
-  // lets the stars continue beyond the globe's rectangular drawing area.
-  function starfield(){
-    const ns='http://www.w3.org/2000/svg';
-    const sky=document.createElementNS(ns,'svg');
-    sky.setAttribute('class','stars');
-    sky.setAttribute('viewBox','0 0 1600 900');
-    sky.setAttribute('preserveAspectRatio','none');
-    sky.setAttribute('aria-hidden','true');
-    function points(d,size,alpha){
-      const path=document.createElementNS(ns,'path');
-      path.setAttribute('d',d);
-      path.setAttribute('stroke-width',size);
-      path.setAttribute('stroke-opacity',alpha);
-      path.setAttribute('vector-effect','non-scaling-stroke');
-      sky.append(path);
-    }
-    for(const [count,size,alpha] of [[1400,.85,.46],[540,1.2,.6],[150,1.6,.78],[44,2,.96]]){
-      let d='';
-      for(let i=0;i<count;i++)d+='M'+(random()*1600).toFixed(1)+','+(random()*900).toFixed(1)+'h.01';
-      if(size===2){points(d,9,.05);points(d,4,.21);}
-      points(d,size,alpha);
-    }
-    document.body.prepend(sky);
-  }
-  starfield();
-  const network=createNetwork(data,d3,land);
+  const network=createNetwork(data,d3,land,routeRandom);
 
   // Sample land once in a flat map and rotate the resulting sphere of dots.
   // Vary longitude spacing with latitude so polar dots maintain their density.
   function particles(){
-    const mask=document.createElement('canvas');mask.width=1440;mask.height=720;
+    const mask=makeCanvas();mask.width=1440;mask.height=720;
     const m=mask.getContext('2d',{willReadFrequently:true});
     const map=d3.geoEquirectangular().scale(720/PI).translate([720,360]);
     m.beginPath();d3.geoPath(map,m)(land);m.fill();
@@ -285,12 +251,72 @@ import {backgroundClock,backgroundFps} from '../dashboard/motion.js';
     }
     ctx.globalAlpha=1;
   }
-  function draw(spinning=false){
-    if(!width||!height)return;
+  return function paint(view){
+    const resize=width!==view.width||height!==view.height||dpr!==view.dpr;
+    ({width,height,cx,cy,radius,dpr,lon,lat,wire,paused,drag,time}=view);
+    if(resize){
+      projection.translate([cx,cy]).scale(radius);
+      for(const layer of [ctx,map]){
+        const surface=layer.canvas;
+        surface.width=Math.round(width*dpr);surface.height=Math.round(height*dpr);
+        layer.setTransform(surface.width/width,0,0,surface.height/height,0,0);
+      }
+      mapWire=undefined;nextLand=null;
+    }
     s1=sin(lon*rad);c1=cos(lon*rad);
     s2=sin(lat*rad);c2=cos(lat*rad);
     ctx.clearRect(0,0,width,height);
-    surface(spinning);pathways();
+    surface(view.spinning);pathways();
+  };
+}
+
+function mountGlobe(){
+  const canvas = document.getElementById('network-globe');
+  if(!canvas||!window.d3||!window.topojson)return;
+  const stage = canvas.closest('.orbit');
+  const control = selector => stage.querySelector(selector);
+  // Pause applies only to this visit. Every fresh login starts in motion.
+  let width,height,cx,cy,radius,dpr;
+  const start=[-61,28];
+  let [lon,lat]=start;
+  let wire=false,paused=false;
+  let time=0,frame=0,step=backgroundClock(),drag=null,hold=0,velocity=0,inView=true;
+  let seed=417;
+  const random=()=>(seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296;
+  // Draw the sky once, outside the animated canvas. A page-sized field
+  // lets the stars continue beyond the globe's rectangular drawing area.
+  function starfield(){
+    const ns='http://www.w3.org/2000/svg';
+    const sky=document.createElementNS(ns,'svg');
+    sky.setAttribute('class','stars');
+    sky.setAttribute('viewBox','0 0 1600 900');
+    sky.setAttribute('preserveAspectRatio','none');
+    sky.setAttribute('aria-hidden','true');
+    function points(d,size,alpha){
+      const path=document.createElementNS(ns,'path');
+      path.setAttribute('d',d);
+      path.setAttribute('stroke-width',size);
+      path.setAttribute('stroke-opacity',alpha);
+      path.setAttribute('vector-effect','non-scaling-stroke');
+      sky.append(path);
+    }
+    for(const [count,size,alpha] of [[1400,.85,.46],[540,1.2,.6],[150,1.6,.78],[44,2,.96]]){
+      let d='';
+      for(let i=0;i<count;i++)d+='M'+(random()*1600).toFixed(1)+','+(random()*900).toFixed(1)+'h.01';
+      if(size===2){points(d,9,.05);points(d,4,.21);}
+      points(d,size,alpha);
+    }
+    document.body.prepend(sky);
+  }
+  starfield();
+  // Only the standalone rendering check supplies a trial factory.
+  const paint=window.atlasRenderTrial?.globe
+    ? window.atlasRenderTrial.globe(canvas,seed,createGlobePainter)
+    : createGlobePainter(canvas,()=>document.createElement('canvas'),seed);
+  if(!paint)return;
+  function draw(spinning=false){
+    if(!width||!height)return;
+    paint({width,height,cx,cy,radius,dpr,lon,lat,wire,paused,drag:!!drag,time,spinning});
     canvas.classList.add('drawn');
   }
   function positionLight(){
@@ -310,13 +336,6 @@ import {backgroundClock,backgroundFps} from '../dashboard/motion.js';
     radius=min(.413*height,.385*width);
     cx=width*.503;cy=height*.474;
     positionLight();
-    projection.translate([cx,cy]).scale(radius);
-    for(const layer of [ctx,map]){
-      const surface=layer.canvas;
-      surface.width=Math.round(width*dpr);surface.height=Math.round(height*dpr);
-      layer.setTransform(surface.width/width,0,0,surface.height/height,0,0);
-    }
-    mapWire=undefined;nextLand=null;
     draw();
   }
   function tick(now){
@@ -394,4 +413,6 @@ import {backgroundClock,backgroundFps} from '../dashboard/motion.js';
   new ResizeObserver(positionLight).observe(document.body);
   document.fonts.ready.then(resize);
   resize();sync();
-})();
+}
+
+if(typeof document!=='undefined')mountGlobe();

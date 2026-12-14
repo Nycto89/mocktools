@@ -31,6 +31,22 @@ The check renders fresh sample Login and Tools pages in memory and serves them w
 
 **Draws/s** counts clears of the visible canvas. Each current painter clears once per update. The moving globe and Binary both target 30 redraws per second. **P95 draw** estimates the synchronous work from the visible clear until the next microtask. **Canvas scale** divides the canvas backing width by its displayed width. A dash means no matching measurement. These are browser-side indicators. They cannot measure GPU completion, transmitted frames or perceived sharpness.
 
+## Compare renderers
+
+Use the same local check and choose **Compare renderers**. This separate 25-second test plays five scenes at the same 30 FPS target. It uses browser features and the libraries already in the checkout. No new packages, browser flags or policy changes are required. The experiments run only in the local check. The sign-in page and Tools keep their current Canvas renderer.
+
+| Scenes | Change under test | Decision |
+| --- | --- | --- |
+| Globe · Canvas and Worker | The same globe, seeded routes, camera motion and resolution. The worker paints an OffscreenCanvas and accepts one frame at a time. | Look for steadier movement and fewer long gaps. Check the return time as well as the main-thread savings. |
+| Binary · Canvas and WebGL2 | Identical glyphs and positions. WebGL2 sends all visible characters in one batch. | Look for steadier movement. Faster submission alone says little about the clarity of the text. |
+| Binary · Larger | Canvas with larger characters, wider spacing and fewer rows. | Compare legibility against Binary · Canvas, especially during remote movement. If this helps, the typography change can be made independently. |
+
+**P95 spacing** and **Gaps > 50 ms** in this comparison measure time between drawing updates or worker replies. The standard check uses animation callbacks for its gaps. Compare rows within the same test. **P95 main** measures how long the main thread spends issuing work. **P95 return** includes the time until the worker answers. The two times are equal for synchronous calls. Neither includes a forced GPU wait or a measure of remote video quality.
+
+Repeat the comparison under the normal workload. Watch the packet traces, the individual digits and the crests where waves overlap. Record which scene looked smoother or clearer alongside **Copy summary**. If a feature is unavailable, its row says so. Leave workstation settings as they are. Keep Canvas available if a future rollout encounters a blocked worker, unavailable WebGL2 or context loss.
+
+For maintainers, `node tests/renderers.cjs http://127.0.0.1:8765/` uses the existing optional Playwright setup against the running profiler. It checks the normal comparison and simulates blocked features. Test the resulting images directly on a representative remote desktop before changing any site defaults.
+
 ## Desktop and remote sessions
 
 Use the same 30 FPS background target for everyone. No user needs to identify a remote session, change a workstation policy or select a quality tier. The browser has about 33 ms between updates at 30 Hz. Leave time for input, layout, compositing and other work.
@@ -72,7 +88,7 @@ Users has the largest initial HTML response. Compare server paging and on-demand
 | Lazy loading | An empty dialog receives content on open. Report history loads separately. | Trace first and repeat open, loading state, dismissal during fetch, cancellation, stale response, failure and retry. Retain existing loaders. |
 | Caching | Compiled templates and synthetic history are reused. Sample edits live in temporary per-browser state. | Identify cache owner, key, scope, lifetime and invalidation. Test a role removal across tabs, instances and warm caches. Keep private responses isolated. |
 | Type checking | The reference uses plain JavaScript. | Inspect the current build and contracts. If mismatches are recurring, pilot checks on a single boundary before considering broader change. |
-| Web Workers | The automated checks exercise route simulation and desktop UI. | Profile long tasks, drawing and heavy calculations separately. Test a worker only for measured blocking work. Compare serialization, latency, resource use and fallback. |
+| Web Workers | The [optional comparison](#compare-renderers) moves globe drawing to a worker. The preview keeps Canvas on the main thread. | Profile long tasks, drawing and heavy calculations separately. Compare serialization, latency, resource use and fallback on representative workstations. |
 | End-to-end timing | The local script measures server rendering only. | Capture cold and warm sign-in to usable page, search to visible result, click to interactive tool and run to rendered result. Separate query, service wait, transfer and main-thread time. |
 
 ## Comparison record

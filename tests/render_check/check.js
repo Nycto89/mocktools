@@ -13,6 +13,15 @@
     {name:'Binary moving', motion:'live'},
     {name:'Particles', motion:'live', svg:true}
   ];
+  const trials = [
+    {name:'Globe · Canvas', globe:'live', renderer:'canvas'},
+    {name:'Globe · Worker', globe:'live', renderer:'worker'},
+    {name:'Binary · Canvas', motion:'live', renderer:'canvas'},
+    {name:'Binary · WebGL2', motion:'live', renderer:'webgl'},
+    {name:'Binary · Larger', motion:'live', renderer:'large'}
+  ];
+  const standardHeadings = [...document.querySelectorAll('thead th')].map(th=>th.textContent);
+  const trialHeadings = ['Scene','Draws/s','P95 spacing','Gaps > 50 ms','P95 main','P95 return','Scale'];
   let active, latest, previous, showing;
   const viewport = () => [innerWidth, innerHeight, devicePixelRatio].join('/');
   const size = () => innerWidth + ' × ' + innerHeight + ' CSS px  ·  Browser pixel ratio ' + devicePixelRatio.toFixed(2);
@@ -50,7 +59,7 @@
       '/tools/?theme=dark&ocean=' + ocean + '&motion=' + scene.motion;
     await new Promise(resolve => {
       frame.onload = resolve;
-      frame.src = url;
+      frame.src = scene.renderer ? '/compare-' + url.slice(1) + '&renderer=' + scene.renderer : url;
       $('stage').append(frame);
     });
     const win = frame.contentWindow, doc = win.document;
@@ -130,6 +139,54 @@
     });
   }
 
+  // A worker owns its canvas after transfer. Measure replies rather than
+  // counting submitted jobs or accessing the transferred drawing context.
+  function measureTrial(win, canvas, scene, signal) {
+    const trial = win.atlasRenderTrial;
+    const unavailable = {name:scene.name, unavailable:true};
+    if (!trial || trial.mode !== scene.renderer || trial.failed) return unavailable;
+    return new Promise(resolve => {
+      const main = [], elapsed = [], gaps = [];
+      let start, last, handle;
+      const waiting = performance.now();
+      function cleanup() {
+        trial.sample = null;
+        win.cancelAnimationFrame(handle);
+        signal.removeEventListener('abort', cleanup);
+      }
+      signal.addEventListener('abort', cleanup, {once:true});
+      function observe(issued, total) {
+        const now = performance.now();
+        if (last !== undefined) gaps.push(now - last);
+        last = now;
+        main.push(issued);
+        elapsed.push(total);
+      }
+      function tick() {
+        const now = performance.now();
+        if (trial.failed || (!trial.ready && now - waiting > 3000)) {
+          cleanup();
+          resolve(unavailable);
+          return;
+        }
+        if (trial.ready && start === undefined) {
+          start = now;
+          trial.sample = observe;
+        }
+        if (start === undefined || now - start < SAMPLE) {
+          handle = win.requestAnimationFrame(tick);
+          return;
+        }
+        cleanup();
+        if (!elapsed.length) { resolve(unavailable); return; }
+        resolve({name:scene.name, draws:round(1000*elapsed.length/(now-start)), gap:p95(gaps),
+          stalls:gaps.filter(gap=>gap>50).length, main:p95(main), total:p95(elapsed),
+          scale:Number(((trial.width || canvas.width)/canvas.getBoundingClientRect().width).toFixed(2))});
+      }
+      handle = win.requestAnimationFrame(tick);
+    });
+  }
+
   async function checkScene(scene, controller) {
     const signal = controller.signal;
     const frame = document.createElement('iframe');
@@ -144,28 +201,31 @@
     try {
       const canvas = await Promise.race([prepare(frame, scene), stop]);
       await Promise.race([new Promise(r => setTimeout(r, WARMUP)), stop]);
-      return await Promise.race([measure(frame.contentWindow, canvas, scene, signal), stop]);
+      const sample = scene.renderer ? measureTrial : measure;
+      return await Promise.race([sample(frame.contentWindow, canvas, scene, signal), stop]);
     } finally {
       clearTimeout(timeout);
       signal.removeEventListener('abort', interrupted);
+      frame.contentWindow?.atlasRenderTrial?.close();
       frame.remove();
     }
   }
 
-  async function run() {
+  async function run(experiment) {
     if (active || document.hidden) return;
     const controller = new AbortController();
     controller.viewport = viewport();
     active = controller;
-    const result = {size:size(), viewport:controller.viewport, dpr:devicePixelRatio, rows:[]};
+    const sequence = experiment ? trials : scenes;
+    const result = {size:size(), viewport:controller.viewport, dpr:devicePixelRatio, rows:[], experiment};
     $('message').textContent = '';
     $('manual').hidden = true;
     $('stage').hidden = false;
     document.querySelector('main').inert = true;
     $('stop').focus();
     try {
-      for (const [index, scene] of scenes.entries()) {
-        $('step').textContent = (index+1) + ' / ' + scenes.length + '   ·   ' + scene.name;
+      for (const [index, scene] of sequence.entries()) {
+        $('step').textContent = (index+1) + ' / ' + sequence.length + '   ·   ' + scene.name;
         result.rows.push(await checkScene(scene, controller));
         if (viewport() !== result.viewport) throw new Error('Window scale changed. Please retry.');
       }
@@ -189,7 +249,13 @@
     $('intro').hidden = true;
     $('results').hidden = false;
     $('manual').hidden = true;
-    $('start').textContent = 'Run again';
+    const experiment = result.experiment;
+    $('start').textContent = experiment ? 'Start check' : 'Run again';
+    $('results').classList.toggle('trial',experiment);
+    $('standardGuide').hidden = experiment;
+    $('trialGuide').hidden = !experiment;
+    const headings = experiment ? trialHeadings : standardHeadings;
+    document.querySelectorAll('thead th').forEach((th,i)=>th.textContent=headings[i]);
     $('previous').hidden = !previous;
     $('previous').textContent = showing === latest ? 'View previous' : 'View latest';
     $('heading').textContent = showing === latest ? 'Latest run' : 'Previous run';
@@ -201,14 +267,31 @@
       name.scope = 'row';
       name.textContent = row.name;
       tr.append(name);
-      for (const cell of [row.callbacks, value(row.gap,' ms'),row.stalls,value(row.draws),
-                          value(row.draw,' ms'),value(row.scale,'×')]) tr.insertCell().textContent = cell;
+      if (row.unavailable) {
+        const td = tr.insertCell();
+        td.colSpan = headings.length-1;
+        td.className = 'unavailable';
+        td.textContent = 'Unavailable';
+        continue;
+      }
+      const cells = experiment
+        ? [row.draws,value(row.gap,' ms'),row.stalls,value(row.main,' ms'),value(row.total,' ms'),value(row.scale,'×')]
+        : [row.callbacks,value(row.gap,' ms'),row.stalls,value(row.draws),value(row.draw,' ms'),value(row.scale,'×')];
+      for (const cell of cells) tr.insertCell().textContent = cell;
     }
     const limited = result.rows.filter(r => r.scale && r.scale + .02 < result.dpr);
     $('scaling').textContent = limited.length ? 'Canvas below the browser pixel ratio in ' +
       limited.map(r => r.name).join(', ') + '. Check sharpness at this size.' : '';
+    if (experiment) {
+      $('compare').textContent = 'Target 30 FPS · Larger uses Canvas with more space between characters.';
+      $('summary').value = ['Atlas renderer comparison v1 | ' + result.size + ' | 4 s per scene | 30 FPS target',
+        'Scene | draws/s | P95 spacing ms | gaps >50 ms | P95 main ms | P95 return ms | canvas scale',
+        ...result.rows.map(r => r.unavailable ? r.name+' | Unavailable' :
+          [r.name,r.draws,r.gap??'-',r.stalls,r.main,r.total,r.scale].join(' | '))].join('\n');
+      return;
+    }
     let comparison = '';
-    if (previous) {
+    if (previous && !previous.experiment && !latest.experiment) {
       const change = i => previous.rows[i].gap + ' → ' + latest.rows[i].gap + ' ms';
       comparison = previous.viewport === latest.viewport
         ? 'P95 gap, previous → latest. Globe moving ' + change(1) + ' · Binary moving ' + change(5) + '. Lower is better.'
@@ -220,7 +303,8 @@
       ...result.rows.map(row => [row.name,row.callbacks,row.gap,row.stalls,row.draws,row.draw,row.scale]
         .map(v => v === null ? '-' : v).join(' | '))].join('\n');
   }
-  $('start').onclick = run;
+  $('start').onclick = () => run(false);
+  $('experiments').onclick = () => run(true);
   $('previous').onclick = () => show(showing === latest ? previous : latest);
   $('copy').onclick = async () => {
     try {

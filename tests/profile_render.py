@@ -30,9 +30,16 @@ def resources():
         response = client.get(route)
         if response.status_code != 200 or marker not in response.content:
             raise RuntimeError(f"Expected the sample preview at {route}.")
-        pages["/login/" if route == "/" else "/tools/"] = TYPES[".html"], response.content
+        name = "login" if route == "/" else "tools"
+        pages[f"/{name}/"] = TYPES[".html"], response.content
+        # Only the opt-in fixtures install the renderer adapters. Keep the
+        # baseline HTML and the Django preview free of experimental scripts.
+        trial = response.content.replace(
+            b"</head>", b'<script type="module" src="/trial.js"></script></head>', 1
+        )
+        pages[f"/compare-{name}/"] = TYPES[".html"], trial
 
-    for file in ("index.html", "check.js", "check.css"):
+    for file in ("index.html", "check.js", "check.css", "trial.js", "globe-worker.js", "glyph-batch.js"):
         pages["/" if file == "index.html" else "/" + file] = (
             TYPES[Path(file).suffix], (CHECK / file).read_bytes()
         )
@@ -74,6 +81,7 @@ class CheckHandler(BaseHTTPRequestHandler):
         self.send_header("X-Frame-Options", "SAMEORIGIN")
         self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; "
                          "style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; "
+                         "worker-src 'self'; "
                          "frame-ancestors 'self'; form-action 'none'; object-src 'none'; base-uri 'none'")
         self.send_header("Cache-Control", "no-store")
         self.end_headers()

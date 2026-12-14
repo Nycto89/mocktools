@@ -28,6 +28,11 @@ section{margin-top:36px;border-top:1px solid var(--line);padding-top:30px}
 ol{padding-left:24px;margin-top:28px}
 li{padding:5px 10px}
 li::marker{color:var(--blue);font-weight:600}
+aside{margin-top:30px;padding:20px 24px;border:1px solid var(--line);border-radius:16px;background:#0e1c30a8}
+aside p{margin-bottom:0}
+#results.trial tbody tr:nth-child(4)>*{border-top:1px solid var(--line)}
+#results.trial tbody tr:nth-child(3)>*{border-top:2px solid #45749f88}
+#results.trial td.unavailable{color:#ffbe92;text-align:left}
 .table-wrap{overflow:auto;margin:12px 0}
 table{width:100%;font-size:clamp(14px,1.04vw,18px);font-variant-numeric:tabular-nums;border-collapse:separate;border-spacing:0;border-radius:16px;background:#0e1c30e8}
 caption{text-align:left;font-size:14px;padding:6px 0 14px}
