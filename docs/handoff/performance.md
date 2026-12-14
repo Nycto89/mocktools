@@ -4,6 +4,33 @@
 
 Preserve the target application's existing loader and cache boundaries while comparing the new UI. Keep the first visual change small enough to measure separately. A faster server response alone cannot explain a slow animation or a delayed input.
 
+## Compare rendering on a workstation
+
+Use a fresh terminal in the checkout with the same Python environment as the preview. No browser driver, additional packages, database or running Django server are required.
+
+```powershell
+python tests/profile_render.py
+```
+
+If your environment is in `.venv` and is inactive, use `.\.venv\Scripts\python.exe tests/profile_render.py` on Windows. Open [the local check](http://127.0.0.1:8765/) in the browser being evaluated. If the port is occupied, add `--port 0` and use the address printed in the terminal. Stop the server with Ctrl+C.
+
+1. Use the same monitor, browser, window size and zoom for both runs. Keep the check visible with one preview active. Select **Start check**. The test deliberately plays animations. Press Escape to cancel. A tab switch or resize discards the current run.
+2. Let all seven scenes finish with your normal workload. Repeat in the same tab when the machine is quieter. Compare the two runs using **View previous**. Repeat any surprising result before drawing conclusions.
+3. **Copy summary** copies the selected run's numbers only. If clipboard access is unavailable, the text is selectable. The check retains the last two complete runs in page memory. Refreshing clears them. There is no upload or results endpoint. Keep workstation details, traces and screenshots private.
+
+The check renders fresh sample Login and Tools pages in memory and serves them with the checkout's own scripts, fonts and styles on a separate loopback port. Each scene waits for fonts, warms up for 900 ms and samples for four seconds. This excludes initial page load and server latency. The controls are disabled while a scene plays.
+
+| Compare | What to look for |
+| --- | --- |
+| Globe paused → moving → Wireframe | Longer gaps only while moving suggest animation work. Improvement in Wireframe points to the filled globe and dots. Both moving views still project and draw the map and traces. |
+| Ocean hidden → Binary still → Binary moving | A sharp still image that degrades in motion suggests checking timing and compositing. If it is soft while still, compare the canvas scale against the browser pixel ratio and inspect the glyphs. |
+| Binary moving → Particles | Particles uses animated SVG, so there is no canvas redraw count. Compare callback gaps and visible motion. |
+| Normal workload → quieter workload | A repeatable improvement at the same window size is evidence of contention. A difference confined to one scene is a reason to profile that renderer. |
+
+**Callbacks/s** counts browser animation callbacks. **P95 gap** is the 95th percentile of elapsed times between callbacks. Lower is better on the same display. Also check the count above 50 ms. The browser may deliver callbacks at a different rate from the display.
+
+**Draws/s** counts clears of the visible canvas. Each current painter clears once per update. The globe targets up to 60 updates per second and Binary targets 25. **P95 draw** estimates the synchronous work from the visible clear until the next microtask. **Canvas scale** divides the canvas backing width by its displayed width. A dash means no matching measurement. These are browser-side indicators. They cannot directly measure GPU completion, displayed frames or perceived sharpness.
+
 ## Reproduce the sample baseline
 
 Run `python tests/measure_preview.py` in the prepared preview environment. The script uses Django's in-process test client with one warm-up and the median of 21 requests per route. These numbers are one local run with Django 6.0.3 and fictional fixtures. They exclude network transfer, static resources, report JSON, browser rendering, authentication and tool execution. Do not infer a meaningful patch-version performance difference from this sample.

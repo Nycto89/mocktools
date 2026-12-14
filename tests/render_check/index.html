@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rendering check · SOCTools</title>
+  <link rel="icon" href="/static/ascendancy/favicon.svg">
+  <link rel="stylesheet" href="/check.css">
+  <script defer src="/check.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <img src="/static/ascendancy/logo-dark.svg" width="151" height="28" alt="SOCTools">
+    <span>Atlas &nbsp; / &nbsp; Local preview</span>
+  </header>
+  <div class="row">
+    <h1>Rendering check<span>.</span></h1>
+    <button id="start" class="primary">Start check</button>
+  </div>
+  <p id="size"></p>
+  <p id="message" role="status"></p>
+  <section id="intro">
+    <h2>Compare the globe and ocean on this computer.</h2>
+    <p>Seven short scenes take about 40 seconds. The check plays animations, including when you normally prefer reduced motion. Press Escape to stop.</p>
+    <ol>
+      <li>Use one visible tab at your usual window size. Keep the window and zoom unchanged during the check.</li>
+      <li>Run once with your usual workload. If convenient, run again in the same tab when the machine is quieter.</li>
+      <li>Compare the rows for each effect. Results stay in this tab until you refresh or close it.</li>
+    </ol>
+  </section>
+  <section id="results" hidden>
+    <div class="row">
+      <h2 tabindex="-1" id="heading">Results</h2>
+      <div class="actions">
+        <button id="previous" hidden>View previous</button>
+        <button id="copy">Copy summary</button>
+      </div>
+    </div>
+    <div id="manual" hidden>
+      <label for="summary">Select and copy these local measurements</label>
+      <textarea id="summary" rows="10" readonly></textarea>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption id="runInfo"></caption>
+        <thead><tr>
+          <th scope="col">Scene</th><th scope="col">Callbacks/s</th>
+          <th scope="col">P95 gap</th><th scope="col">Gaps &gt; 50 ms</th>
+          <th scope="col">Draws/s</th><th scope="col">P95 draw</th><th scope="col">Canvas scale</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p id="compare"></p>
+    <p id="scaling"></p>
+    <details open>
+      <summary>How to read these numbers</summary>
+      <p><strong>Callbacks/s</strong> measures browser animation opportunities. The <strong>P95 gap</strong> is the interval that 95% of callbacks met or beat. Compare moving scenes with their paused or hidden counterparts. Long gaps also present at rest suggest checking the wider workload.</p>
+      <p><strong>Draws/s</strong> counts visible canvas redraws. The globe aims for up to 60 per second and Binary for 25. Particles uses SVG. <strong>P95 draw</strong> estimates the time spent issuing canvas work. These metrics cannot measure frames delivered by the monitor or GPU completion.</p>
+      <p><strong>Canvas scale</strong> is backing pixels per CSS pixel. Compare with the browser pixel ratio above. A lower value can soften artwork. The dash means the metric does not apply.</p>
+    </details>
+  </section>
+  <footer>Local measurements only &nbsp; · &nbsp; Fictional preview data &nbsp; · &nbsp; No uploads</footer>
+</main>
+<div id="stage" hidden>
+  <div id="progress">
+    <span id="step" role="status"></span>
+    <button id="stop">Stop <kbd>Esc</kbd></button>
+  </div>
+</div>
+</body>
+</html>

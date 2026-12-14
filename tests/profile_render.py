@@ -1,0 +1,108 @@
+"""Offline rendering comparison. From the preview root, run python tests/profile_render.py."""
+
+import argparse
+import os
+import sys
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+CHECK = Path(__file__).resolve().parent / "render_check"
+TYPES = {
+    ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8", ".ttf": "font/ttf", ".svg": "image/svg+xml",
+}
+
+
+def resources():
+    """Freeze a fresh fictional session. Serve its HTML only, never its cookie or routes."""
+    sys.path.insert(0, str(ROOT))
+    os.environ["DJANGO_SETTINGS_MODULE"] = "mocktools.preview_settings"
+    import django
+
+    django.setup()
+    from django.test import Client
+
+    client = Client(HTTP_HOST="127.0.0.1")
+    pages = {}
+    for route, marker in (("/", b'id="network-globe"'), ("/dashboard/", b'id="tools"')):
+        response = client.get(route)
+        if response.status_code != 200 or marker not in response.content:
+            raise RuntimeError(f"Expected the sample preview at {route}.")
+        pages["/login/" if route == "/" else "/tools/"] = TYPES[".html"], response.content
+
+    for file in ("index.html", "check.js", "check.css"):
+        pages["/" if file == "index.html" else "/" + file] = (
+            TYPES[Path(file).suffix], (CHECK / file).read_bytes()
+        )
+    # Only files needed by the two fixtures. The checkout itself is never a web root.
+    static = ROOT / "static"
+    assets = [
+        "bootstrap/css/bootstrap.min.css", "bootstrap/js/bootstrap.bundle.min.js",
+        "css/secops.css", "dashboard/tweaks.js", "preview/frame.css", "preview/session.js",
+        "preview/tools.js", "preview/tools.css", "soctools_login/soctools.css",
+        "soctools_login/soctools.js", "soctools_login/geography.js", "soctools_login/routes.js",
+        "soctools_login/vendor/d3-7.9.0.min.js", "soctools_login/vendor/topojson-client-3.1.0.min.js",
+        "soctools_login/fonts/PublicSans-Regular.ttf", "soctools_login/fonts/PublicSans-Semibold.ttf",
+    ]
+    assets += [f"ascendancy/{name}.svg" for name in (
+        "aegis", "ascendancy", "atlas-full", "atlas", "conduit", "favicon",
+        "holocron", "logo-dark", "oryn", "waypoint", "wellspring",
+    )]
+    for name in assets:
+        asset = static / name
+        pages["/static/" + name] = TYPES[asset.suffix], asset.read_bytes()
+    return pages
+
+
+class CheckHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        host, port = self.server.server_address
+        if self.headers.get("Host") != f"{host}:{port}":
+            self.send_error(400)
+            return
+        resource = self.server.pages.get(urlsplit(self.path).path)
+        if resource is None:
+            self.send_error(404)
+            return
+        mime, content = resource
+        self.send_response(200)
+        self.send_header("Content-Type", mime)
+        self.send_header("Content-Length", str(len(content)))
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "SAMEORIGIN")
+        self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; "
+                         "style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; "
+                         "frame-ancestors 'self'; form-action 'none'; object-src 'none'; base-uri 'none'")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(content)
+
+    def log_message(self, *args):
+        pass  # No request log or profile collection.
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", type=int, default=8765, help="Loopback port (default 8765)")
+    args = parser.parse_args()
+    if not 0 <= args.port <= 65535:
+        parser.error("Choose a port between 0 and 65535.")
+    pages = resources()
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", args.port), CheckHandler)
+    except OSError as exc:
+        parser.error(f"{exc}. Try --port 0 to choose a free port.")
+    with server:
+        server.pages = pages
+        print(f"Open http://127.0.0.1:{server.server_port}/ in the browser to compare. Ctrl+C stops the check.",
+              flush=True)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+
+
+if __name__ == "__main__":
+    main()

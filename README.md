@@ -40,6 +40,8 @@ Open [the preview](http://127.0.0.1:8000/) in a desktop browser. Stop with Ctrl+
 
 ## Verify the reference
 
+For a choppy globe or a pixelated ocean, run `python tests/profile_render.py` with the preview environment active. Open [the local rendering check](http://127.0.0.1:8765/) and select **Start check**. It takes about 40 seconds and runs independently of the regular preview. See [what the measurements mean](docs/handoff/performance.md#compare-rendering-on-a-workstation).
+
 Run the following from the checkout root in a second terminal. The Python application tests and the independent synthetic event checks have different scopes.
 
 ```powershell
