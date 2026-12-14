@@ -2,7 +2,15 @@
 
 A desktop design reference for an analyst workspace, team management and site administration. It runs locally with fictional people, permissions and activity. The sign-in button opens a demo. It never asks for credentials or runs a real tool.
 
-**[Start with the three handoffs](docs/handoff/README.md)** · [25-page visual guide](docs/handoff/SOCTools-Web-Design-Guide.pdf) · [Run the preview](#run-the-preview)
+**[Start the engineering handoff](docs/handoff/engineering.md)** · [Three workstreams](docs/handoff/README.md) · [25-page visual guide](docs/handoff/SOCTools-Web-Design-Guide.pdf) · [Run the preview](#run-the-preview)
+
+For a first review, use the [read-only request](docs/handoff/engineering.md#first-review) and copy the [review record](docs/handoff/review-record.md) into your private tracker. The [27 acceptance checks](docs/handoff/acceptance.md) cover the migration from sign-in through rollback. Keep this documentation revision alongside the `8d92a60` code baseline.
+
+## Design standards
+
+Start with [the Atlas design standard](DESIGN.md) for visual decisions. Use the [interaction guide](docs/design/patterns.md) for state changes, accessibility and adoption in another product. The [theme variables](docs/design/tokens.css) work independently of the preview.
+
+Open [docs/design/index.html](docs/design/index.html) in a browser from a local clone to compare screens in both themes and try the controls offline.
 
 ## Watch the walkthroughs
 
@@ -40,7 +48,7 @@ Open [the preview](http://127.0.0.1:8000/) in a desktop browser. Stop with Ctrl+
 
 ## Verify the reference
 
-For a choppy globe or a pixelated ocean, run `python tests/profile_render.py` with the preview environment active. Open [the local rendering check](http://127.0.0.1:8765/) and select **Start check**. It takes about 40 seconds and runs independently of the regular preview. See [what the measurements mean](docs/handoff/performance.md#compare-rendering-on-a-workstation).
+For a choppy globe or a pixelated ocean, run `python tests/profile_render.py` with the preview environment active. Open [the local rendering check](http://127.0.0.1:8765/) and select **Start check**. It takes about 40 seconds and runs independently of the regular preview. Choose **Compare renderers** for a separate 25-second trial. See [what the measurements mean](docs/handoff/performance.md#compare-rendering-on-a-workstation) and [why Canvas remains the default](docs/handoff/performance.md#renderer-decision).
 
 Run the following from the checkout root in a second terminal. The Python application tests and the independent synthetic event checks have different scopes.
 
@@ -56,6 +64,7 @@ The globe tests need Node.js with native module support. The browser walkthrough
 ```powershell
 node --test tests/globe.test.mjs
 node tests/preview.cjs http://127.0.0.1:8000
+node tests/motion.cjs http://127.0.0.1:8000
 ```
 
 ## Porting the design

@@ -47,6 +47,24 @@ Repeat the comparison under the normal workload. Watch the packet traces, the in
 
 For maintainers, `node tests/renderers.cjs http://127.0.0.1:8765/` uses the existing optional Playwright setup against the running profiler. It checks the normal comparison and simulates blocked features. Test the resulting images directly on a representative remote desktop before changing any site defaults.
 
+## Renderer decision
+
+**Keep Canvas 2D for the globe and character waves at 30 FPS. Keep SVG for Particles.** The worker, WebGL2 and larger characters stay in **Compare renderers**. The visual comparison did not establish a clear improvement in motion or readability.
+
+The table shows one local automated run of the synthetic comparison on the `8d92a60` baseline. A test harness paced browser callbacks at approximately 30 Hz. Each scene ran for four measured seconds after warm-up at 2560 × 1271 CSS pixels and 1× scale. The built-in comparison uses the browser's actual callbacks. Treat these examples as interpretation aids. Measure each deployment separately.
+
+| Scene | Draws/s | P95 spacing (ms) | Gaps > 50 ms | P95 main (ms) | P95 return (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Globe · Canvas | 30 | 39.1 | 0 | 7.0 | 7.0 |
+| Globe · Worker | 30 | 40.1 | 0 | 0.1 | 8.7 |
+| Binary · Canvas | 30 | 37.3 | 0 | 2.4 | 2.4 |
+| Binary · WebGL2 | 30 | 36.5 | 0 | 0.8 | 0.8 |
+| Binary · Larger | 30 | 37.2 | 0 | 1.7 | 1.7 |
+
+The worker freed main-thread time. Its 0.1 ms figure covers dispatch alone. Completion of the worker round trip took longer than issuing the Canvas draw. WebGL2 reduced submission time while drawing the same characters. All five scenes met the redraw target. These browser measurements cannot identify a remote delivery bottleneck or establish what a viewer saw.
+
+Reopen the decision if a representative workflow shows repeatable input delays, missed updates or poor readability. Compare one change at a time against Canvas in matched sessions. Record perceived clarity alongside timing and interaction results in the [review record](review-record.md). For a worker or WebGL2 change, demonstrate startup, recovery and a working fallback when the feature is unavailable. Keep ordinary use independent of workstation configuration changes.
+
 ## Desktop and remote sessions
 
 Use the same 30 FPS background target for everyone. No user needs to identify a remote session, change a workstation policy or select a quality tier. The browser has about 33 ms between updates at 30 Hz. Leave time for input, layout, compositing and other work.

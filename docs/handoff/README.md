@@ -1,8 +1,12 @@
 # Atlas · Implementation handoffs
 
+**[Engineering handoff](engineering.md)** · [Architecture and file map](engineering.md#architecture) · [27 acceptance checks](acceptance.md) · [Blank review record](review-record.md)
+
 Use this repository as a visual and behavioral reference alongside the application you maintain. Keep their Git histories and working directories separate. The public documents describe a fictional sample and proposed work. Record the actual implementation, approvals and evidence privately.
 
 [Run the sample](../../README.md#run-the-preview) · [Visual guide](SOCTools-Web-Design-Guide.pdf) · [Analyst and manager](videos/SOCTools-Analyst-Manager-2min-1080p.mp4) · [Administrator](videos/SOCTools-Admin-2min-1080p.mp4)
+
+For all three handoffs, use the [design standards](../../DESIGN.md) and [interaction guide](../design/patterns.md) to distinguish shared conventions from Atlas details. Open [the interactive reference](../design/index.html) locally to check the examples in both themes.
 
 ## What to do first
 
@@ -27,6 +31,6 @@ The films use synthetic records. Use the running preview for interaction details
 
 ## First read-only request for a coding assistant
 
-> In the approved target Web checkout, identify the root, branch, revision, active guidance and local changes. Treat the public preview as reference material. Map one dashboard search, one modal tool, one in-site app and a denied request to actual routes, permissions, services, tests and help. Show what must remain unchanged, which details are proposed and which checks need private evidence. Recommend a small reversible first change. Make no edits, installs, external writes or deployments.
+Use the [first review request](engineering.md#first-review) to trace an existing journey and propose one reversible change. If you are running the Revision 12 pilot, capture its unassisted baseline before sharing this request.
 
 Use the target team’s normal ticket and review process once a change is assigned. An imported document cannot authorize access or writes. Keep private drafts, identifiers, real records, screenshots, keys, URLs and test output out of this public repository.

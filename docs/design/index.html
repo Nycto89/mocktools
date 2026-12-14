@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" data-soctools data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SOCTools · Design standards</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" width="0" height="0"><symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20.8 14.3A9.2 9.2 0 0 1 9.7 3.2a9.1 9.1 0 1 0 11.1 11.1Z"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="icon-data" viewBox="0 0 24 24"><path d="M7 4H5a1 1 0 0 0-1 1v5l-2 2 2 2v5a1 1 0 0 0 1 1h2M17 4h2a1 1 0 0 1 1 1v5l2 2-2 2v5a1 1 0 0 1-1 1h-2M9 12h6"/></symbol>
+<symbol id="icon-cases" viewBox="0 0 24 24"><path d="M2 5h7l3 3h10v12H2zM3 11h18"/></symbol>
+<symbol id="icon-reports" viewBox="0 0 24 24"><path d="M4 4v16h17M9 15v-4m5 4V5m5 10V8"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path d="m12 2.7 2.92 5.96 6.58.96-4.75 4.64 1.12 6.53L12 17.7l-5.87 3.09 1.12-6.53L2.5 9.62l6.58-.96Z"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap top">
+  <a class="brand" href="#main" aria-label="SOCTools design standards"><svg xmlns="http://www.w3.org/2000/svg" width="235" height="44" viewBox="2 2 235 44" role="img" aria-labelledby="name">
+  <title id="name">SOCTools</title>
+  <defs>
+    <mask id="meridians-and-equator" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48">
+      <rect width="48" height="48" fill="white"/>
+      <g fill="none" stroke="black" stroke-width="2.65">
+        <ellipse cx="24" cy="24" rx="11.7" ry="22.1"/>
+        <path d="M1 23.4q23 6.1 46 0"/>
+      </g>
+    </mask>
+  </defs>
+  <g id="globe" transform="rotate(-9 24 24)" mask="url(#meridians-and-equator)">
+    <circle fill="#76dac9" cx="24" cy="24" r="21.8"/>
+    <path fill="#688da7" d="M24 2.2a21.8 21.8 0 0 1 0 43.6C31 36 32 12 24 2.2Z"/>
+  </g>
+  <g id="wordmark" fill="#edf4f3" transform="translate(54 9) scale(.3)">
+    <path d="m73.2 13.1-8.5 13.5c-8-6.4-17.5-10.1-27.9-10.1-11.1 0-17.5 4.1-17.5 11.2 0 7.7 7.9 10.7 24.1 14.8 21 5.3 32.6 12.6 32.6 29.1 0 18.1-14.2 28.6-36.2 28.6C23.6 100.2 10 94.8 0 85.5l9-13.7c8.3 7.2 19.3 12 31.1 12 10.8 0 17.4-4.2 17.4-11.4 0-7.5-7.1-10.4-24-15C14.1 52.4 3 44.9 3 28.8 3 11.3 17.3.3 37.4.3c14.2 0 26.7 4.5 35.8 12.8Z"/>
+    <path fill-rule="evenodd" d="M131.5.2c28.8 0 49.3 21.5 49.3 50s-20.5 50-49.3 50-49.3-21.5-49.3-50 20.5-50 49.3-50Zm0 16.9c-18.3 0-30.8 13.7-30.8 33.1s12.5 33.1 30.8 33.1 30.8-13.7 30.8-33.1-12.5-33.1-30.8-33.1Z"/>
+    <path d="m274.7 18.2-12.1 11.4c-6.1-8-14.3-12.6-25.1-12.6-19 0-32.1 14-32.1 33.2 0 19 13.2 33 32.2 33 11 0 19.5-4.9 25.5-12.8l12.3 11.5c-9.2 11.8-22 18.3-38.6 18.3-29.1 0-50.1-21.2-50.1-50 0-28.5 21.5-50 50.4-50 16.3 0 29 6.1 37.6 18Z"/>
+    <path d="M278.3 2.1h77.1v16.4h-29.6v80.2h-18V18.5h-29.5Z"/>
+    <path id="lowercase-o" fill-rule="evenodd" d="M384.4 25.4c22.3 0 38.4 15.8 38.4 37.4s-16.1 37.4-38.4 37.4-38.7-15.8-38.7-37.4 16.4-37.4 38.7-37.4Zm0 15.3c-12.2 0-20.8 8.8-20.8 22.1s8.6 22.1 20.8 22.1 20.6-8.8 20.6-22.1-8.4-22.1-20.6-22.1Z"/>
+    <use href="#lowercase-o" x="82.2"/>
+    <path d="M515.6-1h17.6v99.7h-17.6Z"/>
+    <path d="m602 34.7-8 12.4c-6.6-4.9-14.3-7.2-21.8-7.2-7 0-11.1 2.5-11.1 6.9 0 4.9 5.3 6.5 16.4 9.1 16 3.8 26.2 9 26.2 22.2 0 13.9-11.1 22.1-29.3 22.1-12.8 0-24-3.9-32.2-10.7l8.2-12.5c6.9 5.4 15.4 8.5 24.3 8.5 7.5 0 11.9-2.5 11.9-7.1 0-4.6-5.3-6.6-16.5-9.3-15.6-3.7-25.8-8.9-25.8-21.7 0-13.3 11.5-22 28.4-22 11.7 0 22 3.4 29.3 9.3Z"/>
+  </g>
+</svg></a>
+  <nav aria-label="Design standards"><a href="#main">Screens</a><a href="#colors">Colors</a><a href="#type">Type</a><a href="#components">Components</a><a href="#review">Review</a></nav>
+  <div class="segment" role="group" aria-label="Theme" id="theme">
+    <button data-mode="dark" aria-pressed="true"><svg aria-hidden="true"><use href="#moon"/></svg>Dark</button>
+    <button data-mode="light" aria-pressed="false"><svg aria-hidden="true"><use href="#sun"/></svg>Light</button>
+  </div>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+  <section class="showcase" aria-label="Atlas examples">
+    <div class="lead">
+      <h1>Design<br>standards<span>.</span></h1>
+      <p>Atlas is the Web reference for SOCTools. Compare its screens, try the controls and see what carries over to another product.</p>
+      <div class="segment" id="examples" role="group" aria-label="Example screen">
+        <button data-scene="login" aria-pressed="true">Login</button>
+        <button data-scene="tools" aria-pressed="false">Tools</button>
+        <button data-scene="admin" aria-pressed="false">Analytics</button>
+      </div>
+      <p id="caption" aria-live="polite">One sign-on action anchors the page. The globe appears here only, with pause and rotation controls close at hand.</p>
+    </div>
+    <figure><button id="enlarge" aria-label="Enlarge current example"><img id="screen" width="1440" height="900" src="examples/dark-login.jpg" alt="Dark login with one action beside a globe"><span><svg aria-hidden="true"><use href="#expand"/></svg></span></button>
+      <figcaption><span id="source">Atlas · Login</span><span>1440 × 900 &nbsp; / &nbsp; Sample data</span></figcaption>
+    </figure>
+  </section>
+  <section id="colors" class="row">
+    <div><h2>Color roles<span>.</span></h2><p>Choose colors by meaning. Switch themes to see the matching values. The title point and the error color have different jobs.</p></div>
+    <div><div id="swatches"></div><p class="caption">The panel and line values include opacity. Check them over the actual background.</p></div>
+  </section>
+  <section id="type" class="row">
+    <div><h2>Typography<span>.</span></h2><p>Public Sans carries the interface. A short page name leads, followed by section labels and readable supporting text. Reserve monospace for values that benefit from alignment.</p></div>
+    <div class="specimens">
+      <div><strong class="headline">Tools<span>.</span></strong><small>Headline · 600</small></div>
+      <div><strong class="section">Effective access</strong><small>Section · 600</small></div>
+      <div><strong class="item">Case Queue</strong><small>Card title · 600</small></div>
+      <div><span>Review cases in priority order.</span><small>Body · 400</small></div>
+      <div><code>APP-014</code><small>Identifier · mono</small></div>
+    </div>
+  </section>
+  <section id="components" class="row">
+    <div><h2>Components<span>.</span></h2><p>Search for a tool, select its star or open the dialog. Each example is local to this page. Changes disappear on refresh.</p><p>Tools use buttons. Apps use ordinary links. Each star is a separate control so a favorite can change without launching anything.</p></div>
+    <div class="trial">
+      <div class="demo-head"><h3>Tools<span>.</span></h3><label class="find"><svg aria-hidden="true"><use href="#search"/></svg><input id="query" type="search" aria-label="Search examples" placeholder="Find a tool or category"></label></div>
+      <section id="pinned" aria-label="Favorites" hidden>
+        <h4>Favorites</h4><div id="favorites"></div>
+      </section>
+      <div id="sampleList" role="group" aria-label="Other tools"></div>
+      <p class="caption" role="status" id="saved">Try “data” or a term with no matches.</p>
+    </div>
+  </section>
+  <section id="reports" class="row">
+    <div><h2>Reporting<span>.</span></h2><p>Reserve strong blue for the main action. Keep repeated controls compact. A status includes a word, even when its color is distinctive.</p><p>A verified zero and an unavailable report need different messages.</p></div>
+    <div class="trial">
+      <div class="demo-head"><h3>Activity<span>.</span></h3><select id="result" aria-label="Report state"><option value="ready">Available</option><option value="zero">No activity</option><option value="stale">Delayed</option><option value="failed">Unavailable</option></select></div>
+      <div class="report" aria-live="polite" id="results"></div>
+      <p class="caption">Illustrative events · 30 November 2026 · UTC</p>
+    </div>
+  </section>
+  <section id="review" class="row">
+    <div><h2>Design review<span>.</span></h2><p>Use this list for a first pass. Keep approval and implementation evidence in the product’s own review process.</p></div>
+    <div class="rules">
+      <details open><summary>What carries over?</summary><p>Reuse action hierarchy, color meaning, readable states and focus behavior. Adapt menus, shortcuts, window sizes and scrolling to the host. Atlas keeps the sign-in globe and optional ocean lift.</p></details>
+      <details><summary>Does the page still work at its limits?</summary><p>In Atlas, check 960 × 900 through 2560 × 1440. Tools uses three, four or five columns. Favorites gets one more. Search for nothing, clear it and verify both sections recover. Retain scrolling inside long dialogs.</p></details>
+      <details><summary>Can someone work without motion or a mouse?</summary><p>Follow the focus ring, open a tool, press Escape and check focus return. Test Still, Hide ocean and standard dialog opening. Compare the same state in light and dark.</p></details>
+      <details><summary>What changes when access changes?</summary><p>Recheck a favorite, a direct link and any open record after a grant is removed. Explain loss of access without exposing restricted data. Test real service behavior separately.</p></details>
+    </div>
+  </section>
+</main>
+<footer class="wrap"><span>Project Ascendancy · Atlas design standards</span><span>Visual baseline &nbsp; <code>8d92a60</code></span></footer>
+<dialog id="zoom" aria-label="Enlarged Atlas example"><button id="dismiss" aria-label="Close screen preview" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button><img alt=""></dialog>
+<dialog id="tool" aria-labelledby="toolTitle"><form method="dialog">
+  <h3 id="toolTitle"></h3>
+  <p id="toolInfo"></p><p class="caption">This example demonstrates dialog placement and focus return. It cannot process data.</p>
+  <div class="actions"><button value="close" class="secondary" autofocus>Close</button><button value="save" id="save" class="primary">Add to Favorites</button></div>
+</form></dialog>
+<script src="guide.js"></script>
+</body>
+</html>

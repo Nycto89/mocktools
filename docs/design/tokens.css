@@ -1,0 +1,128 @@
+/* SOCTools | Reference values from DESIGN.md. Scope to a review surface.
+   Load Public Sans in the host, or supply a platform equivalent.
+   Use data-theme="light" on the same element to change the color roles. */
+[data-soctools] {
+  color-scheme: dark;
+  --st-canvas: #060d1b;
+  --st-ink: #f6f5fa;
+  --st-secondary: #afafc0;
+  --st-line: #d8e1ff20;
+  --st-panel: #101c2ed4;
+  --st-accent: #99caff;
+  --st-focus: #b0dafa;
+  --st-point: #ff5265;
+  --st-favorite: #ffcb9e;
+  --st-mint: #88e9d6;
+  --st-icon-blue: #69b6ff;
+  --st-tool-dialog: #171a26;
+  --st-data-canvas: #060d1b;
+  --st-data-ink: #f4f7ff;
+  --st-data-secondary: #aebfd7;
+  --st-data-line: #b7dcff25;
+  --st-data-panel: #0e1c30e8;
+  --st-data-accent: #8ac7ff;
+  --st-data-dialog: #142741;
+  --st-success: #77e2c3;
+  --st-warning: #ffbe92;
+  --st-danger: #ff8c9a;
+  --st-series: #68b8ff;
+  --st-comparison: #a9b7d2;
+  --st-primary-start: #0868c9;
+  --st-primary-end: #134fb7;
+  --st-primary: #1965cc;
+  --st-primary-hover: #0856b7;
+  --st-on-primary: #ffffff;
+  --st-action: linear-gradient(116deg, var(--st-primary-start), var(--st-primary-end));
+
+  --st-radius-icon: 11px;
+  --st-radius-field: 12px;
+  --st-radius-favorite: 15px;
+  --st-radius-card: 16px;
+  --st-radius-dialog: 20px;
+  --st-radius-search: 22px;
+  --st-radius-selection: 24px;
+  --st-radius-action: 30px;
+
+  --st-space-narrow: 4px;
+  --st-space-related: 8px;
+  --st-space-control: 10px;
+  --st-space-group: 12px;
+  --st-space-card: 16px;
+  --st-space-section: 20px;
+  --st-space-dialog-y: 24px;
+  --st-space-dialog-x: 28px;
+  --st-space-panel: 32px;
+
+  --st-type-display: 600 clamp(65px, min(7vw, 11vh), clamp(120px, 6.25vw, 156px))/1.01 'Public Sans', 'Segoe UI', sans-serif;
+  --st-tracking-display: -0.065em;
+  --st-type-headline: 600 clamp(45px, 3.9vw, 70px)/1.07 'Public Sans', 'Segoe UI', sans-serif;
+  --st-tracking-headline: -0.065em;
+  --st-type-report-heading: 600 clamp(44px, 4.25vw, 78px)/1.15 'Public Sans', 'Segoe UI', sans-serif;
+  --st-tracking-report-heading: -0.066em;
+  --st-type-section: 600 21px/1.25 'Public Sans', 'Segoe UI', sans-serif;
+  --st-tracking-section: -0.04em;
+  --st-type-title: 600 clamp(16px, 1.18vw, 24px)/1.15 'Public Sans', 'Segoe UI', sans-serif;
+  --st-tracking-title: -0.032em;
+  --st-type-body: 400 15px/1.45 'Public Sans', 'Segoe UI', sans-serif;
+  --st-tracking-body: -0.012em;
+  --st-type-description: 400 clamp(13px, 0.94vw, 16px)/1.36 'Public Sans', 'Segoe UI', sans-serif;
+  --st-tracking-description: 0em;
+  --st-type-data: 400 clamp(14px, 1.04vw, 19px)/1.4 'Public Sans', 'Segoe UI', sans-serif;
+  --st-tracking-data: -0.012em;
+  --st-type-action: 600 14px/1.45 'Public Sans', 'Segoe UI', sans-serif;
+  --st-tracking-action: -0.02em;
+  --st-type-label: 400 clamp(11px, 0.72vw, 14px)/normal Consolas, 'Courier New', monospace;
+  --st-tracking-label: 0.04em;
+
+  --st-ring: 2px solid var(--st-focus);
+  --st-ring-offset: 4px;
+  --st-control-time: 160ms;
+  --st-shift-time: 200ms;
+  --st-arrival-time: 270ms;
+  --st-surface-wash: linear-gradient(120deg, #fff1, #ffffff03 55%);
+  --st-shadow: 0 15px 40px #03071321, inset 0 1px 0 #ffffff06;
+}
+
+[data-soctools][data-theme="light"] {
+  color-scheme: light;
+  --st-canvas: #e9edf3;
+  --st-ink: #0c2343;
+  --st-secondary: #435b76;
+  --st-line: #163d7029;
+  --st-panel: #f5f8fcde;
+  --st-accent: #0059aa;
+  --st-focus: #005eb8;
+  --st-point: #d72246;
+  --st-favorite: #99491d;
+  --st-mint: #007663;
+  --st-icon-blue: #005fc1;
+  --st-tool-dialog: #f1f4f9;
+  --st-data-canvas: #e7edf5;
+  --st-data-ink: #0e2646;
+  --st-data-secondary: #47607d;
+  --st-data-line: #2d517c2f;
+  --st-data-panel: #f7fafeed;
+  --st-data-accent: #0659ac;
+  --st-data-dialog: #f6f8fc;
+  --st-success: #007660;
+  --st-warning: #944004;
+  --st-danger: #b32141;
+  --st-series: #005fbe;
+  --st-comparison: #687e9e;
+  --st-surface-wash: linear-gradient(130deg, #ffffff57, transparent);
+  --st-shadow: 0 8px 25px #21446d0c, inset 0 1px 0 #ffffff77;
+}
+
+@media (min-width: 1920px) and (min-height: 1080px) {
+  [data-soctools] {
+    --st-type-headline: 600 clamp(70px, 3.65vw, 88px)/1.07 'Public Sans', 'Segoe UI', sans-serif;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-soctools] {
+    --st-control-time: 0ms;
+    --st-shift-time: 0ms;
+    --st-arrival-time: 0ms;
+  }
+}
