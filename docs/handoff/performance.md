@@ -31,6 +31,40 @@ The check renders fresh sample Login and Tools pages in memory and serves them w
 
 **Draws/s** counts clears of the visible canvas. Each current painter clears once per update. The moving globe and Binary both target 30 redraws per second. **P95 draw** estimates the synchronous work from the visible clear until the next microtask. **Canvas scale** divides the canvas backing width by its displayed width. A dash means no matching measurement. These are browser-side indicators. They cannot measure GPU completion, transmitted frames or perceived sharpness.
 
+## Remote comparison
+
+**Check direct and remote use before accepting a display change.** A browser can draw steadily while a viewer sees blurred characters or uneven motion. The profiler has no access to the remote display stream.
+
+1. Start `python tests/profile_render.py` on the computer running the browser. Restart this process after updating. Open [Remote comparison](http://127.0.0.1:8765/remote/) or choose it on the profiler home page. It uses local sample data and leaves the regular site and saved preferences alone.
+2. Use **Original**, **Steady**, then **Still**. Try them again in reverse order. Each change restarts the sample with the same routes and starting view. Only one scene runs at a time. The toolbar occupies some height. Match browser size and zoom between sessions.
+3. In **Globe**, watch the land dots and moving packets for 10 seconds. Drag, release and use the arrow keys. In **Tools**, watch the digits where the waves cross. Type `prettify`, press Enter and close the sample dialog. Only the comparison controls and sample interactions are enabled. No tool runs.
+4. Repeat over the normal remote connection and any other supported delivery path. Keep a private note for each combination of screen, mode and connection. Rate fine detail, motion at rest, manual rotation and input response separately. If available, compare the session's actual frame rate, codec and latency in the approved support tools. Leave workstation policy and user settings unchanged.
+
+| Mode | Globe | Binary ocean |
+| --- | --- | --- |
+| Original | Automatic rotation, live routes and manual rotation | Four moving waves and changing characters |
+| Steady | The camera holds between manual turns. Routes, packets and arrival pulses stay live. | The four wave shapes stay in place. Highlights travel along them and the leading digits change. |
+| Still | Paused until manually turned | Fixed image with the normal dialog opening |
+
+Steady is an experiment in the profiler only. Both animated modes target 30 FPS at the same canvas scale. Still starts selected when the browser requests reduced motion. There is no remote-session detection or new display preference.
+
+**How to decide.** If Steady looks clearer than Original on repeated remote trials, compare the loss of automatic rotation and wave travel with the improvement. If drag alone still breaks up, assess it separately because dragging changes the whole map. If even Still looks soft, inspect scaling and remote delivery before changing the animation. If typing or controls lag in Still, investigate that delay independently.
+
+Keep a proposed default in review until real users can read the screen, follow the packets and use search and dialogs comfortably across the supported connections. A good result on a direct desktop alone leaves the remote case open. Recheck the actual application after integrating any change. Restore the original presentation if it regresses. Ordinary users should never have to select a connection type.
+
+### Local evidence and limits
+
+One synthetic Chrome run at 2560 × 1271 CSS pixels and 1× scale used identical starting frames and fixed 30 Hz timestamps. The first measurement counted 16 × 16 tiles where any RGB channel of a pixel changed by at least 8 on a 0–255 scale. The second encoded each canvas independently at the same quality. Both used a solid dark background (`#060d1b`), with no manual rotation or other interaction.
+
+| Canvas | Mean changed tiles per update, Original → Steady | Encoded size reduction |
+| --- | ---: | ---: |
+| Globe, 1411 × 1042 | 1,048 → 140 | about 84% |
+| Binary, 2560 × 234 | 899 → 20 | about 58% |
+
+With the [optional browser test setup](../../README.md#verify-the-reference), run `node tests/remote.cjs http://127.0.0.1:8765/` to check interactions, isolation and 60 frame differences per scene. The separate lab encode used 120 frames per scene, H.264 via libx264, YUV 4:2:0, CRF 20, veryfast, zerolatency, four threads and a 120-frame keyframe interval. The odd globe width was padded by one pixel. The profiler needs no encoder.
+
+These numbers describe isolated artwork and one encoding configuration. They cannot predict session bandwidth, delivered frame rate, latency or visual quality. Confirm all four with the real delivery path before rollout.
+
 ## Compare renderers
 
 Use the same local check and choose **Compare renderers**. This separate 25-second test plays five scenes at the same 30 FPS target. It uses browser features and the libraries already in the checkout. No new packages, browser flags or policy changes are required. The experiments run only in the local check. The sign-in page and Tools keep their current Canvas renderer.
@@ -76,7 +110,7 @@ Use the same 30 FPS background target for everyone. No user needs to identify a 
 
 ### Release checks
 
-1. Compare a direct session and a managed remote session when available. Keep the same browser and viewport for each comparison. Check half-width and full desktops, including a 2560 × 1440 display. Use the normal workstation defaults.
+1. Run the [remote comparison](#remote-comparison) on a direct desktop and a representative managed remote session. Record unavailable evidence as unverified. Keep the same browser and viewport for each comparison. Include half-width desktops, 2560 × 1440 and a 3440 × 1440 ultrawide where supported. Use the normal workstation defaults.
 2. At about 30 callbacks/s with a stable baseline, expect about 30 draws/s in both moving canvas scenes and zero in Globe paused and Binary still. On a faster screen the callback rate can exceed the redraw rate. Below 30 callbacks/s, expect fewer draws. Compare P95 draw and gaps over 50 ms against the same session before the change.
 3. Watch the globe on refresh, drag, keyboard rotation, Wireframe and reset. Check fine strokes and moving wave crests against Still at the same scale. If a sharp local image becomes blocky only during remote motion, record that comparison separately. A full-resolution canvas can still lose detail in transit.
 4. Run `node tests/motion.cjs http://127.0.0.1:8000` alongside the [browser walkthrough](../../README.md#verify-the-reference). This uses the same Playwright setup. It controls browser frame timestamps to check pacing, cache invalidation, visibility, long delays and Binary character size. A managed-session visual check is still needed.

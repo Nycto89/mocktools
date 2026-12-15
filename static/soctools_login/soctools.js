@@ -310,8 +310,9 @@ function mountGlobe(){
   }
   starfield();
   // Only the standalone rendering check supplies a trial factory.
-  const paint=window.atlasRenderTrial?.globe
-    ? window.atlasRenderTrial.globe(canvas,seed,createGlobePainter)
+  const trial=window.atlasRenderTrial;
+  const paint=trial?.globe
+    ? trial.globe(canvas,seed,createGlobePainter)
     : createGlobePainter(canvas,()=>document.createElement('canvas'),seed);
   if(!paint)return;
   function draw(spinning=false){
@@ -347,7 +348,9 @@ function mountGlobe(){
     if(dt===null)return;
     time+=dt;
     let spinning=false;
-    if(!drag){
+    // In the opt-in comparison, hold the detailed map between manual turns.
+    // Packet progress uses the same clock regardless of camera movement.
+    if(!drag && !trial?.steady){
       if(Math.abs(velocity)>.3){lon-=velocity*dt;velocity*=Math.exp(-dt*4.2);}
       else if(now>hold){
         lon+=dt*spin;

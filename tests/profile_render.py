@@ -43,6 +43,8 @@ def resources():
         pages["/" if file == "index.html" else "/" + file] = (
             TYPES[Path(file).suffix], (CHECK / file).read_bytes()
         )
+    pages["/remote/"] = TYPES[".html"], (CHECK / "remote.html").read_bytes()
+    pages["/remote.js"] = TYPES[".js"], (CHECK / "remote.js").read_bytes()
     # Only files needed by the two fixtures. The checkout itself is never a web root.
     static = ROOT / "static"
     assets = [

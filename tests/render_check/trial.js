@@ -13,6 +13,7 @@ function install(){
   const trial=window.atlasRenderTrial={
     mode,
     large:mode==='large',
+    steady:mode==='steady',
     ready:false,
     failed:false,
     record(started,main){

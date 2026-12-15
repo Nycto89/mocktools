@@ -6,7 +6,9 @@ import {backgroundClock} from './motion.js';
   function time(){ clock.textContent=new Date().toISOString().slice(11,19)+' UTC'; }
   time(); setInterval(time,1000);
   const role=document.body.dataset.preview;
-  if(role){
+  const trial=window.atlasRenderTrial;
+  // Comparison fixtures have no role routes and must not publish a demo identity.
+  if(role && !trial){
     document.querySelectorAll('[data-switch-view]').forEach(button=>{
       button.addEventListener('click',()=>location.assign(button.dataset.switchView));
     });
@@ -373,9 +375,9 @@ import {backgroundClock} from './motion.js';
     // A new Sci-Fi mix on each selection, stable while paused or recoloring.
     const sequenceSeed=style==='sci-fi' ? Math.floor(Math.random()*4294967296) : 1842;
     const canvas=document.createElement('canvas');
-    // Only the standalone comparison can supply a different sprite batch
-    // or character size. The site always uses the original Canvas 2D path.
-    const trial=window.atlasRenderTrial;
+    // Only the standalone comparison can supply a different sprite batch,
+    // character size or steady field. The site uses the original Canvas 2D path.
+    const steady=trial?.steady;
     const gpu=trial?.batch?.(canvas);
     const large=trial?.large;
     const ctx=gpu ? null : canvas.getContext('2d');
@@ -440,7 +442,7 @@ import {backgroundClock} from './motion.js';
       return height*(layer.level+layer.depth*depth)+amplitude*layer.scale*wave;
     }
 
-    function stream(layer,c,t,ink){
+    function stream(layer,c,t,ink,light){
       c.visible=false;
       if(c.x < -24 || c.x > width+52)return;
       // Nearby streams rise and fall together as a crest rolls past.
@@ -448,6 +450,7 @@ import {backgroundClock} from './motion.js';
       const x0=c.x-8*layer.scale*Math.cos(phase);
       const bend=8*Math.sin(phase);
       const flow=Math.abs(t)*c.rate+c.offset;
+      const leading=steady ? Math.abs(light)*c.rate+c.offset : flow;
       // A glint runs along the crest. The rest of the rain cascades
       // along the curve and trails away towards the foreground.
       for(let j=0;j<=layer.rows;j++){
@@ -473,8 +476,8 @@ import {backgroundClock} from './motion.js';
         }
         if(!clearance && !crest)continue;
         // Calculate the pulse and select the glyph only for visible rain.
-        const age=flow-depth;
-        const pulse=crest ? .5+.5*Math.cos(phase*3.3-2.5*t) : 1-(age-Math.floor(age));
+        const age=(crest ? leading : flow)-depth;
+        const pulse=crest ? .5+.5*Math.cos(phase*3.3-2.5*light) : 1-(age-Math.floor(age));
         const square=pulse*pulse;
         const shine=square*square;
         const brightness=crest ? (.64+.36*shine*pulse)*(.16+.84*clearance)
@@ -504,17 +507,18 @@ import {backgroundClock} from './motion.js';
       const started=trial && performance.now();
       if(gpu)gpu.begin(sheet,cell);
       else ctx.clearRect(0,0,canvas.width,canvas.height);
-      // Sample each crest once per frame. Only the overlap test interpolates
-      // these values. Every visible glyph still follows the exact wave.
+      // The Steady trial sends light along fixed crests. Only their leading
+      // symbols change, so entire columns of small strokes no longer drift.
+      const position=steady ? 0 : elapsed;
       for(const layer of layers){
-        const t=elapsed*layer.speed;
+        const t=position*layer.speed;
         for(let i=0;i<layer.crest.length;i++){
           layer.crest[i]=surface(layer,i*spacing-padding,0,t);
         }
       }
       for(const [ink,layer] of layers.entries()){
-        const t=elapsed*layer.speed;
-        for(const current of layer.streams)stream(layer,current,t,ink);
+        const t=position*layer.speed,light=elapsed*layer.speed;
+        for(const current of layer.streams)stream(layer,current,t,ink,light);
       }
       gpu?.end();
       trial?.record(started);

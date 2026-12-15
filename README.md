@@ -48,7 +48,10 @@ Open [the preview](http://127.0.0.1:8000/) in a desktop browser. Stop with Ctrl+
 
 ## Verify the reference
 
-For a choppy globe or a pixelated ocean, run `python tests/profile_render.py` with the preview environment active. Open [the local rendering check](http://127.0.0.1:8765/) and select **Start check**. It takes about 40 seconds and runs independently of the regular preview. Choose **Compare renderers** for a separate 25-second trial. See [what the measurements mean](docs/handoff/performance.md#compare-rendering-on-a-workstation) and [why Canvas remains the default](docs/handoff/performance.md#renderer-decision).
+For a choppy globe or a pixelated ocean, run `python tests/profile_render.py` with the preview environment active. Restart the check after updating the checkout. This separate loopback server works independently of the regular preview.
+
+- **[Remote comparison](http://127.0.0.1:8765/remote/)** lets you drag the globe and try search and a tool dialog under Original, Steady and Still. Use the same steps in person and remotely. [What to compare](docs/handoff/performance.md#remote-comparison)
+- **[Start check](http://127.0.0.1:8765/)** measures seven scenes in about 40 seconds. Choose **Compare renderers** for a separate 25-second trial. See [what the measurements mean](docs/handoff/performance.md#compare-rendering-on-a-workstation) and [why Canvas remains the default](docs/handoff/performance.md#renderer-decision).
 
 Run the following from the checkout root in a second terminal. The Python application tests and the independent synthetic event checks have different scopes.
 

@@ -28,7 +28,9 @@ Capture the result in the [review record](review-record.md) in the approved priv
 
 ### Keep a stable reference
 
-The code, tests and visual examples in this handoff correspond to `8d92a60945702ff74d8a08f31ea2cdf8765861f7`. The commit containing this guide is newer. Keep that **documentation revision** too. Checking out the earlier commit alone would hide this guide.
+The original handoff is pinned at `4ac15523321ffa5de522074b840baa6b20e04514`. Its code, tests and visual examples correspond to `8d92a60945702ff74d8a08f31ea2cdf8765861f7`. Keep the **documentation revision** too. Checking out the earlier commit alone would hide this guide.
+
+The subsequent [remote comparison](performance.md#remote-comparison) adds opt-in drawing behavior to the local profiler. For that revision, the `static` and `tests` object prefixes are `2282c680f3e3` and `f748275b9fc1` respectively. The other six entries below still match. Keep comparison results separate from approval of the default design.
 
 1. In the reference checkout, run the read-only commands below. Record the full handoff revision and any local changes. In a shallow clone, the parent may be unavailable. Compare the committed content IDs below without fetching history.
 2. Keep a reviewed copy of the reference in an approved internal location before relying on future remote availability. Keep its files and Git history separate from the maintained Web repository. Keep internal edits, code reviews, evidence and identifiers in authorized internal systems.
@@ -101,7 +103,7 @@ For the first implementation review, attach evidence for [W01 and W03–W08](acc
 | 2 · Catalog | Remaining tools, apps, favorites, categories and help | Every registered entry accounted for. Exercise all modal sizes, heavier loaders and exceptions. | Restore prior catalog rendering for affected entries |
 | 3 · People | Membership, roles, scoped profiles, administration and lifecycle | [Access checks](acceptance.md#people-and-access) on overlapping teams, concurrent edits and multiple instances | Restore the previous view. Keep revocations and account blocks in effect. |
 | 4 · Reporting | Analytics, logs, registry review and certificate health | [Reporting checks](acceptance.md#reporting-and-evidence) reconciled with approved test events, including export scope and denial | Keep the existing authorized report available and suspend any unsafe export |
-| 5 · Rollout | Reviewed build on representative desktops, followed by broader release | [Release checks](acceptance.md#release-and-recovery), build identity, support owner and a rehearsed rollback | Pause expansion, restore the last compatible presentation and verify both success and denial again |
+| 5 · Rollout | Reviewed build on representative desktops, followed by broader release | [Release checks](acceptance.md#release-and-recovery), [direct and remote viewing](performance.md#remote-comparison), build identity, support owner and a rehearsed rollback | Pause expansion, restore the last compatible presentation and verify both success and denial again |
 
 Scope the change to the smallest affected cohort the existing release system supports. Compare failures, interactions and support reports with the baseline before widening. Agree on timing limits and the person making the release decision in advance. An authorization leak, revived grant, untrusted export or sensitive value in evidence warrants stopping the affected path and following the internal incident process. Keep durable data repairs and policy changes separate from a visual rollback.
 
