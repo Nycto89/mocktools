@@ -22,6 +22,24 @@ export function createNetwork(data, geo, land, random = Math.random) {
   const world=pool();
   const pairs=[...Array(10).fill(world),pool([35,37]),pool([110,25])];
 
+  // Bounds include the great-circle edges. West > east spans the dateline.
+  // Keep the exact spherical containment test for every candidate, including
+  // holes. This consumes the same random numbers as testing the entire map.
+  const regions=land.coordinates.map(coordinates=>{
+    const shape={type:'Polygon',coordinates};
+    const [[west,south],[east,north]]=geo.geoBounds(shape);
+    return {shape,west,south,east,north};
+  });
+  function onLand(point){
+    const [x,y]=point;
+    for(const {shape,west,south,east,north} of regions){
+      if(y<south||y>north)continue;
+      if(west<=east ? x<west||x>east : x<west&&x>east)continue;
+      if(geo.geoContains(shape,point))return true;
+    }
+    return false;
+  }
+
   // Every city gets a turn at each role. Favor distances where the whole
   // arc is easy to see.
   function newCycle(cities){
@@ -46,7 +64,7 @@ export function createNetwork(data, geo, land, random = Math.random) {
     }
     for (let i=0;i<96;i++) {
       const ll = [random()*360-180, Math.asin(random()*2-1)*180/Math.PI];
-      if (eligible(ll) && geo.geoContains(land,ll)) return ll;
+      if (eligible(ll) && onLand(ll)) return ll;
     }
     return pick(data.dots.filter(eligible));
   }
@@ -66,16 +84,30 @@ export function createNetwork(data, geo, land, random = Math.random) {
     const between = geo.geoInterpolate(origin,target);
     const rise = Math.min(.138,.047+between.distance*.097);
     const duration = 5.9+random()*2.3;
-    // Both the arcs and the moving trails use this function. Preserve exact
-    // surface coordinates at both ends, including the arrival hold.
+    // Keep geographic samples available for consumers that need them. The
+    // painter can skip converting 65 samples to angles and back on each arc.
+    const height=t=>1+rise*Math.sin(Math.PI*t);
     function at(t) {
       if (t<=0) return [origin,1];
       if (t>=1) return [target,1];
-      return [between(t),1+rise*Math.sin(Math.PI*t)];
+      return [between(t),height(t)];
     }
-    const line = Array.from({length:65},(_,i)=>at(i/64));
+    let line;
+    // Orthographic projection is linear in 3D. Great-circle interpolation
+    // therefore works directly on the two projected, center-relative points.
+    // Use identical weights for the fixed arc and its moving packet.
+    const angle=between.distance,scale=1/Math.sin(angle);
+    function weights(t){
+      if(t<=0)return [1,0];
+      if(t>=1)return [0,1];
+      const k=height(t)*scale;
+      return [Math.sin((1-t)*angle)*k,Math.sin(t*angle)*k];
+    }
+    const path=new Float64Array(130);
+    for(let i=0;i<=64;i++)path.set(weights(i/64),2*i);
     return {
-      kind:defense?'defense':'inbound',origin,target,at,line,started,duration,
+      kind:defense?'defense':'inbound',origin,target,at,weights,path,started,duration,
+      get line(){return line??=Array.from({length:65},(_,i)=>at(i/64));},
       progress(now){ return Math.min(1,Math.max(0,(now-this.started)/(duration*.88))); }
     };
   }

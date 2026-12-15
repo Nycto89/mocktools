@@ -52,6 +52,7 @@ def resources():
         "css/secops.css", "dashboard/tweaks.js", "dashboard/motion.js", "preview/frame.css", "preview/session.js",
         "preview/tools.js", "preview/tools.css", "soctools_login/soctools.css",
         "soctools_login/soctools.js", "soctools_login/geography.js", "soctools_login/routes.js",
+        "soctools_login/sphere.js",
         "soctools_login/vendor/d3-7.9.0.min.js", "soctools_login/vendor/topojson-client-3.1.0.min.js",
         "soctools_login/fonts/PublicSans-Regular.ttf", "soctools_login/fonts/PublicSans-Semibold.ttf",
     ]

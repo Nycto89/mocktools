@@ -1,5 +1,6 @@
 import data from './geography.js';
 import {createNetwork} from './routes.js';
+import {preparePaths} from './sphere.js';
 import {backgroundClock,backgroundFps} from '../dashboard/motion.js';
 
 const {sin,cos,PI,max,min} = Math;
@@ -14,12 +15,13 @@ export function createGlobePainter(canvas,makeCanvas,seed,routeRandom=Math.rando
   const land = topojson.merge(data.world,countries.geometries);
   const borders = topojson.mesh(data.world,countries,(a,b)=>a!==b);
   let width,height,cx,cy,radius,dpr,lon,lat,wire,paused,drag,time;
-  const projection=d3.geoOrthographic().precision(.38);
+  const coast=preparePaths(land);
+  const boundaries=preparePaths(borders);
+  const mesh=preparePaths(d3.geoGraticule().step([12,12])());
   // Cache terrain, land dots and illumination together. Sites and packets
   // stay on the foreground canvas and use the current rotation every frame.
   const atlas=makeCanvas();
   const map=atlas.getContext('2d');
-  const path=d3.geoPath(projection,map);
   let mapLon,mapLat,mapWire,nextLand;
   let s1,c1,s2,c2;
   const random=()=>(seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296;
@@ -44,15 +46,16 @@ export function createGlobePainter(canvas,makeCanvas,seed,routeRandom=Math.rando
       const step=.76/cos(y*rad);
       for(let x=-180+random()*step;x<180;x+=step)add(x+random()*.2,y+random()*.18,random());
     }
+    const lightsStart=dots.length;
     for(const {coord} of network.sites){
       for(let i=0;i<12;i++){
         const a=random()*tau,distance=random()**2*5.5;
         add(coord[0]+cos(a)*distance,coord[1]+sin(a)*distance,.5+random());
       }
     }
-    return Float32Array.from(dots);
+    return {dots:Float32Array.from(dots),lightsStart};
   }
-  const dots=particles();
+  const {dots,lightsStart}=particles();
   function disc(x,y,r,fill,stroke,weight=1){
     ctx.beginPath();ctx.arc(x,y,r,0,tau);
     if(fill){ctx.fillStyle=fill;ctx.fill();}
@@ -67,27 +70,25 @@ export function createGlobePainter(canvas,makeCanvas,seed,routeRandom=Math.rando
   }
   function geo(obj,stroke,weight,fill){
     // A late frame or a manual turn can invalidate the prepared outline.
-    if(obj===land && nextLand && cameraShift(nextLand.lon,nextLand.lat)<.12){
+    if(obj===coast && nextLand && cameraShift(nextLand.lon,nextLand.lat)<.12){
       map.fillStyle=fill;map.fill(nextLand.path);
       map.strokeStyle=stroke;map.lineWidth=weight;map.stroke(nextLand.path);
       return;
     }
-    map.beginPath();path(obj);
+    map.beginPath();obj(map,cx,cy,radius,lon,lat);
     if(fill){map.fillStyle=fill;map.fill();}
     map.strokeStyle=stroke;map.lineWidth=weight;map.stroke();
   }
-  function position(coord,lift=1){
+  function position(coord){
     // Apply the same camera rotation as paintDots directly in Cartesian
     // space. No intermediate geographic angles or inverse trig per vertex.
     const a=(coord[0]-lon)*rad,b=coord[1]*rad;
     const equator=cos(b),north=sin(b),forward=cos(a)*equator;
-    const x=sin(a)*equator*lift,y=(forward*s2-north*c2)*lift,z=forward*c2+north*s2;
-    return {x:cx+x*radius,y:cy+y*radius,z,visible:z>0 || x*x+y*y>1.003};
+    const x=sin(a)*equator,y=forward*s2-north*c2,z=forward*c2+north*s2;
+    return {x:cx+x*radius,y:cy+y*radius,z};
   }
-  const mesh=d3.geoGraticule().step([12,12])();
   function paintMap(){
     mapLon=lon;mapLat=lat;mapWire=wire;
-    projection.rotate([-lon,-lat]);
     map.clearRect(0,0,width,height);
     const gradient=map.createRadialGradient(cx+radius*.5,cy-radius*.77,0,cx,cy,radius*1.65);
     gradient.addColorStop(0,wire?'#112030':'#323452');
@@ -101,13 +102,13 @@ export function createGlobePainter(canvas,makeCanvas,seed,routeRandom=Math.rando
       for(let y=-84;y<84;y+=12){
         for(let x=-180;x<180;x+=12){
           const a=position([x,y]),b=position([x+12,y+12]);
-          if(a.visible&&b.visible){map.moveTo(a.x,a.y);map.lineTo(b.x,b.y);}
+          if(a.z>0&&b.z>0){map.moveTo(a.x,a.y);map.lineTo(b.x,b.y);}
         }
       }
       map.strokeStyle='#cbe2ff66';map.lineWidth=.55;map.stroke();
-      geo(land,'#d7ecff',1,'#a6bcd514');geo(borders,'#92abca99',.5);
+      geo(coast,'#d7ecff',1,'#a6bcd514');geo(boundaries,'#92abca99',.5);
     }else{
-      geo(land,'#a0c9ff62',.7,'#689fea16');geo(borders,'#d1d1ef26',.55);
+      geo(coast,'#a0c9ff62',.7,'#689fea16');geo(boundaries,'#d1d1ef26',.55);
       paintDots();
     }
     const rim=map.createRadialGradient(cx,cy,radius*.5,cx,cy,radius);
@@ -126,10 +127,10 @@ export function createGlobePainter(canvas,makeCanvas,seed,routeRandom=Math.rando
   const tones=['#558fd382','#86afe19c','#9acbffb8','#c4dbf5bd','#ffd1a6de','#fff0d7'];
   const batches=tones.map(()=>[]);
   const lengths=new Uint32Array(tones.length);
-  function paintDots(){
-    lengths.fill(0);
+  const fieldEnds=new Uint32Array(tones.length);
+  function projectDots(start,end){
     const unit=max(.9,radius/215);
-    for(let i=0;i<dots.length;i+=4){
+    for(let i=start;i<end;i+=4){
       const x=dots[i],y=dots[i+1],z=dots[i+2],l=dots[i+3];
       const zz=z*c1+x*s1,depth=zz*c2+y*s2;
       if(depth<0)continue;
@@ -143,11 +144,23 @@ export function createGlobePainter(canvas,makeCanvas,seed,routeRandom=Math.rando
       batch[at+2]=sz;
       lengths[bright]=at+3;
     }
-    // Group dots by color so we only change the canvas fill six times.
+  }
+  function paintDots(){
+    lengths.fill(0);
+    projectDots(0,lightsStart);
+    fieldEnds.set(lengths);
+    projectDots(lightsStart,dots.length);
+    // One fill per color for the background. Keep separate fills for the
+    // clustered city lights so their translucent edges still accumulate.
     for(let n=0;n<tones.length;n++){
       map.fillStyle=tones[n];
       const batch=batches[n];
-      for(let i=0;i<lengths[n];i+=3)map.fillRect(batch[i],batch[i+1],batch[i+2],batch[i+2]);
+      if(fieldEnds[n]){
+        map.beginPath();
+        for(let i=0;i<fieldEnds[n];i+=3)map.rect(batch[i],batch[i+1],batch[i+2],batch[i+2]);
+        map.fill();
+      }
+      for(let i=fieldEnds[n];i<lengths[n];i+=3)map.fillRect(batch[i],batch[i+1],batch[i+2],batch[i+2]);
     }
   }
   function cameraShift(x,y){
@@ -162,14 +175,12 @@ export function createGlobePainter(canvas,makeCanvas,seed,routeRandom=Math.rando
       nextLand=null;
     }else if(spinning && !nextLand && shift+turn*radius*rad>=threshold){
       // Use the intervening frame to project the next coastline. This keeps
-      // the largest D3 path and the land dots off the same automatic frame.
+      // the coastline and the land dots off the same automatic frame.
       nextLand={lon:lon+turn,lat,path:new Path2D()};
-      projection.rotate([-nextLand.lon,-lat]);
-      d3.geoPath(projection,nextLand.path)(land);
+      coast(nextLand.path,cx,cy,radius,nextLand.lon,lat);
     }
     ctx.drawImage(atlas,0,0,width,height);
   }
-  const project=([coord,lift])=>position(coord,lift);
   function drawRoute(route){
     const from=position(route.origin),to=position(route.target);
     // As either endpoint goes over the horizon, fade the whole arc. This
@@ -191,9 +202,11 @@ export function createGlobePainter(canvas,makeCanvas,seed,routeRandom=Math.rando
     ctx.lineWidth=defense?1.35:1.1;
     if(!defense)ctx.setLineDash([3,4]);
     ctx.beginPath();ctx.moveTo(from.x,from.y);
-    for(let n=1;n<route.line.length;n++){
-      const p=project(route.line[n]);
-      ctx.lineTo(p.x,p.y);
+    const ax=from.x-cx,ay=from.y-cy,bx=to.x-cx,by=to.y-cy;
+    const path=route.path;
+    for(let i=2;i<path.length;i+=2){
+      const a=path[i],b=path[i+1];
+      ctx.lineTo(cx+ax*a+bx*b,cy+ay*a+by*b);
     }
     ctx.stroke();ctx.setLineDash([]);
     // An inbound launch point flashes briefly. Only the city endpoints
@@ -204,9 +217,13 @@ export function createGlobePainter(canvas,makeCanvas,seed,routeRandom=Math.rando
       disc(from.x,from.y,1.6,ink);
     }
     const tail=Math.max(0,progress-.17);
-    let head=project(route.at(tail));
+    function point(t){
+      const [a,b]=route.weights(t);
+      return {x:cx+ax*a+bx*b,y:cy+ay*a+by*b};
+    }
+    let head=point(tail);
     for(let i=1;i<=12;i++){
-      const next=project(route.at(tail+(progress-tail)*i/12));
+      const next=point(tail+(progress-tail)*i/12);
       ctx.globalAlpha=fade*(i/12)**1.4;
       ctx.lineWidth=1+i*.14;
       ctx.beginPath();ctx.moveTo(head.x,head.y);
@@ -255,7 +272,6 @@ export function createGlobePainter(canvas,makeCanvas,seed,routeRandom=Math.rando
     const resize=width!==view.width||height!==view.height||dpr!==view.dpr;
     ({width,height,cx,cy,radius,dpr,lon,lat,wire,paused,drag,time}=view);
     if(resize){
-      projection.translate([cx,cy]).scale(radius);
       for(const layer of [ctx,map]){
         const surface=layer.canvas;
         surface.width=Math.round(width*dpr);surface.height=Math.round(height*dpr);

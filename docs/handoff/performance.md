@@ -99,6 +99,25 @@ The worker freed main-thread time. Its 0.1 ms figure covers dispatch alone. Comp
 
 Reopen the decision if a representative workflow shows repeatable input delays, missed updates or poor readability. Compare one change at a time against Canvas in matched sessions. Record perceived clarity alongside timing and interaction results in the [review record](review-record.md). For a worker or WebGL2 change, demonstrate startup, recovery and a working fallback when the feature is unavailable. Keep ordinary use independent of workstation configuration changes.
 
+## Login globe cost
+
+The login page keeps Canvas 2D, 30 updates per second, the existing pixel budget, all markers and 24 active routes. The [painter](../../static/soctools_login/soctools.js) now rotates [prepared geometry](../../static/soctools_login/sphere.js) and fills the background dots together by color. Overlapping city lights still accumulate individually. The [simulation](../../static/soctools_login/routes.js) skips distant polygons before exact land checks. It uses the same great-circle weights for each arc and its packet. No new runtime package or user setting is required.
+
+Two local runs per revision used the same headless Chrome, 2560 × 1271 CSS pixels at 1× and a 1411 × 1042 canvas. Each row shows the **range of the two runs**, in milliseconds per drawing update. The baseline is `858104a`. Each run discarded 20 updates and measured the next 100 per scene with identical camera positions and seeded routes.
+
+| Camera and display | Previous mean | Updated mean | Previous P95 | Updated P95 |
+| --- | ---: | ---: | ---: | ---: |
+| Automatic rotation | 5.86–6.56 | 1.75 | 7.7–10.2 | 3.4–3.5 |
+| Simulated drag over a full turn | 10.55–10.86 | 2.31–2.38 | 12.4–15.3 | 2.8–3.2 |
+| Same turn in Wireframe | 8.05–8.35 | 1.20–1.25 | 10.8–12.7 | 1.6–1.7 |
+| Fixed camera with moving packets | 0.76–0.77 | 0.47–0.53 | 0.8 | 0.7 |
+
+To repeat, start `python tests/profile_render.py` in the checkout being measured. Run `node tests/globe-cost.cjs http://127.0.0.1:8765/` in a separate terminal with Playwright and Chromium available. Use the [same benchmark script](../../tests/globe-cost.cjs) from this revision for both checkouts. Restart the profiler between revisions. The benchmark drives the actual painter with synthetic timestamps and measures the synchronous drawing call. It excludes startup, remaining GPU work and remote delivery. Use **Start check** separately to measure normal browser pacing.
+
+Run `node --test tests/globe.test.mjs` for route and geometry checks. Run `node tests/motion.cjs` against the Django preview to compare land masks with D3 at 32 camera positions and exercise pacing, holds and resume. The projection assumes the bundled rings and winding. Repeat those comparisons if the map changes. Check pole and rim detail, clustered lights, motion and dragging visually. Subpixel edges can differ after batching.
+
+The [remote comparison](#remote-comparison) still measured 1,048 changed tiles per update for Original and 140 for Steady on this sample. The reduction in browser work leaves the same area of motion for a remote session to encode. Review perceived clarity over the actual connection before making a decision about Steady.
+
 ## Desktop and remote sessions
 
 Use the same 30 FPS background target for everyone. No user needs to identify a remote session, change a workstation policy or select a quality tier. The browser has about 33 ms between updates at 30 Hz. Leave time for input, layout, compositing and other work.

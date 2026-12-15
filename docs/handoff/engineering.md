@@ -32,6 +32,8 @@ The original handoff is pinned at `4ac15523321ffa5de522074b840baa6b20e04514`. It
 
 The subsequent [remote comparison](performance.md#remote-comparison) adds opt-in drawing behavior to the local profiler. For that revision, the `static` and `tests` object prefixes are `2282c680f3e3` and `f748275b9fc1` respectively. The other six entries below still match. Keep comparison results separate from approval of the default design.
 
+The [optimized login globe](performance.md#login-globe-cost) builds on `858104a`. Its object prefixes are `5b57b9eb2497` for `static`, `077934250546` for `templates` and `8b02904f0c0b` for `tests`. The other five entries below still match. Port the login scripts together, including the new [sphere module](../../static/soctools_login/sphere.js) and its [preload](../../templates/accounts/_geography.html). Include the module in any static asset allowlist. The original handoff remains available for comparison.
+
 1. In the reference checkout, run the read-only commands below. Record the full handoff revision and any local changes. In a shallow clone, the parent may be unavailable. Compare the committed content IDs below without fetching history.
 2. Keep a reviewed copy of the reference in an approved internal location before relying on future remote availability. Keep its files and Git history separate from the maintained Web repository. Keep internal edits, code reviews, evidence and identifiers in authorized internal systems.
 3. In the maintained repository, record its own root, revision, branch and changes. Implement on its normal development branch or assigned feature branch. After divergence, resolve differences against tested behavior and decisions in that repository. Review future reference changes individually.

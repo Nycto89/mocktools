@@ -80,6 +80,41 @@ async function measure(page, url, hz, steps = hz) {
         scene+' must sleep, resume and skip missed updates without a burst '+JSON.stringify(lifecycle))
     }
 
+    // Compare the prepared coast with D3 independently of browser timing,
+    // dots and illumination. Allow small differences along antialiased edges.
+    await page.goto('/')
+    const coastError = await page.evaluate(async()=>{
+      const {default:data}=await import('/static/soctools_login/geography.js')
+      const {preparePaths}=await import('/static/soctools_login/sphere.js')
+      const land=topojson.merge(data.world,data.world.objects.features.geometries)
+      const draw=preparePaths(land)
+      const canvas=document.createElement('canvas')
+      canvas.width=canvas.height=512
+      const ctx=canvas.getContext('2d',{willReadFrequently:true})
+      const projection=d3.geoOrthographic().precision(.38).translate([256,256]).scale(246)
+      const reference=d3.geoPath(projection,ctx)
+      function mask(render){
+        ctx.clearRect(0,0,512,512)
+        ctx.beginPath()
+        render()
+        ctx.fill()
+        return ctx.getImageData(0,0,512,512).data
+      }
+      let worst=0
+      for(const lat of [-76,0,28,76]){
+        for(const lon of [-180,-90,-61,0,63,90,145,179]){
+          projection.rotate([-lon,-lat])
+          const a=mask(()=>reference(land))
+          const b=mask(()=>draw(ctx,256,256,246,lon,lat))
+          let mismatch=0
+          for(let i=3;i<a.length;i+=4)if(Math.abs(a[i]-b[i])>96)mismatch++
+          worst=Math.max(worst,mismatch)
+        }
+      }
+      return worst
+    })
+    check(coastError<450,'Visible land must match D3 across poles and seams, differing pixels '+coastError)
+
     // During automatic rotation, projection and painting of the long coastline
     // path should fall on separate frames. A manual turn invalidates the path.
     await measure(page,'/',30)
@@ -115,20 +150,24 @@ async function measure(page, url, hz, steps = hz) {
     const held = await page.evaluate(() => {
       const canvas = document.getElementById('network-globe')
       const proto = CanvasRenderingContext2D.prototype
-      const fill = proto.fillRect
-      let fills = 0
+      const fill = proto.fillRect, rect = proto.rect
+      let fills = 0, grouped = 0
       proto.fillRect = function(...args) { fills++; return fill.apply(this,args) }
+      proto.rect = function(...args) { grouped++; return rect.apply(this,args) }
       canvas.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}))
       window.stepFrame(1034)
-      const rotated = fills
+      const rotated = fills, batched = grouped
       const before = canvas.toDataURL()
-      fills = 0
+      grouped = fills = 0
       for (let i=1; i<=10; i++) window.stepFrame(1034+i*1000/30)
       proto.fillRect = fill
-      return {rotated,held:fills,changed:before!==canvas.toDataURL()}
+      proto.rect = rect
+      return {rotated,batched,held:fills,regrouped:grouped,changed:before!==canvas.toDataURL()}
     })
     check(held.changed && held.rotated > 1000 && held.held < held.rotated,
       'Replay the cached terrain while packets keep moving '+JSON.stringify(held))
+    check(held.batched>held.rotated*3 && !held.regrouped,
+      'Group the field of dots and draw overlapping city lights individually '+JSON.stringify(held))
 
     await measure(page,'/dashboard/?ocean=binary&motion=still',60)
     const still = await page.evaluate(() => {
