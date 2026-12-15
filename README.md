@@ -48,6 +48,10 @@ Open [the preview](http://127.0.0.1:8000/) in a desktop browser. Stop with Ctrl+
 
 ## Verify the reference
 
+**[Globe and Binary ocean detail comparison](tests/render_check/detail.html)** runs offline. Open `tests/render_check/detail.html` from your local checkout in a desktop browser. No server or installation is required.
+
+Choose **Globe** or **Binary ocean**. Press **A** for 100%, **B** for 75% or **C** for 50%. The globe changes the density of the land dots while keeping all 366 city sites. The ocean changes the length of the character trails across all four waves. Compare the same window size locally and remotely. These controls only affect the comparison page.
+
 For a choppy globe or a pixelated ocean, run `python tests/profile_render.py` with the preview environment active. Restart the check after updating the checkout. This separate loopback server works independently of the regular preview.
 
 - **[Remote comparison](http://127.0.0.1:8765/remote/)** lets you drag the globe and try search and a tool dialog under Original, Flow, Steady and Still. Flow keeps the rotation and moving crests while holding fine patterns in place. [What to compare](docs/handoff/performance.md#remote-comparison)
