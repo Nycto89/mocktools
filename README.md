@@ -48,11 +48,21 @@ Open [the preview](http://127.0.0.1:8000/) in a desktop browser. Stop with Ctrl+
 
 ## Verify the reference
 
+**[Rendering audit and internal test steps](docs/handoff/rendering/README.md)** · [Automated tests](tests/render_audit/README.md) · [Optional Three.js benchmark](tests/render_audit/bench/README.md#optional-threejs-comparison)
+
+To try the timing, Wireframe and Binary wave changes, stop any earlier profiler with Ctrl+C. From the clone root with the preview environment active, run the following.
+
+```powershell
+python tests/profile_render.py --candidate
+```
+
+Open [Rendering check](http://127.0.0.1:8765/) and confirm **Candidate**. Use **Start check** for measurements or **Remote comparison** → **Original** for hands-on testing. Restart without `--candidate` for **Baseline**. This leaves the normal Django preview unchanged. No Three.js installation is needed for these checks.
+
 **[Globe and Binary ocean detail comparison](tests/render_check/detail.html)** runs offline. Open `tests/render_check/detail.html` from your local checkout in a desktop browser. No server or installation is required.
 
-Choose **Globe** or **Binary ocean**. Press **A** for 100%, **B** for 75% or **C** for 50%. The globe changes the density of the land dots while keeping all 366 city sites. The ocean changes the length of the character trails across all four waves. Compare the same window size locally and remotely. These controls only affect the comparison page.
+Both profiler builds also link to this same experiment under [Detail & speed](http://127.0.0.1:8765/detail/). Choose **Globe** or **Binary ocean**. Start at **A** and press **S** to compare normal and half speed. Press **S** again before comparing **A** for 100%, **B** for 75% or **C** for 50%. The globe changes land density and retains all 366 sites and their decorative lights. The ocean changes trail length across all four waves. These controls only affect the comparison page.
 
-For a choppy globe or a pixelated ocean, run `python tests/profile_render.py` with the preview environment active. Restart the check after updating the checkout. This separate loopback server works independently of the regular preview.
+Restart the profiler after updating the checkout. It runs on loopback independently of the regular preview.
 
 - **[Remote comparison](http://127.0.0.1:8765/remote/)** lets you drag the globe and try search and a tool dialog under Original, Flow, Steady and Still. Flow keeps the rotation and moving crests while holding fine patterns in place. [What to compare](docs/handoff/performance.md#remote-comparison)
 - **[Start check](http://127.0.0.1:8765/)** measures seven scenes in about 40 seconds. Choose **Compare renderers** for a separate 25-second trial. See [what the measurements mean](docs/handoff/performance.md#compare-rendering-on-a-workstation) and [how the preview selects its renderers](docs/handoff/performance.md#renderer-decision).

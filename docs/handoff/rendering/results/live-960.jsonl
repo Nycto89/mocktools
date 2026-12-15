@@ -1,0 +1,4 @@
+{"mode":"detail","area":[572,576],"left":369.578125,"top":211.796875,"engine":"field","fallback":false,"draws":29.96,"mean":1.97,"p95":2.4,"p95gap":36.4,"maxgap":37.1,"long":0,"raf":165.26}
+{"mode":"candidate","area":[572,576],"left":369.578125,"top":211.796875,"engine":"field","fallback":false,"draws":29.96,"mean":1.33,"p95":1.6,"p95gap":36.4,"maxgap":36.5,"long":0,"raf":165.25}
+{"mode":"candidatewave","area":[960,183],"left":0,"top":797,"engine":"webgl2","fallback":false,"draws":30.25,"mean":0.3,"p95":0.4,"p95gap":36.5,"maxgap":38,"long":0,"raf":165.24}
+{"mode":"detailwave","area":[960,183],"left":0,"top":797,"engine":"webgl2","fallback":false,"draws":29.98,"mean":0.37,"p95":0.5,"p95gap":36.5,"maxgap":37,"long":0,"raf":165.14}

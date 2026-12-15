@@ -1,0 +1,2810 @@
+{
+  "baselineSha256": "b315f040629e7126b99aa588d17fbeb161ddfa966f583386cced0a8275838e7f",
+  "trialSha256": "8457f39a68666c9622910e16e6b61c9c2499dc03ff97a1f5f6e863d163f73ee3",
+  "seconds": 60,
+  "repetitions": 3,
+  "method": "Synthetic 60-second callback timelines using the shipped and trial gates. Initial callback at t=0 primes the clock. Counts exclude that first draw. P95 uses nearest rank. Gaps count exact elapsed times >50 ms. Each case is replayed three times and must match exactly.",
+  "limits": "Draws count accepted simulation updates. Browser execution, display, painting, GPU and remote delivery are outside this test. Jitter is an offset from nominal arrival time, with both endpoints fixed.",
+  "sweep": {
+    "lowest": 20,
+    "highest": 240,
+    "step": 0.1,
+    "cases": 2201,
+    "maximumDrawsPerSecond": 30.5
+  },
+  "traces": [
+    {
+      "name": "20 Hz",
+      "callbacks": {
+        "count": 1200,
+        "rateHz": 20,
+        "minMs": 50,
+        "p50Ms": 50,
+        "p95Ms": 50,
+        "p99Ms": 50,
+        "maxMs": 50,
+        "gapsOver50Ms": 0
+      },
+      "baseline": {
+        "count": 1200,
+        "rateHz": 20,
+        "minMs": 50,
+        "p50Ms": 50,
+        "p95Ms": 50,
+        "p99Ms": 50,
+        "maxMs": 50,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      },
+      "trial": {
+        "count": 1200,
+        "rateHz": 20,
+        "minMs": 50,
+        "p50Ms": 50,
+        "p95Ms": 50,
+        "p99Ms": 50,
+        "maxMs": 50,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      }
+    },
+    {
+      "name": "24 Hz",
+      "callbacks": {
+        "count": 1440,
+        "rateHz": 24,
+        "minMs": 41.6667,
+        "p50Ms": 41.6667,
+        "p95Ms": 41.6667,
+        "p99Ms": 41.6667,
+        "maxMs": 41.6667,
+        "gapsOver50Ms": 0
+      },
+      "baseline": {
+        "count": 1440,
+        "rateHz": 24,
+        "minMs": 41.6667,
+        "p50Ms": 41.6667,
+        "p95Ms": 41.6667,
+        "p99Ms": 41.6667,
+        "maxMs": 41.6667,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          240,
+          240,
+          240,
+          240,
+          240,
+          240
+        ]
+      },
+      "trial": {
+        "count": 1440,
+        "rateHz": 24,
+        "minMs": 41.6667,
+        "p50Ms": 41.6667,
+        "p95Ms": 41.6667,
+        "p99Ms": 41.6667,
+        "maxMs": 41.6667,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          240,
+          240,
+          240,
+          240,
+          240,
+          240
+        ]
+      }
+    },
+    {
+      "name": "25 Hz",
+      "callbacks": {
+        "count": 1500,
+        "rateHz": 25,
+        "minMs": 40,
+        "p50Ms": 40,
+        "p95Ms": 40,
+        "p99Ms": 40,
+        "maxMs": 40,
+        "gapsOver50Ms": 0
+      },
+      "baseline": {
+        "count": 1500,
+        "rateHz": 25,
+        "minMs": 40,
+        "p50Ms": 40,
+        "p95Ms": 40,
+        "p99Ms": 40,
+        "maxMs": 40,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          250,
+          250,
+          250,
+          250,
+          250,
+          250
+        ]
+      },
+      "trial": {
+        "count": 1500,
+        "rateHz": 25,
+        "minMs": 40,
+        "p50Ms": 40,
+        "p95Ms": 40,
+        "p99Ms": 40,
+        "maxMs": 40,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          250,
+          250,
+          250,
+          250,
+          250,
+          250
+        ]
+      }
+    },
+    {
+      "name": "29.97 Hz",
+      "callbacks": {
+        "count": 1798,
+        "rateHz": 29.9667,
+        "minMs": 33.3667,
+        "p50Ms": 33.3667,
+        "p95Ms": 33.3667,
+        "p99Ms": 33.3667,
+        "maxMs": 33.3667,
+        "gapsOver50Ms": 0
+      },
+      "baseline": {
+        "count": 1798,
+        "rateHz": 29.9667,
+        "minMs": 33.3667,
+        "p50Ms": 33.3667,
+        "p95Ms": 33.3667,
+        "p99Ms": 33.3667,
+        "maxMs": 33.3667,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          299,
+          300,
+          300,
+          299,
+          300,
+          300
+        ]
+      },
+      "trial": {
+        "count": 1798,
+        "rateHz": 29.9667,
+        "minMs": 33.3667,
+        "p50Ms": 33.3667,
+        "p95Ms": 33.3667,
+        "p99Ms": 33.3667,
+        "maxMs": 33.3667,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          299,
+          300,
+          300,
+          299,
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "name": "30 Hz",
+      "callbacks": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 33.3333,
+        "p50Ms": 33.3333,
+        "p95Ms": 33.3333,
+        "p99Ms": 33.3333,
+        "maxMs": 33.3333,
+        "gapsOver50Ms": 0
+      },
+      "baseline": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 33.3333,
+        "p50Ms": 33.3333,
+        "p95Ms": 33.3333,
+        "p99Ms": 33.3333,
+        "maxMs": 33.3333,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      },
+      "trial": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 33.3333,
+        "p50Ms": 33.3333,
+        "p95Ms": 33.3333,
+        "p99Ms": 33.3333,
+        "maxMs": 33.3333,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "name": "30.1 Hz",
+      "callbacks": {
+        "count": 1806,
+        "rateHz": 30.1,
+        "minMs": 33.2226,
+        "p50Ms": 33.2226,
+        "p95Ms": 33.2226,
+        "p99Ms": 33.2226,
+        "maxMs": 33.2226,
+        "gapsOver50Ms": 0
+      },
+      "baseline": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 33.2226,
+        "p50Ms": 33.2226,
+        "p95Ms": 33.2226,
+        "p99Ms": 33.2226,
+        "maxMs": 66.4452,
+        "gapsOver50Ms": 6,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      },
+      "trial": {
+        "count": 1806,
+        "rateHz": 30.1,
+        "minMs": 33.2226,
+        "p50Ms": 33.2226,
+        "p95Ms": 33.2226,
+        "p99Ms": 33.2226,
+        "maxMs": 33.2226,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          301,
+          301,
+          301,
+          301,
+          301,
+          301
+        ]
+      }
+    },
+    {
+      "name": "30.5 Hz",
+      "callbacks": {
+        "count": 1830,
+        "rateHz": 30.5,
+        "minMs": 32.7869,
+        "p50Ms": 32.7869,
+        "p95Ms": 32.7869,
+        "p99Ms": 32.7869,
+        "maxMs": 32.7869,
+        "gapsOver50Ms": 0
+      },
+      "baseline": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 32.7869,
+        "p50Ms": 32.7869,
+        "p95Ms": 32.7869,
+        "p99Ms": 65.5738,
+        "maxMs": 65.5738,
+        "gapsOver50Ms": 30,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      },
+      "trial": {
+        "count": 1830,
+        "rateHz": 30.5,
+        "minMs": 32.7869,
+        "p50Ms": 32.7869,
+        "p95Ms": 32.7869,
+        "p99Ms": 32.7869,
+        "maxMs": 32.7869,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          305,
+          305,
+          305,
+          305,
+          305,
+          305
+        ]
+      }
+    },
+    {
+      "name": "31 Hz",
+      "callbacks": {
+        "count": 1860,
+        "rateHz": 31,
+        "minMs": 32.2581,
+        "p50Ms": 32.2581,
+        "p95Ms": 32.2581,
+        "p99Ms": 32.2581,
+        "maxMs": 32.2581,
+        "gapsOver50Ms": 0
+      },
+      "baseline": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 32.2581,
+        "p50Ms": 32.2581,
+        "p95Ms": 32.2581,
+        "p99Ms": 64.5161,
+        "maxMs": 64.5161,
+        "gapsOver50Ms": 60,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      },
+      "trial": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 32.2581,
+        "p50Ms": 32.2581,
+        "p95Ms": 32.2581,
+        "p99Ms": 64.5161,
+        "maxMs": 64.5161,
+        "gapsOver50Ms": 60,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "name": "32 Hz",
+      "callbacks": {
+        "count": 1920,
+        "rateHz": 32,
+        "minMs": 31.25,
+        "p50Ms": 31.25,
+        "p95Ms": 31.25,
+        "p99Ms": 31.25,
+        "maxMs": 31.25,
+        "gapsOver50Ms": 0
+      },
+      "baseline": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 31.25,
+        "p50Ms": 31.25,
+        "p95Ms": 62.5,
+        "p99Ms": 62.5,
+        "maxMs": 62.5,
+        "gapsOver50Ms": 120,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      },
+      "trial": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 31.25,
+        "p50Ms": 31.25,
+        "p95Ms": 62.5,
+        "p99Ms": 62.5,
+        "maxMs": 62.5,
+        "gapsOver50Ms": 120,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "name": "48 Hz",
+      "callbacks": {
+        "count": 2880,
+        "rateHz": 48,
+        "minMs": 20.8333,
+        "p50Ms": 20.8333,
+        "p95Ms": 20.8333,
+        "p99Ms": 20.8333,
+        "maxMs": 20.8333,
+        "gapsOver50Ms": 0
+      },
+      "baseline": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 20.8333,
+        "p50Ms": 41.6667,
+        "p95Ms": 41.6667,
+        "p99Ms": 41.6667,
+        "maxMs": 41.6667,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      },
+      "trial": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 20.8333,
+        "p50Ms": 41.6667,
+        "p95Ms": 41.6667,
+        "p99Ms": 41.6667,
+        "maxMs": 41.6667,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "name": "59.94 Hz",
+      "callbacks": {
+        "count": 3596,
+        "rateHz": 59.9333,
+        "minMs": 16.6834,
+        "p50Ms": 16.6834,
+        "p95Ms": 16.6834,
+        "p99Ms": 16.6834,
+        "maxMs": 16.6834,
+        "gapsOver50Ms": 0
+      },
+      "baseline": {
+        "count": 1798,
+        "rateHz": 29.9667,
+        "minMs": 33.3667,
+        "p50Ms": 33.3667,
+        "p95Ms": 33.3667,
+        "p99Ms": 33.3667,
+        "maxMs": 33.3667,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          299,
+          300,
+          300,
+          299,
+          300,
+          300
+        ]
+      },
+      "trial": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 16.6834,
+        "p50Ms": 33.3667,
+        "p95Ms": 33.3667,
+        "p99Ms": 33.3667,
+        "maxMs": 33.3667,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          300,
+          299,
+          301,
+          300,
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "name": "60 Hz",
+      "callbacks": {
+        "count": 3600,
+        "rateHz": 60,
+        "minMs": 16.6667,
+        "p50Ms": 16.6667,
+        "p95Ms": 16.6667,
+        "p99Ms": 16.6667,
+        "maxMs": 16.6667,
+        "gapsOver50Ms": 0
+      },
+      "baseline": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 33.3333,
+        "p50Ms": 33.3333,
+        "p95Ms": 33.3333,
+        "p99Ms": 33.3333,
+        "maxMs": 33.3333,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      },
+      "trial": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 33.3333,
+        "p50Ms": 33.3333,
+        "p95Ms": 33.3333,
+        "p99Ms": 33.3333,
+        "maxMs": 33.3333,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "name": "60.1 Hz",
+      "callbacks": {
+        "count": 3606,
+        "rateHz": 60.1,
+        "minMs": 16.6389,
+        "p50Ms": 16.6389,
+        "p95Ms": 16.6389,
+        "p99Ms": 16.6389,
+        "maxMs": 16.6389,
+        "gapsOver50Ms": 0
+      },
+      "baseline": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 33.2779,
+        "p50Ms": 33.2779,
+        "p95Ms": 33.2779,
+        "p99Ms": 33.2779,
+        "maxMs": 49.9168,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      },
+      "trial": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 33.2779,
+        "p50Ms": 33.2779,
+        "p95Ms": 33.2779,
+        "p99Ms": 33.2779,
+        "maxMs": 49.9168,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "name": "90 Hz",
+      "callbacks": {
+        "count": 5400,
+        "rateHz": 90,
+        "minMs": 11.1111,
+        "p50Ms": 11.1111,
+        "p95Ms": 11.1111,
+        "p99Ms": 11.1111,
+        "maxMs": 11.1111,
+        "gapsOver50Ms": 0
+      },
+      "baseline": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 33.3333,
+        "p50Ms": 33.3333,
+        "p95Ms": 33.3333,
+        "p99Ms": 33.3333,
+        "maxMs": 33.3333,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      },
+      "trial": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 22.2222,
+        "p50Ms": 33.3333,
+        "p95Ms": 33.3333,
+        "p99Ms": 33.3333,
+        "maxMs": 33.3333,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "name": "120 Hz",
+      "callbacks": {
+        "count": 7200,
+        "rateHz": 120,
+        "minMs": 8.3333,
+        "p50Ms": 8.3333,
+        "p95Ms": 8.3333,
+        "p99Ms": 8.3333,
+        "maxMs": 8.3333,
+        "gapsOver50Ms": 0
+      },
+      "baseline": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 25,
+        "p50Ms": 33.3333,
+        "p95Ms": 33.3333,
+        "p99Ms": 33.3333,
+        "maxMs": 33.3333,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      },
+      "trial": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 25,
+        "p50Ms": 33.3333,
+        "p95Ms": 33.3333,
+        "p99Ms": 33.3333,
+        "maxMs": 33.3333,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "name": "144 Hz",
+      "callbacks": {
+        "count": 8640,
+        "rateHz": 144,
+        "minMs": 6.9444,
+        "p50Ms": 6.9444,
+        "p95Ms": 6.9444,
+        "p99Ms": 6.9444,
+        "maxMs": 6.9444,
+        "gapsOver50Ms": 0
+      },
+      "baseline": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 27.7778,
+        "p50Ms": 34.7222,
+        "p95Ms": 34.7222,
+        "p99Ms": 34.7222,
+        "maxMs": 34.7222,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      },
+      "trial": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 27.7778,
+        "p50Ms": 34.7222,
+        "p95Ms": 34.7222,
+        "p99Ms": 34.7222,
+        "maxMs": 34.7222,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "name": "165 Hz",
+      "callbacks": {
+        "count": 9900,
+        "rateHz": 165,
+        "minMs": 6.0606,
+        "p50Ms": 6.0606,
+        "p95Ms": 6.0606,
+        "p99Ms": 6.0606,
+        "maxMs": 6.0606,
+        "gapsOver50Ms": 0
+      },
+      "baseline": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 24.2424,
+        "p50Ms": 30.303,
+        "p95Ms": 36.3636,
+        "p99Ms": 36.3636,
+        "maxMs": 36.3636,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      },
+      "trial": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 24.2424,
+        "p50Ms": 30.303,
+        "p95Ms": 36.3636,
+        "p99Ms": 36.3636,
+        "maxMs": 36.3636,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "name": "240 Hz",
+      "callbacks": {
+        "count": 14400,
+        "rateHz": 240,
+        "minMs": 4.1667,
+        "p50Ms": 4.1667,
+        "p95Ms": 4.1667,
+        "p99Ms": 4.1667,
+        "maxMs": 4.1667,
+        "gapsOver50Ms": 0
+      },
+      "baseline": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 25,
+        "p50Ms": 33.3333,
+        "p95Ms": 33.3333,
+        "p99Ms": 33.3333,
+        "maxMs": 33.3333,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      },
+      "trial": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 25,
+        "p50Ms": 33.3333,
+        "p95Ms": 33.3333,
+        "p99Ms": 33.3333,
+        "maxMs": 33.3333,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "name": "30 Hz uniform +/-5 ms seed 17",
+      "callbacks": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 23.6033,
+        "p50Ms": 33.3166,
+        "p95Ms": 40.1572,
+        "p99Ms": 41.9253,
+        "maxMs": 43.0453,
+        "gapsOver50Ms": 0
+      },
+      "baseline": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 23.6033,
+        "p50Ms": 33.3166,
+        "p95Ms": 40.1572,
+        "p99Ms": 41.9253,
+        "maxMs": 43.0453,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          299,
+          301,
+          299,
+          301,
+          299,
+          301
+        ]
+      },
+      "trial": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 23.6033,
+        "p50Ms": 33.3166,
+        "p95Ms": 40.1572,
+        "p99Ms": 41.9253,
+        "maxMs": 43.0453,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          299,
+          301,
+          299,
+          301,
+          299,
+          301
+        ]
+      }
+    },
+    {
+      "name": "30 Hz uniform +/-5 ms seed 318",
+      "callbacks": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 23.7116,
+        "p50Ms": 33.3661,
+        "p95Ms": 40.235,
+        "p99Ms": 41.9641,
+        "maxMs": 42.9529,
+        "gapsOver50Ms": 0
+      },
+      "baseline": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 23.7116,
+        "p50Ms": 33.3661,
+        "p95Ms": 40.235,
+        "p99Ms": 41.9641,
+        "maxMs": 42.9529,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          299,
+          300,
+          301,
+          299,
+          300,
+          301
+        ]
+      },
+      "trial": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 23.7116,
+        "p50Ms": 33.3661,
+        "p95Ms": 40.235,
+        "p99Ms": 41.9641,
+        "maxMs": 42.9529,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          299,
+          300,
+          301,
+          299,
+          300,
+          301
+        ]
+      }
+    },
+    {
+      "name": "30 Hz uniform +/-5 ms seed 417",
+      "callbacks": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 23.5241,
+        "p50Ms": 33.2545,
+        "p95Ms": 40.1683,
+        "p99Ms": 42.136,
+        "maxMs": 43.0406,
+        "gapsOver50Ms": 0
+      },
+      "baseline": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 23.5241,
+        "p50Ms": 33.2545,
+        "p95Ms": 40.1683,
+        "p99Ms": 42.136,
+        "maxMs": 43.0406,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          299,
+          300,
+          300,
+          301,
+          300,
+          300
+        ]
+      },
+      "trial": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 23.5241,
+        "p50Ms": 33.2545,
+        "p95Ms": 40.1683,
+        "p99Ms": 42.136,
+        "maxMs": 43.0406,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          299,
+          300,
+          300,
+          301,
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "name": "30 Hz uniform +/-5 ms seed 1842",
+      "callbacks": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 23.5127,
+        "p50Ms": 33.3091,
+        "p95Ms": 40.2724,
+        "p99Ms": 41.7712,
+        "maxMs": 42.9485,
+        "gapsOver50Ms": 0
+      },
+      "baseline": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 23.5127,
+        "p50Ms": 33.3091,
+        "p95Ms": 40.2724,
+        "p99Ms": 41.7712,
+        "maxMs": 42.9485,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          300,
+          300,
+          299,
+          300,
+          300,
+          301
+        ]
+      },
+      "trial": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 23.5127,
+        "p50Ms": 33.3091,
+        "p95Ms": 40.2724,
+        "p99Ms": 41.7712,
+        "maxMs": 42.9485,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          300,
+          300,
+          299,
+          300,
+          300,
+          301
+        ]
+      }
+    },
+    {
+      "name": "30 Hz uniform +/-5 ms seed 2026",
+      "callbacks": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 23.7604,
+        "p50Ms": 33.2743,
+        "p95Ms": 39.8643,
+        "p99Ms": 41.7388,
+        "maxMs": 42.6782,
+        "gapsOver50Ms": 0
+      },
+      "baseline": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 23.7604,
+        "p50Ms": 33.2743,
+        "p95Ms": 39.8643,
+        "p99Ms": 41.7388,
+        "maxMs": 42.6782,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          299,
+          301,
+          300,
+          300,
+          299,
+          301
+        ]
+      },
+      "trial": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 23.7604,
+        "p50Ms": 33.2743,
+        "p95Ms": 39.8643,
+        "p99Ms": 41.7388,
+        "maxMs": 42.6782,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          299,
+          301,
+          300,
+          300,
+          299,
+          301
+        ]
+      }
+    },
+    {
+      "name": "30 Hz uniform +/-10 ms seed 17",
+      "callbacks": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 13.8733,
+        "p50Ms": 33.2998,
+        "p95Ms": 46.9811,
+        "p99Ms": 50.5172,
+        "maxMs": 52.7572,
+        "gapsOver50Ms": 28
+      },
+      "baseline": {
+        "count": 1641,
+        "rateHz": 27.35,
+        "minMs": 20.0732,
+        "p50Ms": 34.5393,
+        "p95Ms": 60.9437,
+        "p99Ms": 69.3659,
+        "maxMs": 74.1356,
+        "gapsOver50Ms": 173,
+        "perTenSeconds": [
+          269,
+          268,
+          278,
+          272,
+          270,
+          284
+        ]
+      },
+      "trial": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 13.8733,
+        "p50Ms": 33.2998,
+        "p95Ms": 46.9811,
+        "p99Ms": 50.5172,
+        "maxMs": 52.7572,
+        "gapsOver50Ms": 28,
+        "perTenSeconds": [
+          299,
+          301,
+          299,
+          301,
+          299,
+          301
+        ]
+      }
+    },
+    {
+      "name": "30 Hz uniform +/-10 ms seed 318",
+      "callbacks": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 14.0899,
+        "p50Ms": 33.3989,
+        "p95Ms": 47.1367,
+        "p99Ms": 50.5948,
+        "maxMs": 52.5724,
+        "gapsOver50Ms": 27
+      },
+      "baseline": {
+        "count": 1639,
+        "rateHz": 27.3167,
+        "minMs": 20.052,
+        "p50Ms": 34.7453,
+        "p95Ms": 60.0907,
+        "p99Ms": 68.2822,
+        "maxMs": 73.0303,
+        "gapsOver50Ms": 169,
+        "perTenSeconds": [
+          267,
+          271,
+          276,
+          271,
+          281,
+          273
+        ]
+      },
+      "trial": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 14.0899,
+        "p50Ms": 33.3989,
+        "p95Ms": 47.1367,
+        "p99Ms": 50.5948,
+        "maxMs": 52.5724,
+        "gapsOver50Ms": 27,
+        "perTenSeconds": [
+          299,
+          300,
+          301,
+          299,
+          300,
+          301
+        ]
+      }
+    },
+    {
+      "name": "30 Hz uniform +/-10 ms seed 417",
+      "callbacks": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 13.7149,
+        "p50Ms": 33.1757,
+        "p95Ms": 47.0033,
+        "p99Ms": 50.9386,
+        "maxMs": 52.7479,
+        "gapsOver50Ms": 29
+      },
+      "baseline": {
+        "count": 1625,
+        "rateHz": 27.0833,
+        "minMs": 20.0365,
+        "p50Ms": 34.7249,
+        "p95Ms": 62.573,
+        "p99Ms": 71.4646,
+        "maxMs": 76.5595,
+        "gapsOver50Ms": 186,
+        "perTenSeconds": [
+          271,
+          274,
+          275,
+          262,
+          267,
+          276
+        ]
+      },
+      "trial": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 13.7149,
+        "p50Ms": 33.1757,
+        "p95Ms": 47.0033,
+        "p99Ms": 50.9386,
+        "maxMs": 52.7479,
+        "gapsOver50Ms": 29,
+        "perTenSeconds": [
+          299,
+          300,
+          300,
+          301,
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "name": "30 Hz uniform +/-10 ms seed 1842",
+      "callbacks": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 13.6921,
+        "p50Ms": 33.2848,
+        "p95Ms": 47.2115,
+        "p99Ms": 50.2091,
+        "maxMs": 52.5636,
+        "gapsOver50Ms": 22
+      },
+      "baseline": {
+        "count": 1652,
+        "rateHz": 27.5333,
+        "minMs": 20.0304,
+        "p50Ms": 34.2473,
+        "p95Ms": 58.9273,
+        "p99Ms": 67.931,
+        "maxMs": 79.0266,
+        "gapsOver50Ms": 154,
+        "perTenSeconds": [
+          279,
+          274,
+          271,
+          280,
+          279,
+          269
+        ]
+      },
+      "trial": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 13.6921,
+        "p50Ms": 33.2848,
+        "p95Ms": 47.2115,
+        "p99Ms": 50.2091,
+        "maxMs": 52.5636,
+        "gapsOver50Ms": 22,
+        "perTenSeconds": [
+          300,
+          300,
+          299,
+          300,
+          300,
+          301
+        ]
+      }
+    },
+    {
+      "name": "30 Hz uniform +/-10 ms seed 2026",
+      "callbacks": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 14.1874,
+        "p50Ms": 33.2153,
+        "p95Ms": 46.3953,
+        "p99Ms": 50.1443,
+        "maxMs": 52.0232,
+        "gapsOver50Ms": 20
+      },
+      "baseline": {
+        "count": 1645,
+        "rateHz": 27.4167,
+        "minMs": 20.0586,
+        "p50Ms": 34.4865,
+        "p95Ms": 59.7019,
+        "p99Ms": 68.54,
+        "maxMs": 79.7437,
+        "gapsOver50Ms": 156,
+        "perTenSeconds": [
+          279,
+          273,
+          274,
+          275,
+          270,
+          274
+        ]
+      },
+      "trial": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 14.1874,
+        "p50Ms": 33.2153,
+        "p95Ms": 46.3953,
+        "p99Ms": 50.1443,
+        "maxMs": 52.0232,
+        "gapsOver50Ms": 20,
+        "perTenSeconds": [
+          299,
+          301,
+          300,
+          300,
+          299,
+          301
+        ]
+      }
+    },
+    {
+      "name": "30 Hz sine +/-8 ms, 10 frames per cycle",
+      "callbacks": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 28.6311,
+        "p50Ms": 33.3333,
+        "p95Ms": 38.0356,
+        "p99Ms": 38.0356,
+        "maxMs": 38.0356,
+        "gapsOver50Ms": 0
+      },
+      "baseline": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 28.6311,
+        "p50Ms": 33.3333,
+        "p95Ms": 38.0356,
+        "p99Ms": 38.0356,
+        "maxMs": 38.0356,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      },
+      "trial": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 28.6311,
+        "p50Ms": 33.3333,
+        "p95Ms": 38.0356,
+        "p99Ms": 38.0356,
+        "maxMs": 38.0356,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "name": "30 Hz sine +/-12 ms, 10 frames per cycle",
+      "callbacks": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 26.2799,
+        "p50Ms": 33.3333,
+        "p95Ms": 40.3868,
+        "p99Ms": 40.3868,
+        "maxMs": 40.3868,
+        "gapsOver50Ms": 0
+      },
+      "baseline": {
+        "count": 1748,
+        "rateHz": 29.1333,
+        "minMs": 26.2799,
+        "p50Ms": 33.3333,
+        "p95Ms": 40.3868,
+        "p99Ms": 52.5598,
+        "maxMs": 62.3074,
+        "gapsOver50Ms": 52,
+        "perTenSeconds": [
+          285,
+          300,
+          272,
+          291,
+          300,
+          300
+        ]
+      },
+      "trial": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 26.2799,
+        "p50Ms": 33.3333,
+        "p95Ms": 40.3868,
+        "p99Ms": 40.3868,
+        "maxMs": 40.3868,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "name": "29.97 Hz uniform +/-10 ms seed 17",
+      "callbacks": {
+        "count": 1798,
+        "rateHz": 29.9667,
+        "minMs": 13.9067,
+        "p50Ms": 33.3332,
+        "p95Ms": 47.0416,
+        "p99Ms": 50.616,
+        "maxMs": 52.7905,
+        "gapsOver50Ms": 28
+      },
+      "baseline": {
+        "count": 1631,
+        "rateHz": 27.1833,
+        "minMs": 20.1347,
+        "p50Ms": 34.6424,
+        "p95Ms": 61.1836,
+        "p99Ms": 69.6456,
+        "maxMs": 74.2023,
+        "gapsOver50Ms": 181,
+        "perTenSeconds": [
+          271,
+          268,
+          276,
+          270,
+          269,
+          277
+        ]
+      },
+      "trial": {
+        "count": 1798,
+        "rateHz": 29.9667,
+        "minMs": 13.9067,
+        "p50Ms": 33.3332,
+        "p95Ms": 47.0416,
+        "p99Ms": 50.616,
+        "maxMs": 52.7905,
+        "gapsOver50Ms": 28,
+        "perTenSeconds": [
+          299,
+          300,
+          299,
+          300,
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "name": "29.97 Hz uniform +/-10 ms seed 318",
+      "callbacks": {
+        "count": 1798,
+        "rateHz": 29.9667,
+        "minMs": 14.1233,
+        "p50Ms": 33.4213,
+        "p95Ms": 47.312,
+        "p99Ms": 50.6561,
+        "maxMs": 52.6058,
+        "gapsOver50Ms": 27
+      },
+      "baseline": {
+        "count": 1636,
+        "rateHz": 27.2667,
+        "minMs": 20.0308,
+        "p50Ms": 34.7788,
+        "p95Ms": 60.2217,
+        "p99Ms": 67.7045,
+        "maxMs": 75.3941,
+        "gapsOver50Ms": 171,
+        "perTenSeconds": [
+          267,
+          270,
+          277,
+          274,
+          278,
+          270
+        ]
+      },
+      "trial": {
+        "count": 1798,
+        "rateHz": 29.9667,
+        "minMs": 14.1233,
+        "p50Ms": 33.4213,
+        "p95Ms": 47.312,
+        "p99Ms": 50.6561,
+        "maxMs": 52.6058,
+        "gapsOver50Ms": 27,
+        "perTenSeconds": [
+          299,
+          300,
+          300,
+          299,
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "name": "29.97 Hz uniform +/-10 ms seed 417",
+      "callbacks": {
+        "count": 1798,
+        "rateHz": 29.9667,
+        "minMs": 13.7483,
+        "p50Ms": 33.2091,
+        "p95Ms": 47.1374,
+        "p99Ms": 51.0024,
+        "maxMs": 52.7813,
+        "gapsOver50Ms": 31
+      },
+      "baseline": {
+        "count": 1618,
+        "rateHz": 26.9667,
+        "minMs": 20.0698,
+        "p50Ms": 34.8308,
+        "p95Ms": 62.9942,
+        "p99Ms": 70.8847,
+        "maxMs": 76.6262,
+        "gapsOver50Ms": 191,
+        "perTenSeconds": [
+          266,
+          275,
+          274,
+          259,
+          268,
+          276
+        ]
+      },
+      "trial": {
+        "count": 1798,
+        "rateHz": 29.9667,
+        "minMs": 13.7483,
+        "p50Ms": 33.2091,
+        "p95Ms": 47.1374,
+        "p99Ms": 51.0024,
+        "maxMs": 52.7813,
+        "gapsOver50Ms": 31,
+        "perTenSeconds": [
+          299,
+          300,
+          300,
+          299,
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "name": "29.97 Hz uniform +/-10 ms seed 1842",
+      "callbacks": {
+        "count": 1798,
+        "rateHz": 29.9667,
+        "minMs": 13.7255,
+        "p50Ms": 33.3033,
+        "p95Ms": 47.2969,
+        "p99Ms": 50.3981,
+        "maxMs": 52.597,
+        "gapsOver50Ms": 23
+      },
+      "baseline": {
+        "count": 1646,
+        "rateHz": 27.4333,
+        "minMs": 20.0163,
+        "p50Ms": 34.3514,
+        "p95Ms": 58.9328,
+        "p99Ms": 68.6301,
+        "maxMs": 79.0934,
+        "gapsOver50Ms": 161,
+        "perTenSeconds": [
+          279,
+          274,
+          271,
+          275,
+          276,
+          271
+        ]
+      },
+      "trial": {
+        "count": 1798,
+        "rateHz": 29.9667,
+        "minMs": 13.7255,
+        "p50Ms": 33.3033,
+        "p95Ms": 47.2969,
+        "p99Ms": 50.3981,
+        "maxMs": 52.597,
+        "gapsOver50Ms": 23,
+        "perTenSeconds": [
+          299,
+          300,
+          300,
+          299,
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "name": "29.97 Hz uniform +/-10 ms seed 2026",
+      "callbacks": {
+        "count": 1798,
+        "rateHz": 29.9667,
+        "minMs": 14.2208,
+        "p50Ms": 33.2487,
+        "p95Ms": 46.5039,
+        "p99Ms": 50.235,
+        "maxMs": 52.0565,
+        "gapsOver50Ms": 20
+      },
+      "baseline": {
+        "count": 1634,
+        "rateHz": 27.2333,
+        "minMs": 20.092,
+        "p50Ms": 34.6597,
+        "p95Ms": 60.0459,
+        "p99Ms": 69.4669,
+        "maxMs": 79.8104,
+        "gapsOver50Ms": 164,
+        "perTenSeconds": [
+          277,
+          269,
+          273,
+          273,
+          271,
+          271
+        ]
+      },
+      "trial": {
+        "count": 1798,
+        "rateHz": 29.9667,
+        "minMs": 14.2208,
+        "p50Ms": 33.2487,
+        "p95Ms": 46.5039,
+        "p99Ms": 50.235,
+        "maxMs": 52.0565,
+        "gapsOver50Ms": 20,
+        "perTenSeconds": [
+          299,
+          300,
+          300,
+          299,
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "name": "30.1 Hz uniform +/-10 ms seed 17",
+      "callbacks": {
+        "count": 1806,
+        "rateHz": 30.1,
+        "minMs": 13.7626,
+        "p50Ms": 33.1879,
+        "p95Ms": 46.8704,
+        "p99Ms": 50.4064,
+        "maxMs": 52.6464,
+        "gapsOver50Ms": 27
+      },
+      "baseline": {
+        "count": 1646,
+        "rateHz": 27.4333,
+        "minMs": 20.0107,
+        "p50Ms": 34.4286,
+        "p95Ms": 60.5012,
+        "p99Ms": 69.3979,
+        "maxMs": 79.8018,
+        "gapsOver50Ms": 173,
+        "perTenSeconds": [
+          272,
+          272,
+          280,
+          275,
+          268,
+          279
+        ]
+      },
+      "trial": {
+        "count": 1806,
+        "rateHz": 30.1,
+        "minMs": 13.7626,
+        "p50Ms": 33.1879,
+        "p95Ms": 46.8704,
+        "p99Ms": 50.4064,
+        "maxMs": 52.6464,
+        "gapsOver50Ms": 27,
+        "perTenSeconds": [
+          301,
+          301,
+          301,
+          301,
+          300,
+          302
+        ]
+      }
+    },
+    {
+      "name": "30.1 Hz uniform +/-10 ms seed 318",
+      "callbacks": {
+        "count": 1806,
+        "rateHz": 30.1,
+        "minMs": 13.9791,
+        "p50Ms": 33.2998,
+        "p95Ms": 47.026,
+        "p99Ms": 50.484,
+        "maxMs": 52.4617,
+        "gapsOver50Ms": 26
+      },
+      "baseline": {
+        "count": 1641,
+        "rateHz": 27.35,
+        "minMs": 20.0104,
+        "p50Ms": 34.6346,
+        "p95Ms": 60.266,
+        "p99Ms": 68.9606,
+        "maxMs": 76.4404,
+        "gapsOver50Ms": 171,
+        "perTenSeconds": [
+          273,
+          274,
+          271,
+          273,
+          280,
+          270
+        ]
+      },
+      "trial": {
+        "count": 1806,
+        "rateHz": 30.1,
+        "minMs": 13.9791,
+        "p50Ms": 33.2998,
+        "p95Ms": 47.026,
+        "p99Ms": 50.484,
+        "maxMs": 52.4617,
+        "gapsOver50Ms": 26,
+        "perTenSeconds": [
+          301,
+          301,
+          300,
+          302,
+          301,
+          301
+        ]
+      }
+    },
+    {
+      "name": "30.1 Hz uniform +/-10 ms seed 417",
+      "callbacks": {
+        "count": 1806,
+        "rateHz": 30.1,
+        "minMs": 13.6042,
+        "p50Ms": 33.065,
+        "p95Ms": 46.8925,
+        "p99Ms": 50.8279,
+        "maxMs": 52.6372,
+        "gapsOver50Ms": 28
+      },
+      "baseline": {
+        "count": 1644,
+        "rateHz": 27.4,
+        "minMs": 20.0363,
+        "p50Ms": 34.4144,
+        "p95Ms": 61.3537,
+        "p99Ms": 70.5965,
+        "maxMs": 76.338,
+        "gapsOver50Ms": 171,
+        "perTenSeconds": [
+          269,
+          280,
+          281,
+          262,
+          272,
+          280
+        ]
+      },
+      "trial": {
+        "count": 1806,
+        "rateHz": 30.1,
+        "minMs": 13.6042,
+        "p50Ms": 33.065,
+        "p95Ms": 46.8925,
+        "p99Ms": 50.8279,
+        "maxMs": 52.6372,
+        "gapsOver50Ms": 28,
+        "perTenSeconds": [
+          300,
+          302,
+          301,
+          301,
+          301,
+          301
+        ]
+      }
+    },
+    {
+      "name": "30.1 Hz uniform +/-10 ms seed 1842",
+      "callbacks": {
+        "count": 1806,
+        "rateHz": 30.1,
+        "minMs": 13.5814,
+        "p50Ms": 33.1777,
+        "p95Ms": 47.1921,
+        "p99Ms": 50.0983,
+        "maxMs": 52.4529,
+        "gapsOver50Ms": 22
+      },
+      "baseline": {
+        "count": 1654,
+        "rateHz": 27.5667,
+        "minMs": 20.1214,
+        "p50Ms": 34.2089,
+        "p95Ms": 58.0784,
+        "p99Ms": 69.1293,
+        "maxMs": 77.3526,
+        "gapsOver50Ms": 159,
+        "perTenSeconds": [
+          276,
+          272,
+          274,
+          276,
+          283,
+          273
+        ]
+      },
+      "trial": {
+        "count": 1806,
+        "rateHz": 30.1,
+        "minMs": 13.5814,
+        "p50Ms": 33.1777,
+        "p95Ms": 47.1921,
+        "p99Ms": 50.0983,
+        "maxMs": 52.4529,
+        "gapsOver50Ms": 22,
+        "perTenSeconds": [
+          300,
+          301,
+          302,
+          300,
+          301,
+          302
+        ]
+      }
+    },
+    {
+      "name": "30.1 Hz uniform +/-10 ms seed 2026",
+      "callbacks": {
+        "count": 1806,
+        "rateHz": 30.1,
+        "minMs": 14.0767,
+        "p50Ms": 33.1046,
+        "p95Ms": 46.3598,
+        "p99Ms": 50.0336,
+        "maxMs": 51.9124,
+        "gapsOver50Ms": 19
+      },
+      "baseline": {
+        "count": 1652,
+        "rateHz": 27.5333,
+        "minMs": 20.0612,
+        "p50Ms": 34.308,
+        "p95Ms": 59.3232,
+        "p99Ms": 68.3186,
+        "maxMs": 75.9637,
+        "gapsOver50Ms": 155,
+        "perTenSeconds": [
+          277,
+          272,
+          276,
+          278,
+          273,
+          276
+        ]
+      },
+      "trial": {
+        "count": 1806,
+        "rateHz": 30.1,
+        "minMs": 14.0767,
+        "p50Ms": 33.1046,
+        "p95Ms": 46.3598,
+        "p99Ms": 50.0336,
+        "maxMs": 51.9124,
+        "gapsOver50Ms": 19,
+        "perTenSeconds": [
+          300,
+          301,
+          302,
+          300,
+          301,
+          302
+        ]
+      }
+    },
+    {
+      "name": "30.2 Hz uniform +/-10 ms seed 17",
+      "callbacks": {
+        "count": 1812,
+        "rateHz": 30.2,
+        "minMs": 13.6526,
+        "p50Ms": 33.0779,
+        "p95Ms": 46.7604,
+        "p99Ms": 50.2964,
+        "maxMs": 52.5364,
+        "gapsOver50Ms": 27
+      },
+      "baseline": {
+        "count": 1649,
+        "rateHz": 27.4833,
+        "minMs": 20.0144,
+        "p50Ms": 34.3938,
+        "p95Ms": 60.5021,
+        "p99Ms": 69.1374,
+        "maxMs": 79.5818,
+        "gapsOver50Ms": 176,
+        "perTenSeconds": [
+          268,
+          274,
+          282,
+          277,
+          272,
+          276
+        ]
+      },
+      "trial": {
+        "count": 1812,
+        "rateHz": 30.2,
+        "minMs": 13.6526,
+        "p50Ms": 33.0779,
+        "p95Ms": 46.7604,
+        "p99Ms": 50.2964,
+        "maxMs": 52.5364,
+        "gapsOver50Ms": 27,
+        "perTenSeconds": [
+          301,
+          302,
+          302,
+          302,
+          302,
+          303
+        ]
+      }
+    },
+    {
+      "name": "30.2 Hz uniform +/-10 ms seed 318",
+      "callbacks": {
+        "count": 1812,
+        "rateHz": 30.2,
+        "minMs": 13.8691,
+        "p50Ms": 33.1898,
+        "p95Ms": 46.9159,
+        "p99Ms": 50.374,
+        "maxMs": 52.3517,
+        "gapsOver50Ms": 22
+      },
+      "baseline": {
+        "count": 1642,
+        "rateHz": 27.3667,
+        "minMs": 20,
+        "p50Ms": 34.5864,
+        "p95Ms": 60.046,
+        "p99Ms": 68.5304,
+        "maxMs": 76.6488,
+        "gapsOver50Ms": 169,
+        "perTenSeconds": [
+          274,
+          272,
+          274,
+          272,
+          278,
+          272
+        ]
+      },
+      "trial": {
+        "count": 1812,
+        "rateHz": 30.2,
+        "minMs": 13.8691,
+        "p50Ms": 33.1898,
+        "p95Ms": 46.9159,
+        "p99Ms": 50.374,
+        "maxMs": 52.3517,
+        "gapsOver50Ms": 22,
+        "perTenSeconds": [
+          301,
+          303,
+          301,
+          303,
+          302,
+          302
+        ]
+      }
+    },
+    {
+      "name": "30.2 Hz uniform +/-10 ms seed 417",
+      "callbacks": {
+        "count": 1812,
+        "rateHz": 30.2,
+        "minMs": 13.4942,
+        "p50Ms": 32.9549,
+        "p95Ms": 46.7825,
+        "p99Ms": 50.7179,
+        "maxMs": 52.5272,
+        "gapsOver50Ms": 26
+      },
+      "baseline": {
+        "count": 1655,
+        "rateHz": 27.5833,
+        "minMs": 20.0486,
+        "p50Ms": 34.2665,
+        "p95Ms": 60.8484,
+        "p99Ms": 70.2658,
+        "maxMs": 78.6401,
+        "gapsOver50Ms": 162,
+        "perTenSeconds": [
+          271,
+          279,
+          278,
+          266,
+          277,
+          284
+        ]
+      },
+      "trial": {
+        "count": 1812,
+        "rateHz": 30.2,
+        "minMs": 13.4942,
+        "p50Ms": 32.9549,
+        "p95Ms": 46.7825,
+        "p99Ms": 50.7179,
+        "maxMs": 52.5272,
+        "gapsOver50Ms": 26,
+        "perTenSeconds": [
+          302,
+          302,
+          301,
+          303,
+          301,
+          303
+        ]
+      }
+    },
+    {
+      "name": "30.2 Hz uniform +/-10 ms seed 1842",
+      "callbacks": {
+        "count": 1812,
+        "rateHz": 30.2,
+        "minMs": 13.4714,
+        "p50Ms": 33.0677,
+        "p95Ms": 47.0821,
+        "p99Ms": 49.9883,
+        "maxMs": 52.3429,
+        "gapsOver50Ms": 18
+      },
+      "baseline": {
+        "count": 1658,
+        "rateHz": 27.6333,
+        "minMs": 20.0114,
+        "p50Ms": 34.0484,
+        "p95Ms": 59.2459,
+        "p99Ms": 68.9093,
+        "maxMs": 77.1326,
+        "gapsOver50Ms": 158,
+        "perTenSeconds": [
+          278,
+          272,
+          279,
+          280,
+          280,
+          269
+        ]
+      },
+      "trial": {
+        "count": 1812,
+        "rateHz": 30.2,
+        "minMs": 13.4714,
+        "p50Ms": 33.0677,
+        "p95Ms": 47.0821,
+        "p99Ms": 49.9883,
+        "maxMs": 52.3429,
+        "gapsOver50Ms": 18,
+        "perTenSeconds": [
+          302,
+          301,
+          303,
+          301,
+          302,
+          303
+        ]
+      }
+    },
+    {
+      "name": "30.2 Hz uniform +/-10 ms seed 2026",
+      "callbacks": {
+        "count": 1812,
+        "rateHz": 30.2,
+        "minMs": 13.9667,
+        "p50Ms": 32.9946,
+        "p95Ms": 46.2735,
+        "p99Ms": 49.9809,
+        "maxMs": 51.8024,
+        "gapsOver50Ms": 18
+      },
+      "baseline": {
+        "count": 1659,
+        "rateHz": 27.65,
+        "minMs": 20.2409,
+        "p50Ms": 34.198,
+        "p95Ms": 59.0513,
+        "p99Ms": 67.6615,
+        "maxMs": 75.7437,
+        "gapsOver50Ms": 147,
+        "perTenSeconds": [
+          282,
+          273,
+          278,
+          277,
+          276,
+          273
+        ]
+      },
+      "trial": {
+        "count": 1812,
+        "rateHz": 30.2,
+        "minMs": 13.9667,
+        "p50Ms": 32.9946,
+        "p95Ms": 46.2735,
+        "p99Ms": 49.9809,
+        "maxMs": 51.8024,
+        "gapsOver50Ms": 18,
+        "perTenSeconds": [
+          301,
+          302,
+          303,
+          302,
+          301,
+          303
+        ]
+      }
+    },
+    {
+      "name": "30.5 Hz uniform +/-10 ms seed 17",
+      "callbacks": {
+        "count": 1830,
+        "rateHz": 30.5,
+        "minMs": 13.3269,
+        "p50Ms": 32.7534,
+        "p95Ms": 46.4618,
+        "p99Ms": 49.9707,
+        "maxMs": 52.2107,
+        "gapsOver50Ms": 18
+      },
+      "baseline": {
+        "count": 1648,
+        "rateHz": 27.4667,
+        "minMs": 20.0191,
+        "p50Ms": 34.1815,
+        "p95Ms": 60.2487,
+        "p99Ms": 68.486,
+        "maxMs": 79.6815,
+        "gapsOver50Ms": 180,
+        "perTenSeconds": [
+          275,
+          274,
+          281,
+          271,
+          271,
+          276
+        ]
+      },
+      "trial": {
+        "count": 1830,
+        "rateHz": 30.5,
+        "minMs": 13.3269,
+        "p50Ms": 32.7534,
+        "p95Ms": 46.4618,
+        "p99Ms": 49.9707,
+        "maxMs": 52.2107,
+        "gapsOver50Ms": 18,
+        "perTenSeconds": [
+          305,
+          304,
+          305,
+          305,
+          306,
+          305
+        ]
+      }
+    },
+    {
+      "name": "30.5 Hz uniform +/-10 ms seed 318",
+      "callbacks": {
+        "count": 1830,
+        "rateHz": 30.5,
+        "minMs": 13.5434,
+        "p50Ms": 32.9061,
+        "p95Ms": 46.5903,
+        "p99Ms": 50.0483,
+        "maxMs": 52.026,
+        "gapsOver50Ms": 19
+      },
+      "baseline": {
+        "count": 1642,
+        "rateHz": 27.3667,
+        "minMs": 20.0333,
+        "p50Ms": 34.5355,
+        "p95Ms": 60.7881,
+        "p99Ms": 68.5766,
+        "maxMs": 76.4876,
+        "gapsOver50Ms": 180,
+        "perTenSeconds": [
+          271,
+          272,
+          279,
+          272,
+          277,
+          271
+        ]
+      },
+      "trial": {
+        "count": 1830,
+        "rateHz": 30.5,
+        "minMs": 13.5434,
+        "p50Ms": 32.9061,
+        "p95Ms": 46.5903,
+        "p99Ms": 50.0483,
+        "maxMs": 52.026,
+        "gapsOver50Ms": 19,
+        "perTenSeconds": [
+          304,
+          305,
+          306,
+          305,
+          305,
+          305
+        ]
+      }
+    },
+    {
+      "name": "30.5 Hz uniform +/-10 ms seed 417",
+      "callbacks": {
+        "count": 1830,
+        "rateHz": 30.5,
+        "minMs": 13.1685,
+        "p50Ms": 32.6638,
+        "p95Ms": 46.5576,
+        "p99Ms": 50.4225,
+        "maxMs": 52.2015,
+        "gapsOver50Ms": 24
+      },
+      "baseline": {
+        "count": 1652,
+        "rateHz": 27.5333,
+        "minMs": 20.0603,
+        "p50Ms": 34.2597,
+        "p95Ms": 61.1252,
+        "p99Ms": 70.9751,
+        "maxMs": 77.9887,
+        "gapsOver50Ms": 179,
+        "perTenSeconds": [
+          270,
+          275,
+          278,
+          275,
+          271,
+          283
+        ]
+      },
+      "trial": {
+        "count": 1830,
+        "rateHz": 30.5,
+        "minMs": 13.1685,
+        "p50Ms": 32.6638,
+        "p95Ms": 46.5576,
+        "p99Ms": 50.4225,
+        "maxMs": 52.2015,
+        "gapsOver50Ms": 24,
+        "perTenSeconds": [
+          304,
+          305,
+          305,
+          305,
+          306,
+          305
+        ]
+      }
+    },
+    {
+      "name": "30.5 Hz uniform +/-10 ms seed 1842",
+      "callbacks": {
+        "count": 1830,
+        "rateHz": 30.5,
+        "minMs": 13.1457,
+        "p50Ms": 32.784,
+        "p95Ms": 46.7564,
+        "p99Ms": 49.6626,
+        "maxMs": 52.0172,
+        "gapsOver50Ms": 14
+      },
+      "baseline": {
+        "count": 1653,
+        "rateHz": 27.55,
+        "minMs": 20.0144,
+        "p50Ms": 33.9703,
+        "p95Ms": 61.1681,
+        "p99Ms": 71.464,
+        "maxMs": 76.4812,
+        "gapsOver50Ms": 172,
+        "perTenSeconds": [
+          276,
+          269,
+          275,
+          281,
+          283,
+          269
+        ]
+      },
+      "trial": {
+        "count": 1830,
+        "rateHz": 30.5,
+        "minMs": 13.1457,
+        "p50Ms": 32.784,
+        "p95Ms": 46.7564,
+        "p99Ms": 49.6626,
+        "maxMs": 52.0172,
+        "gapsOver50Ms": 14,
+        "perTenSeconds": [
+          304,
+          306,
+          304,
+          306,
+          305,
+          305
+        ]
+      }
+    },
+    {
+      "name": "30.5 Hz uniform +/-10 ms seed 2026",
+      "callbacks": {
+        "count": 1830,
+        "rateHz": 30.5,
+        "minMs": 13.641,
+        "p50Ms": 32.6704,
+        "p95Ms": 46.0773,
+        "p99Ms": 49.6552,
+        "maxMs": 51.4767,
+        "gapsOver50Ms": 15
+      },
+      "baseline": {
+        "count": 1650,
+        "rateHz": 27.5,
+        "minMs": 20.0061,
+        "p50Ms": 34.1846,
+        "p95Ms": 60.3422,
+        "p99Ms": 69.8953,
+        "maxMs": 78.1339,
+        "gapsOver50Ms": 167,
+        "perTenSeconds": [
+          283,
+          277,
+          274,
+          273,
+          271,
+          272
+        ]
+      },
+      "trial": {
+        "count": 1830,
+        "rateHz": 30.5,
+        "minMs": 13.641,
+        "p50Ms": 32.6704,
+        "p95Ms": 46.0773,
+        "p99Ms": 49.6552,
+        "maxMs": 51.4767,
+        "gapsOver50Ms": 15,
+        "perTenSeconds": [
+          305,
+          305,
+          304,
+          305,
+          305,
+          306
+        ]
+      }
+    },
+    {
+      "name": "60 Hz uniform +/-2 ms seed 318",
+      "callbacks": {
+        "count": 3600,
+        "rateHz": 60,
+        "minMs": 12.818,
+        "p50Ms": 16.6936,
+        "p95Ms": 19.3763,
+        "p99Ms": 20.0468,
+        "maxMs": 20.5145,
+        "gapsOver50Ms": 0
+      },
+      "baseline": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 29.4079,
+        "p50Ms": 33.371,
+        "p95Ms": 36.0923,
+        "p99Ms": 36.8439,
+        "maxMs": 37.2746,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          299,
+          300,
+          301,
+          300,
+          299,
+          301
+        ]
+      },
+      "trial": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 29.4079,
+        "p50Ms": 33.371,
+        "p95Ms": 36.0923,
+        "p99Ms": 36.8439,
+        "maxMs": 37.2746,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          299,
+          300,
+          301,
+          300,
+          299,
+          301
+        ]
+      }
+    },
+    {
+      "name": "90 Hz uniform +/-2 ms seed 318",
+      "callbacks": {
+        "count": 5400,
+        "rateHz": 90,
+        "minMs": 7.2549,
+        "p50Ms": 11.1264,
+        "p95Ms": 13.8134,
+        "p99Ms": 14.4937,
+        "maxMs": 14.9589,
+        "gapsOver50Ms": 0
+      },
+      "baseline": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 21.3781,
+        "p50Ms": 33.3673,
+        "p95Ms": 43.7531,
+        "p99Ms": 44.5997,
+        "maxMs": 45.1623,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          300,
+          300,
+          299,
+          300,
+          301,
+          300
+        ]
+      },
+      "trial": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 19.4702,
+        "p50Ms": 33.3572,
+        "p95Ms": 44.6988,
+        "p99Ms": 46.1678,
+        "maxMs": 46.7518,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "name": "120 Hz uniform +/-2 ms seed 318",
+      "callbacks": {
+        "count": 7200,
+        "rateHz": 120,
+        "minMs": 4.4771,
+        "p50Ms": 8.3304,
+        "p95Ms": 11.0719,
+        "p99Ms": 11.7418,
+        "maxMs": 12.2905,
+        "gapsOver50Ms": 0
+      },
+      "baseline": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 21.5597,
+        "p50Ms": 33.2766,
+        "p95Ms": 41.0801,
+        "p99Ms": 43.7008,
+        "maxMs": 44.9296,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      },
+      "trial": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 25.2271,
+        "p50Ms": 33.2766,
+        "p95Ms": 36.1755,
+        "p99Ms": 36.8886,
+        "maxMs": 37.2577,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "name": "144 Hz uniform +/-2 ms seed 318",
+      "callbacks": {
+        "count": 8640,
+        "rateHz": 144,
+        "minMs": 3.0882,
+        "p50Ms": 6.9437,
+        "p95Ms": 9.6986,
+        "p99Ms": 10.3635,
+        "maxMs": 10.9016,
+        "gapsOver50Ms": 0
+      },
+      "baseline": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 24.3951,
+        "p50Ms": 33.9972,
+        "p95Ms": 37.5847,
+        "p99Ms": 40.9409,
+        "maxMs": 42.9394,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      },
+      "trial": {
+        "count": 1800,
+        "rateHz": 30,
+        "minMs": 24.2282,
+        "p50Ms": 33.929,
+        "p95Ms": 37.6717,
+        "p99Ms": 41.1508,
+        "maxMs": 42.4543,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "name": "10 s each, Hz 60/30/120/24/30.1/60",
+      "callbacks": {
+        "count": 3241,
+        "rateHz": 54.0167,
+        "minMs": 8.3333,
+        "p50Ms": 16.6667,
+        "p95Ms": 41.6667,
+        "p99Ms": 41.6667,
+        "maxMs": 41.6667,
+        "gapsOver50Ms": 0
+      },
+      "baseline": {
+        "count": 1740,
+        "rateHz": 29,
+        "minMs": 25,
+        "p50Ms": 33.3333,
+        "p95Ms": 41.6667,
+        "p99Ms": 41.6667,
+        "maxMs": 66.4452,
+        "gapsOver50Ms": 2,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          240,
+          300,
+          300
+        ]
+      },
+      "trial": {
+        "count": 1741,
+        "rateHz": 29.0167,
+        "minMs": 16.6667,
+        "p50Ms": 33.3333,
+        "p95Ms": 41.6667,
+        "p99Ms": 41.6667,
+        "maxMs": 50,
+        "gapsOver50Ms": 1,
+        "perTenSeconds": [
+          300,
+          300,
+          300,
+          240,
+          301,
+          300
+        ]
+      }
+    },
+    {
+      "name": "10 s each, Hz 30.1/144/25/32/48/30",
+      "callbacks": {
+        "count": 3091,
+        "rateHz": 51.5167,
+        "minMs": 6.9444,
+        "p50Ms": 20.8333,
+        "p95Ms": 40,
+        "p99Ms": 40,
+        "maxMs": 40,
+        "gapsOver50Ms": 0
+      },
+      "baseline": {
+        "count": 1750,
+        "rateHz": 29.1667,
+        "minMs": 20.8333,
+        "p50Ms": 33.3333,
+        "p95Ms": 41.6667,
+        "p99Ms": 62.5,
+        "maxMs": 66.4452,
+        "gapsOver50Ms": 21,
+        "perTenSeconds": [
+          300,
+          300,
+          250,
+          300,
+          300,
+          300
+        ]
+      },
+      "trial": {
+        "count": 1751,
+        "rateHz": 29.1833,
+        "minMs": 20.8333,
+        "p50Ms": 33.3333,
+        "p95Ms": 41.6667,
+        "p99Ms": 62.5,
+        "maxMs": 62.5,
+        "gapsOver50Ms": 21,
+        "perTenSeconds": [
+          301,
+          300,
+          250,
+          300,
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "name": "10 s each, Hz 30/24/60/30/25/120",
+      "callbacks": {
+        "count": 2890,
+        "rateHz": 48.1667,
+        "minMs": 8.3333,
+        "p50Ms": 16.6667,
+        "p95Ms": 41.6667,
+        "p99Ms": 41.6667,
+        "maxMs": 41.6667,
+        "gapsOver50Ms": 0
+      },
+      "baseline": {
+        "count": 1690,
+        "rateHz": 28.1667,
+        "minMs": 25,
+        "p50Ms": 33.3333,
+        "p95Ms": 41.6667,
+        "p99Ms": 41.6667,
+        "maxMs": 41.6667,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          300,
+          240,
+          300,
+          300,
+          250,
+          300
+        ]
+      },
+      "trial": {
+        "count": 1690,
+        "rateHz": 28.1667,
+        "minMs": 16.6667,
+        "p50Ms": 33.3333,
+        "p95Ms": 41.6667,
+        "p99Ms": 41.6667,
+        "maxMs": 50,
+        "gapsOver50Ms": 0,
+        "perTenSeconds": [
+          300,
+          240,
+          300,
+          300,
+          250,
+          300
+        ]
+      }
+    }
+  ]
+}

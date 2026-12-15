@@ -73,4 +73,4 @@ kbd{color:var(--muted);font-weight:400;margin-left:6px}
 .review #notice{position:absolute;inset:40% 0 auto;text-align:center;font-size:18px}
 .review #notice:empty{display:none}
 @media(max-width:1240px){.review #hint{font-size:13px}.review header{gap:12px;padding:10px 16px}.review button{padding:0 11px}}
-@media(max-width:1120px){main>.row{flex-wrap:wrap}main>.row .actions{justify-content:start}}
+@media(max-width:1320px){main>.row{flex-wrap:wrap}main>.row .actions{justify-content:start}}

@@ -1,0 +1,415 @@
+--- a/static/dashboard/motion.js
++++ b/static/dashboard/motion.js
+@@ -1,21 +1,31 @@
+-// The globe and text waves share a 30 Hz budget. Pass browser frame timestamps.
+-// A new clock after pause/resume avoids advancing the scene by the time away.
++// Local simulation candidate. Keep the nominal deadline on fast displays,
++// allowing near-30 Hz sources to draw every callback despite delivery jitter.
+ export const backgroundFps = 30;
+ const period = 1000 / backgroundFps;
++const fastest = 1000 / 30.5;
++const jitter = 10;
++const epsilon = 1e-7;
+
+ export function backgroundClock() {
+-  let previous, due;
++  let last, input, due, earliest, lead = jitter;
+   return now => {
+-    if (previous === undefined) {
+-      previous = now;
++    if (last === undefined) {
++      last = input = now;
+       due = now + period;
++      earliest = now + fastest - 12;
+       return 0;
+     }
+-    const elapsed = now - previous;
+-    // Allow 10 ms of delivery jitter around a 30 Hz remote session. Keep the
+-    // original deadlines on fast displays, and never replay missed draws.
+-    if (now < due - 10 || elapsed < 20) return null;
+-    due = (now - due >= period ? now : due) + period;
+-    previous = now;
++    // Count how far callbacks have run ahead of 30.5 Hz, even on skips.
++    // ±10 ms arrival jitter can consume 20 ms between two timestamps.
++    lead = Math.min(4 * jitter, Math.max(0, lead + fastest - (now - input)));
++    input = now;
++    const elapsed = now - last;
++    if (elapsed < 12 || now + epsilon < earliest) return null;
++    const early = now < due - 12;
++    if (early && lead > 2 * jitter + epsilon) return null;
++    due = (early || now - due >= period ? now : due) + period;
++    // Enforce the ceiling independently of changes in callback cadence.
++    earliest = Math.max(now, earliest + fastest);
++    last = now;
+     return Math.min(elapsed, 80) / 1000;
+   };
+--- a/static/dashboard/tweaks.js
++++ b/static/dashboard/tweaks.js
+@@ -459,4 +459,13 @@
+       for(const layer of layers){
+         layer.crest=new Float32Array(Math.ceil((width+2*padding)/spacing)+1);
++        // Precompute the spatial terms of sin(a-b) and cos(a-b) on resize.
++        const basis=layer.crestBasis=new Float64Array(layer.crest.length*6);
++        for(let i=0,j=0;i<layer.crest.length;i++,j+=6){
++          const u=(i*spacing-padding)/width*layer.frequency;
++          const a=14*u+layer.phase,b=25*u+layer.phase*.5+.8,c=40*u+layer.phase*1.3;
++          basis[j]=.77*Math.sin(a);   basis[j+1]=-.77*Math.cos(a);
++          basis[j+2]=.35*Math.sin(b); basis[j+3]=-.35*Math.cos(b);
++          basis[j+4]=.15*Math.cos(c); basis[j+5]=.15*Math.sin(c);
++        }
+         layer.rows=Math.max(2,Math.round(height*layer.depth/((large?23:17)*layer.scale)));
+         layer.streams=Array.from({length:Math.ceil(width/step)+12},(_,i)=>({
+@@ -563,6 +572,10 @@
+       for(const layer of layers){
+         const t=position*layer.speed;
+-        for(let i=0;i<layer.crest.length;i++){
+-          layer.crest[i]=surface(layer,i*spacing-padding,0,t);
++        const ca=Math.cos(.91*t),sa=Math.sin(.91*t);
++        const cb=Math.cos(1.26*t),sb=Math.sin(1.26*t);
++        const cc=Math.cos(.45*t),sc=Math.sin(.45*t);
++        const q=layer.crestBasis,base=height*layer.level,amp=amplitude*layer.scale;
++        for(let i=0,j=0;i<layer.crest.length;i++,j+=6){
++          layer.crest[i]=base+amp*(q[j]*ca+q[j+1]*sa+q[j+2]*cb+q[j+3]*sb+q[j+4]*cc+q[j+5]*sc);
+         }
+       }
+--- a/static/soctools_login/soctools.js
++++ b/static/soctools_login/soctools.js
+@@ -6,4 +6,46 @@
+ const {sin,cos,PI,max,min} = Math;
+ const tau=2*PI, rad=PI/180, spin=1.5;
++
++// Project each grid vertex once per turn. Keep a partial diagonal
++// to the rim when its other endpoint has crossed behind the globe.
++function prepareWireDiagonals(){
++  const step=12,columns=360/step,bands=168/step,stride=3*columns;
++  const grid=new Float64Array((bands+1)*stride);
++  const view=new Float64Array(grid.length);
++  for(let row=0;row<=bands;row++){
++    const b=(row*step-84)*Math.PI/180;
++    for(let col=0;col<columns;col++){
++      const a=(col*step-180)*Math.PI/180,i=row*stride+col*3;
++      grid[i]=Math.cos(b)*Math.sin(a);
++      grid[i+1]=Math.sin(b);
++      grid[i+2]=Math.cos(b)*Math.cos(a);
++    }
++  }
++  return function diagonals(path,cx,cy,radius,s1,c1,s2,c2){
++    for(let i=0;i<grid.length;i+=3){
++      const x=grid[i],y=grid[i+1],z=grid[i+2],forward=z*c1+x*s1;
++      view[i]=x*c1-z*s1;
++      view[i+1]=forward*s2-y*c2;
++      const depth=forward*c2+y*s2;
++      view[i+2]=Math.abs(depth)<1e-12?0:depth;
++    }
++    for(let row=0;row<bands;row++){
++      for(let col=0;col<columns;col++){
++        const i=row*stride+3*col,j=(row+1)*stride+3*((col+1)%columns);
++        const az=view[i+2],bz=view[j+2];
++        if(az<=0&&bz<=0)continue;
++        let ax=view[i],ay=view[i+1],bx=view[j],by=view[j+1];
++        if(az<=0||bz<=0){
++          const t=az/(az-bz),x=ax+t*(bx-ax),y=ay+t*(by-ay);
++          const k=1/Math.sqrt(x*x+y*y);
++          if(az<=0){ax=x*k;ay=y*k;}
++          else{bx=x*k;by=y*k;}
++        }
++        path.moveTo(cx+radius*ax,cy+radius*ay);
++        path.lineTo(cx+radius*bx,cy+radius*by);
++      }
++    }
++  };
++}
+
+ // The renderer only needs canvas surfaces and camera state. The local
+@@ -91,4 +133,5 @@
+     return {x:cx+x*radius,y:cy+y*radius,z};
+   }
++  let wireDiagonals;
+   function paintMap(){
+     mapLon=lon;mapLat=lat;mapWire=wire;
+@@ -103,10 +146,6 @@
+     if(wire){
+       map.beginPath();
+-      for(let y=-84;y<84;y+=12){
+-        for(let x=-180;x<180;x+=12){
+-          const a=position([x,y]),b=position([x+12,y+12]);
+-          if(a.z>0&&b.z>0){map.moveTo(a.x,a.y);map.lineTo(b.x,b.y);}
+-        }
+-      }
++      wireDiagonals??=prepareWireDiagonals();
++      wireDiagonals(map,cx,cy,radius,s1,c1,s2,c2);
+       map.strokeStyle='#cbe2ff66';map.lineWidth=.55;map.stroke();
+       geo(coast,'#d7ecff',1,'#a6bcd514');geo(boundaries,'#92abca99',.5);
+--- a/tests/render_check/detail.html
++++ b/tests/render_check/detail.html
+@@ -135,11 +135,14 @@
+ .planet:has(canvas:focus-visible)::after{content:"";position:absolute;top:47.4%;left:50.3%;transform:translate(-50%,-50%);width:calc(var(--globe-radius) * 2 + 15px);aspect-ratio:1;border-radius:50%;border:2px solid var(--blue);pointer-events:none}
+ @media(forced-colors:active){.planet:has(canvas:focus-visible)::after{border-color:Highlight}}
++#pace{padding:.7em 1em;border-radius:999px;border:1px solid #b8d8ff38;color:#d3e4ff;font-size:clamp(14px,1vw,20px);background:#112038aa;display:flex;align-items:center;gap:.72em}
++#pace[aria-pressed=true]{background:#12375a;color:#87eeda;border-color:#6debd955}
++#pace:hover{border-color:#9cbce9}
+ </style></head>
+ <body class="landing">
+-<header class="mast wrap"><div class="product"><img alt="SOCTools" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMzUiIGhlaWdodD0iNDQiIHZpZXdCb3g9IjIgMiAyMzUgNDQiIHJvbGU9ImltZyIgYXJpYS1sYWJlbGxlZGJ5PSJuYW1lIj4KICA8dGl0bGUgaWQ9Im5hbWUiPlNPQ1Rvb2xzPC90aXRsZT4KICA8ZGVmcz4KICAgIDxtYXNrIGlkPSJtZXJpZGlhbnMtYW5kLWVxdWF0b3IiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCI+CiAgICAgIDxyZWN0IHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgZmlsbD0id2hpdGUiLz4KICAgICAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIyLjY1Ij4KICAgICAgICA8ZWxsaXBzZSBjeD0iMjQiIGN5PSIyNCIgcng9IjExLjciIHJ5PSIyMi4xIi8+CiAgICAgICAgPHBhdGggZD0iTTEgMjMuNHEyMyA2LjEgNDYgMCIvPgogICAgICA8L2c+CiAgICA8L21hc2s+CiAgPC9kZWZzPgogIDxnIGlkPSJnbG9iZSIgdHJhbnNmb3JtPSJyb3RhdGUoLTkgMjQgMjQpIiBtYXNrPSJ1cmwoI21lcmlkaWFucy1hbmQtZXF1YXRvcikiPgogICAgPGNpcmNsZSBmaWxsPSIjNzZkYWM5IiBjeD0iMjQiIGN5PSIyNCIgcj0iMjEuOCIvPgogICAgPHBhdGggZmlsbD0iIzY4OGRhNyIgZD0iTTI0IDIuMmEyMS44IDIxLjggMCAwIDEgMCA0My42QzMxIDM2IDMyIDEyIDI0IDIuMloiLz4KICA8L2c+CiAgPGcgaWQ9IndvcmRtYXJrIiBmaWxsPSIjZWRmNGYzIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1NCA5KSBzY2FsZSguMykiPgogICAgPHBhdGggZD0ibTczLjIgMTMuMS04LjUgMTMuNWMtOC02LjQtMTcuNS0xMC4xLTI3LjktMTAuMS0xMS4xIDAtMTcuNSA0LjEtMTcuNSAxMS4yIDAgNy43IDcuOSAxMC43IDI0LjEgMTQuOCAyMSA1LjMgMzIuNiAxMi42IDMyLjYgMjkuMSAwIDE4LjEtMTQuMiAyOC42LTM2LjIgMjguNkMyMy42IDEwMC4yIDEwIDk0LjggMCA4NS41bDktMTMuN2M4LjMgNy4yIDE5LjMgMTIgMzEuMSAxMiAxMC44IDAgMTcuNC00LjIgMTcuNC0xMS40IDAtNy41LTcuMS0xMC40LTI0LTE1QzE0LjEgNTIuNCAzIDQ0LjkgMyAyOC44IDMgMTEuMyAxNy4zLjMgMzcuNC4zYzE0LjIgMCAyNi43IDQuNSAzNS44IDEyLjhaIi8+CiAgICA8cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMzEuNS4yYzI4LjggMCA0OS4zIDIxLjUgNDkuMyA1MHMtMjAuNSA1MC00OS4zIDUwLTQ5LjMtMjEuNS00OS4zLTUwIDIwLjUtNTAgNDkuMy01MFptMCAxNi45Yy0xOC4zIDAtMzAuOCAxMy43LTMwLjggMzMuMXMxMi41IDMzLjEgMzAuOCAzMy4xIDMwLjgtMTMuNyAzMC44LTMzLjEtMTIuNS0zMy4xLTMwLjgtMzMuMVoiLz4KICAgIDxwYXRoIGQ9Im0yNzQuNyAxOC4yLTEyLjEgMTEuNGMtNi4xLTgtMTQuMy0xMi42LTI1LjEtMTIuNi0xOSAwLTMyLjEgMTQtMzIuMSAzMy4yIDAgMTkgMTMuMiAzMyAzMi4yIDMzIDExIDAgMTkuNS00LjkgMjUuNS0xMi44bDEyLjMgMTEuNWMtOS4yIDExLjgtMjIgMTguMy0zOC42IDE4LjMtMjkuMSAwLTUwLjEtMjEuMi01MC4xLTUwIDAtMjguNSAyMS41LTUwIDUwLjQtNTAgMTYuMyAwIDI5IDYuMSAzNy42IDE4WiIvPgogICAgPHBhdGggZD0iTTI3OC4zIDIuMWg3Ny4xdjE2LjRoLTI5LjZ2ODAuMmgtMThWMTguNWgtMjkuNVoiLz4KICAgIDxwYXRoIGlkPSJsb3dlcmNhc2UtbyIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMzg0LjQgMjUuNGMyMi4zIDAgMzguNCAxNS44IDM4LjQgMzcuNHMtMTYuMSAzNy40LTM4LjQgMzcuNC0zOC43LTE1LjgtMzguNy0zNy40IDE2LjQtMzcuNCAzOC43LTM3LjRabTAgMTUuM2MtMTIuMiAwLTIwLjggOC44LTIwLjggMjIuMXM4LjYgMjIuMSAyMC44IDIyLjEgMjAuNi04LjggMjAuNi0yMi4xLTguNC0yMi4xLTIwLjYtMjIuMVoiLz4KICAgIDx1c2UgaHJlZj0iI2xvd2VyY2FzZS1vIiB4PSI4Mi4yIi8+CiAgICA8cGF0aCBkPSJNNTE1LjYtMWgxNy42djk5LjdoLTE3LjZaIi8+CiAgICA8cGF0aCBkPSJtNjAyIDM0LjctOCAxMi40Yy02LjYtNC45LTE0LjMtNy4yLTIxLjgtNy4yLTcgMC0xMS4xIDIuNS0xMS4xIDYuOSAwIDQuOSA1LjMgNi41IDE2LjQgOS4xIDE2IDMuOCAyNi4yIDkgMjYuMiAyMi4yIDAgMTMuOS0xMS4xIDIyLjEtMjkuMyAyMi4xLTEyLjggMC0yNC0zLjktMzIuMi0xMC43bDguMi0xMi41YzYuOSA1LjQgMTUuNCA4LjUgMjQuMyA4LjUgNy41IDAgMTEuOS0yLjUgMTEuOS03LjEgMC00LjYtNS4zLTYuNi0xNi41LTkuMy0xNS42LTMuNy0yNS44LTguOS0yNS44LTIxLjcgMC0xMy4zIDExLjUtMjIgMjguNC0yMiAxMS43IDAgMjIgMy40IDI5LjMgOS4zWiIvPgogIDwvZz4KPC9zdmc+Cg=="></div><nav aria-label="Scene"><button id="earth" aria-pressed="true">Globe</button><button id="sea" aria-pressed="false">Binary ocean</button></nav><small>Atlas &nbsp; / &nbsp; Detail comparison</small></header>
++<header class="mast wrap"><div class="product"><img alt="SOCTools" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMzUiIGhlaWdodD0iNDQiIHZpZXdCb3g9IjIgMiAyMzUgNDQiIHJvbGU9ImltZyIgYXJpYS1sYWJlbGxlZGJ5PSJuYW1lIj4KICA8dGl0bGUgaWQ9Im5hbWUiPlNPQ1Rvb2xzPC90aXRsZT4KICA8ZGVmcz4KICAgIDxtYXNrIGlkPSJtZXJpZGlhbnMtYW5kLWVxdWF0b3IiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCI+CiAgICAgIDxyZWN0IHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgZmlsbD0id2hpdGUiLz4KICAgICAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIyLjY1Ij4KICAgICAgICA8ZWxsaXBzZSBjeD0iMjQiIGN5PSIyNCIgcng9IjExLjciIHJ5PSIyMi4xIi8+CiAgICAgICAgPHBhdGggZD0iTTEgMjMuNHEyMyA2LjEgNDYgMCIvPgogICAgICA8L2c+CiAgICA8L21hc2s+CiAgPC9kZWZzPgogIDxnIGlkPSJnbG9iZSIgdHJhbnNmb3JtPSJyb3RhdGUoLTkgMjQgMjQpIiBtYXNrPSJ1cmwoI21lcmlkaWFucy1hbmQtZXF1YXRvcikiPgogICAgPGNpcmNsZSBmaWxsPSIjNzZkYWM5IiBjeD0iMjQiIGN5PSIyNCIgcj0iMjEuOCIvPgogICAgPHBhdGggZmlsbD0iIzY4OGRhNyIgZD0iTTI0IDIuMmEyMS44IDIxLjggMCAwIDEgMCA0My42QzMxIDM2IDMyIDEyIDI0IDIuMloiLz4KICA8L2c+CiAgPGcgaWQ9IndvcmRtYXJrIiBmaWxsPSIjZWRmNGYzIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1NCA5KSBzY2FsZSguMykiPgogICAgPHBhdGggZD0ibTczLjIgMTMuMS04LjUgMTMuNWMtOC02LjQtMTcuNS0xMC4xLTI3LjktMTAuMS0xMS4xIDAtMTcuNSA0LjEtMTcuNSAxMS4yIDAgNy43IDcuOSAxMC43IDI0LjEgMTQuOCAyMSA1LjMgMzIuNiAxMi42IDMyLjYgMjkuMSAwIDE4LjEtMTQuMiAyOC42LTM2LjIgMjguNkMyMy42IDEwMC4yIDEwIDk0LjggMCA4NS41bDktMTMuN2M4LjMgNy4yIDE5LjMgMTIgMzEuMSAxMiAxMC44IDAgMTcuNC00LjIgMTcuNC0xMS40IDAtNy41LTcuMS0xMC40LTI0LTE1QzE0LjEgNTIuNCAzIDQ0LjkgMyAyOC44IDMgMTEuMyAxNy4zLjMgMzcuNC4zYzE0LjIgMCAyNi43IDQuNSAzNS44IDEyLjhaIi8+CiAgICA8cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMzEuNS4yYzI4LjggMCA0OS4zIDIxLjUgNDkuMyA1MHMtMjAuNSA1MC00OS4zIDUwLTQ5LjMtMjEuNS00OS4zLTUwIDIwLjUtNTAgNDkuMy01MFptMCAxNi45Yy0xOC4zIDAtMzAuOCAxMy43LTMwLjggMzMuMXMxMi41IDMzLjEgMzAuOCAzMy4xIDMwLjgtMTMuNyAzMC44LTMzLjEtMTIuNS0zMy4xLTMwLjgtMzMuMVoiLz4KICAgIDxwYXRoIGQ9Im0yNzQuNyAxOC4yLTEyLjEgMTEuNGMtNi4xLTgtMTQuMy0xMi42LTI1LjEtMTIuNi0xOSAwLTMyLjEgMTQtMzIuMSAzMy4yIDAgMTkgMTMuMiAzMyAzMi4yIDMzIDExIDAgMTkuNS00LjkgMjUuNS0xMi44bDEyLjMgMTEuNWMtOS4yIDExLjgtMjIgMTguMy0zOC42IDE4LjMtMjkuMSAwLTUwLjEtMjEuMi01MC4xLTUwIDAtMjguNSAyMS41LTUwIDUwLjQtNTAgMTYuMyAwIDI5IDYuMSAzNy42IDE4WiIvPgogICAgPHBhdGggZD0iTTI3OC4zIDIuMWg3Ny4xdjE2LjRoLTI5LjZ2ODAuMmgtMThWMTguNWgtMjkuNVoiLz4KICAgIDxwYXRoIGlkPSJsb3dlcmNhc2UtbyIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMzg0LjQgMjUuNGMyMi4zIDAgMzguNCAxNS44IDM4LjQgMzcuNHMtMTYuMSAzNy40LTM4LjQgMzcuNC0zOC43LTE1LjgtMzguNy0zNy40IDE2LjQtMzcuNCAzOC43LTM3LjRabTAgMTUuM2MtMTIuMiAwLTIwLjggOC44LTIwLjggMjIuMXM4LjYgMjIuMSAyMC44IDIyLjEgMjAuNi04LjggMjAuNi0yMi4xLTguNC0yMi4xLTIwLjYtMjIuMVoiLz4KICAgIDx1c2UgaHJlZj0iI2xvd2VyY2FzZS1vIiB4PSI4Mi4yIi8+CiAgICA8cGF0aCBkPSJNNTE1LjYtMWgxNy42djk5LjdoLTE3LjZaIi8+CiAgICA8cGF0aCBkPSJtNjAyIDM0LjctOCAxMi40Yy02LjYtNC45LTE0LjMtNy4yLTIxLjgtNy4yLTcgMC0xMS4xIDIuNS0xMS4xIDYuOSAwIDQuOSA1LjMgNi41IDE2LjQgOS4xIDE2IDMuOCAyNi4yIDkgMjYuMiAyMi4yIDAgMTMuOS0xMS4xIDIyLjEtMjkuMyAyMi4xLTEyLjggMC0yNC0zLjktMzIuMi0xMC43bDguMi0xMi41YzYuOSA1LjQgMTUuNCA4LjUgMjQuMyA4LjUgNy41IDAgMTEuOS0yLjUgMTEuOS03LjEgMC00LjYtNS4zLTYuNi0xNi41LTkuMy0xNS42LTMuNy0yNS44LTguOS0yNS44LTIxLjcgMC0xMy4zIDExLjUtMjIgMjguNC0yMiAxMS43IDAgMjIgMy40IDI5LjMgOS4zWiIvPgogIDwvZz4KPC9zdmc+Cg=="></div><nav aria-label="Scene"><button id="earth" aria-pressed="true">Globe</button><button id="sea" aria-pressed="false">Binary ocean</button></nav><button type="button" id="pace" aria-pressed="false" aria-keyshortcuts="s" title="Switch automatic motion between normal and half speed (S)"><kbd>S</kbd> <span>Normal speed</span></button></header>
+ <main><section class="arrival wrap">
+ <div class="welcome">
+ <h1><span id="scene-title">Land detail</span><span>.</span></h1>
+-<p id="note">Compare the density of the land dots. All 366 cities, their lights and the routes stay in place.</p>
++<p id="note">Change land density while keeping all 366 sites, 3,305 lights and routes.</p>
+ <div class="lab-modes" role="group" aria-label="Detail level">
+ <button data-level="0" aria-pressed="true" aria-keyshortcuts="a"><kbd>A</kbd>100%</button>
+@@ -162,5 +165,5 @@
+   </figure>
+ </section></main>
+-<footer class="wrap"><span>Use A, B or C to compare detail levels.</span><span>Local preview &nbsp; · &nbsp; Simulated traffic</span></footer><div class="ocean" aria-hidden="true" hidden></div>
++<footer class="wrap"><span>A / B / C change detail. S changes speed.</span><span>Local preview &nbsp; · &nbsp; Simulated traffic</span></footer><div class="ocean" aria-hidden="true" hidden></div>
+ <svg style="display:none" aria-hidden="true">  <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+   <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></symbol>
+@@ -182,15 +185,21 @@
+ const $=s=>document.querySelector(s);
+ const root=document.documentElement, trial=undefined;
++let pace=1;
++$('#pace').onclick=()=>{
++  pace=pace===1 ? .5 : 1;
++  $('#pace').setAttribute('aria-pressed',pace===.5);
++  $('#pace span').textContent=pace===1?'Normal speed':'Half speed';
++};
+ const fractions=[1,.75,.5];
+-let onWater=false,landIndex=0,waveIndex=0,landGL=false,landCount,applyLand=()=>{};
++let onWater=false,landIndex=0,waveIndex=0,landGL=false,landCount,lightCount=0,siteCount=0,applyLand=()=>{};
+ let sea,seaFrame,seaHold=false,seaClock,seaRows=[];
+ const seaSurface=$('.ocean');
+ function printStats(){
+   $('#scene-title').textContent=onWater?'Wave depth':'Land detail';
+-  $('#note').textContent=onWater?'Compare the length of the Binary trails. All four waves keep the same speed, height and color.':'Compare the density of the land dots. All 366 cities, their lights and the routes stay in place.';
++  $('#note').textContent=onWater?'Change the length of the Binary trails. All four crests keep their height and color.':'Change land density while keeping all '+siteCount+' sites, '+lightCount.toLocaleString('en-US')+' lights and routes.';
+   $('#measure-a').textContent=onWater?'Waves':'Land dots';
+   $('#measure-b').textContent=onWater?'Trail rows in total':'City sites';
+   $('#maps').textContent=onWater?'4':(landCount||0).toLocaleString('en-US');
+-  $('#frames').textContent=onWater?seaRows.reduce((a,n)=>a+n,0):'366';
++  $('#frames').textContent=onWater?seaRows.reduce((a,n)=>a+n,0):siteCount;
+   $('#hold').hidden=!onWater;
+   $('#hold').textContent=seaHold?'Play waves':'Pause waves';
+@@ -211,5 +220,5 @@
+   function tick(now){
+     const dt=seaClock(now);
+-    if(dt!==null)sea.advance(dt);
++    if(dt!==null)sea.advance(dt*pace);
+     seaFrame=requestAnimationFrame(tick);
+   }
+@@ -232,4 +241,5 @@
+ document.addEventListener('keydown',e=>{
+   if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
++  if(e.key.toLowerCase()==='s')$('#pace').click();
+   const i=['a','b','c'].indexOf(e.key.toLowerCase());
+   if(i>=0)level(i);
+@@ -297,14 +307,16 @@
+   canvas.addEventListener('webglcontextlost',()=>{landGL=false;refill=()=>{};applyLand(landIndex);printStats();});
+   return (map,width,height,cx,cy,radius,s1,c1,s2,c2)=>{
+-    const w=map.canvas.width,h=map.canvas.height;
++    const sx=map.canvas.width/width,sy=map.canvas.height/height;
++    const ox=Math.floor((cx-radius)*sx)-2,oy=Math.floor((cy-radius)*sy)-2;
++    const w=Math.ceil(2*radius*sx)+5,h=Math.ceil(2*radius*sy)+5;
+     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+     gl.viewport(0,0,w,h);
+     gl.uniform2f(viewport,w,h);
+-    gl.uniform2f(scale,w/width,h/height);
+-    gl.uniform3f(view,cx,cy,radius);
++    gl.uniform2f(scale,sx,sy);
++    gl.uniform3f(view,cx-ox/sx,cy-oy/sy,radius);
+     gl.uniform4f(turn,s1,c1,s2,c2);
+     gl.clear(gl.COLOR_BUFFER_BIT);
+     gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,count/4);
+-    map.drawImage(canvas,0,0,width,height);
++    map.drawImage(canvas,ox/sx,oy/sy,w/sx,h/sy);
+   };
+ }
+@@ -567,23 +579,33 @@
+ }
+
+-// The globe and text waves share a 30 Hz budget. Pass browser frame timestamps.
+-// A new clock after pause/resume avoids advancing the scene by the time away.
++// Local simulation candidate. Keep the nominal deadline on fast displays,
++// allowing near-30 Hz sources to draw every callback despite delivery jitter.
+ const backgroundFps = 30;
+ const period = 1000 / backgroundFps;
++const fastest = 1000 / 30.5;
++const jitter = 10;
++const epsilon = 1e-7;
+
+ function backgroundClock() {
+-  let previous, due;
++  let last, input, due, earliest, lead = jitter;
+   return now => {
+-    if (previous === undefined) {
+-      previous = now;
++    if (last === undefined) {
++      last = input = now;
+       due = now + period;
++      earliest = now + fastest - 12;
+       return 0;
+     }
+-    const elapsed = now - previous;
+-    // Allow 10 ms of delivery jitter around a 30 Hz remote session. Keep the
+-    // original deadlines on fast displays, and never replay missed draws.
+-    if (now < due - 10 || elapsed < 20) return null;
+-    due = (now - due >= period ? now : due) + period;
+-    previous = now;
++    // Count how far callbacks have run ahead of 30.5 Hz, even on skips.
++    // ±10 ms arrival jitter can consume 20 ms between two timestamps.
++    lead = Math.min(4 * jitter, Math.max(0, lead + fastest - (now - input)));
++    input = now;
++    const elapsed = now - last;
++    if (elapsed < 12 || now + epsilon < earliest) return null;
++    const early = now < due - 12;
++    if (early && lead > 2 * jitter + epsilon) return null;
++    due = (early || now - due >= period ? now : due) + period;
++    // Enforce the ceiling independently of changes in callback cadence.
++    earliest = Math.max(now, earliest + fastest);
++    last = now;
+     return Math.min(elapsed, 80) / 1000;
+   };
+@@ -769,4 +791,5 @@
+       width=cell=undefined;
+       resize();
++      if(onWater)printStats();
+     }
+     // Four crests like Particles, ordered from farthest to nearest.
+@@ -809,4 +832,13 @@
+       for(const layer of layers){
+         layer.crest=new Float32Array(Math.ceil((width+2*padding)/spacing)+1);
++        // Precompute the spatial terms of sin(a-b) and cos(a-b) on resize.
++        const basis=layer.crestBasis=new Float64Array(layer.crest.length*6);
++        for(let i=0,j=0;i<layer.crest.length;i++,j+=6){
++          const u=(i*spacing-padding)/width*layer.frequency;
++          const a=14*u+layer.phase,b=25*u+layer.phase*.5+.8,c=40*u+layer.phase*1.3;
++          basis[j]=.77*Math.sin(a);   basis[j+1]=-.77*Math.cos(a);
++          basis[j+2]=.35*Math.sin(b); basis[j+3]=-.35*Math.cos(b);
++          basis[j+4]=.15*Math.cos(c); basis[j+5]=.15*Math.sin(c);
++        }
+         layer.rows=Math.max(2,Math.round(height*layer.depth/((large?23:17)*layer.scale)));
+         layer.streams=Array.from({length:Math.ceil(width/step)+12},(_,i)=>({
+@@ -913,6 +945,10 @@
+       for(const layer of layers){
+         const t=position*layer.speed;
+-        for(let i=0;i<layer.crest.length;i++){
+-          layer.crest[i]=surface(layer,i*spacing-padding,0,t);
++        const ca=Math.cos(.91*t),sa=Math.sin(.91*t);
++        const cb=Math.cos(1.26*t),sb=Math.sin(1.26*t);
++        const cc=Math.cos(.45*t),sc=Math.sin(.45*t);
++        const q=layer.crestBasis,base=height*layer.level,amp=amplitude*layer.scale;
++        for(let i=0,j=0;i<layer.crest.length;i++,j+=6){
++          layer.crest[i]=base+amp*(q[j]*ca+q[j+1]*sa+q[j+2]*cb+q[j+3]*sb+q[j+4]*cc+q[j+5]*sc);
+         }
+       }
+@@ -928,5 +964,13 @@
+       })));
+     }
+-    return {setLevel(f){layers.forEach((layer,i)=>layer.depth=initial[i]*f);width=undefined;resize();},resize,palette,crests,dispose,advance(seconds){elapsed+=seconds;paint();}};
++    function setLevel(f){
++      for(const [i,layer] of layers.entries()){
++        layer.depth=initial[i]*f;
++        layer.rows=Math.max(2,Math.round(height*layer.depth/((large?23:17)*layer.scale)));
++      }
++      seaRows=layers.map(layer=>layer.rows);
++      paint();
++    }
++    return {setLevel,resize,palette,crests,dispose,advance(seconds){elapsed+=seconds;paint();}};
+   }
+
+@@ -955,18 +999,27 @@
+   // stay on the foreground canvas and use the current rotation every frame.
+   const atlas=makeCanvas();
+-  const map=atlas.getContext('2d');
++  let map=atlas.getContext('2d');
+   let mapLon,mapLat,mapWire,nextLand,texture;
+   let s1,c1,s2,c2;
+   const random=()=>(seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296;
+-  const network=createNetwork(data,d3,land,routeRandom);
++  // Keep route choices repeatable across comparison runs.
++  let routeSeed=318;
++  const network=createNetwork(data,d3,land,()=> (routeSeed=Math.imul(1664525,routeSeed)+1013904223>>>0)/4294967296);
+
+   // Sample land once in a flat map and rotate the resulting sphere of dots.
+   // Vary longitude spacing with latitude so polar dots maintain their density.
+-  const seedStart=seed;let lightSeed;function particles(density){seed=seedStart;
++  const seedStart=seed;
++  let lightSeed;
++  function maskData(){
+     const mask=makeCanvas();mask.width=1440;mask.height=720;
+     const m=mask.getContext('2d',{willReadFrequently:true});
+     const map=d3.geoEquirectangular().scale(720/PI).translate([720,360]);
+     m.beginPath();d3.geoPath(map,m)(land);m.fill();
+-    const pixels=m.getImageData(0,0,1440,720).data;
++    return m.getImageData(0,0,1440,720).data;
++  }
++  const fields=(()=>{
++    const pixels=maskData();
++    function particles(density){
++    seed=seedStart;
+     const dots=[];
+     function add(x,y,brightness){
+@@ -989,5 +1042,10 @@
+     return {dots:Float32Array.from(dots),lightsStart};
+   }
+-  const sets=fractions.map(f=>particles(f));let {dots,lightsStart}=sets[0];landCount=lightsStart/4;
++      return fractions.map(particles);
++  })();
++  let {dots,lightsStart}=fields[0];
++  landCount=lightsStart/4;
++  lightCount=dots.length/4-landCount;
++  siteCount=network.sites.length;
+   function disc(x,y,r,fill,stroke,weight=1){
+     ctx.beginPath();ctx.arc(x,y,r,0,tau);
+@@ -1026,5 +1084,5 @@
+   function paintMap(){
+     mapLon=lon;mapLat=lat;mapWire=wire;
+-    map.clearRect(0,0,width,height);
++    if(map!==ctx)map.clearRect(0,0,width,height);
+     const gradient=map.createRadialGradient(cx+radius*.5,cy-radius*.77,0,cx,cy,radius*1.65);
+     gradient.addColorStop(0,wire?'#112030':'#323452');
+@@ -1062,5 +1120,5 @@
+   }
+   const tones=['#558fd382','#86afe19c','#9acbffb8','#c4dbf5bd','#ffd1a6de','#fff0d7'];
+-  let drawFast;try{drawFast=makeLabDots(dots,lightsStart,tones);}catch{landGL=false;}const batches=tones.map(()=>[]);
++  let drawFast;try{drawFast=makeLabDots(dots,dots.length,tones);}catch{landGL=false;}const batches=tones.map(()=>[]);
+   const lengths=new Uint32Array(tones.length);
+   const fieldEnds=new Uint32Array(tones.length);
+@@ -1084,5 +1142,9 @@
+   function paintDots(){
+     lengths.fill(0);
+-    if(landGL&&drawFast)drawFast(map,width,height,cx,cy,radius,s1,c1,s2,c2);else projectDots(0,lightsStart);
++    if(landGL&&drawFast){
++      drawFast(map,width,height,cx,cy,radius,s1,c1,s2,c2);
++      return;
++    }
++    projectDots(0,lightsStart);
+     fieldEnds.set(lengths);
+     projectDots(lightsStart,dots.length);
+@@ -1104,4 +1166,11 @@
+   }
+   function surface(spinning){
++    // While turning the surface is unique. Rebuild the still cache on the first hold.
++    if(landGL&&!wire&&(spinning||drag||cameraShift(mapLon,mapLat)>0)){
++      const cache=map;
++      map=ctx;
++      try{paintMap();}finally{map=cache;mapWire=undefined;nextLand=null;}
++      return;
++    }
+     const shift=cameraShift(mapLon,mapLat);
+     const threshold=min(.55,1/dpr);
+@@ -1207,5 +1276,5 @@
+     ctx.globalAlpha=1;
+   }
+-  applyLand=i=>{({dots,lightsStart}=sets[i]);landCount=lightsStart/4;refill(dots,lightsStart);mapWire=undefined;nextLand=null;redraw();};return function paint(view){
++  applyLand=i=>{({dots,lightsStart}=fields[i]);landCount=lightsStart/4;refill(dots,dots.length);mapWire=undefined;nextLand=null;redraw();};return function paint(view){
+     const resize=width!==view.width||height!==view.height||dpr!==view.dpr;
+     ({width,height,cx,cy,radius,dpr,lon,lat,wire,paused,drag,time}=view);
+@@ -1311,5 +1380,5 @@
+       if(Math.abs(velocity)>.3){lon-=velocity*dt;velocity*=Math.exp(-dt*4.2);}
+       else if(now>hold){
+-        lon+=dt*spin;
++        lon+=dt*spin*pace;
+         lat+=(start[1]-lat)*(1-Math.exp(-dt*.75));
+         spinning=Math.abs(lat-start[1])<.01;

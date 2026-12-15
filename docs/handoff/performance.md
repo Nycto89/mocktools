@@ -6,6 +6,10 @@ Preserve the target application's existing loader and cache boundaries while com
 
 ## Compare rendering on a workstation
 
+See the [rendering audit](rendering/README.md) for the timing and layer study, test conditions and comparison worksheet. Use `python tests/profile_render.py --candidate` to try the revised clock, Wireframe and Binary calculations in this check. Use the command below for the baseline. Restart the process when switching builds. The report identifies each build.
+
+The [Detail & speed](http://127.0.0.1:8765/detail/) link opens the same isolated WebGL2 experiment in either build. It also [runs from disk](../../tests/render_check/detail.html). Keep A selected and press S to change only speed. Restore normal speed before trying B or C. A is the full-detail experiment. The regular login uses cached Canvas terrain.
+
 Use a fresh terminal in the checkout with the same Python environment as the preview. No browser driver, additional packages, database or running Django server are required.
 
 ```powershell

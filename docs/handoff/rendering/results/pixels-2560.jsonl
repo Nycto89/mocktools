@@ -1,0 +1,16 @@
+{"mode":"app","area":[1411,1042],"left":989.125,"top":144.9375,"engine":"field","fallback":false,"count":30,"bytes":1241511,"change":45819,"tiles":1031,"min":10245,"max":84145}
+{"mode":"full","area":[1411,1042],"left":989.125,"top":144.9375,"engine":"field","fallback":false,"count":30,"bytes":1466731,"change":57296,"tiles":1497,"min":56591,"max":58007}
+{"mode":"detail","area":[1411,1042],"left":989.125,"top":118.546875,"engine":"field","fallback":false,"count":30,"bytes":1314298,"change":66338,"tiles":1496,"min":65743,"max":66977}
+{"mode":"detail50","area":[1411,1042],"left":989.125,"top":118.546875,"engine":"field","fallback":false,"count":30,"bytes":1194459,"change":47163,"tiles":1494,"min":46648,"max":47783}
+{"mode":"wave","area":[2560,234],"left":0,"top":1037,"engine":"webgl2","fallback":false,"count":30,"bytes":375577,"change":15164,"tiles":726,"min":13519,"max":16721}
+{"mode":"detailwave","area":[2560,234],"left":0,"top":1037,"engine":"webgl2","fallback":false,"count":30,"bytes":383890,"change":15170,"tiles":727,"min":13519,"max":16781}
+{"mode":"detailwave50","area":[2560,234],"left":0,"top":1037,"engine":"webgl2","fallback":false,"count":30,"bytes":346928,"change":12646,"tiles":572,"min":11437,"max":14143}
+{"mode":"native","area":[1411,1042],"left":989.125,"top":144.9375,"engine":"field","fallback":false,"count":30,"bytes":1328773,"change":66339,"tiles":1496,"min":65743,"max":66978}
+{"mode":"optimized","area":[1411,1042],"left":989.125,"top":144.9375,"engine":"field","fallback":false,"count":30,"bytes":1299036,"change":66211,"tiles":1496,"min":65578,"max":66896}
+{"mode":"halfSpeed","area":[1411,1042],"left":989.125,"top":144.9375,"engine":"field","fallback":false,"count":30,"bytes":1230023,"change":39115,"tiles":1295,"min":38671,"max":39827}
+{"mode":"wavefast","area":[2560,234],"left":0,"top":1037,"engine":"webgl2","fallback":false,"count":30,"bytes":375590,"change":15164,"tiles":726,"min":13519,"max":16721}
+{"mode":"waveHalfSpeed","area":[2560,234],"left":0,"top":1037,"engine":"webgl2","fallback":false,"count":30,"bytes":297388,"change":7717,"tiles":426,"min":6625,"max":8760}
+{"mode":"candidate","area":[1411,1042],"left":989.125,"top":118.546875,"engine":"field","fallback":false,"count":30,"bytes":1324632,"change":66210,"tiles":1496,"min":65582,"max":66894}
+{"mode":"candidatewave","area":[2560,234],"left":0,"top":1037,"engine":"webgl2","fallback":false,"count":30,"bytes":378077,"change":15166,"tiles":726,"min":13519,"max":16721}
+{"mode":"wire","area":[1411,1042],"left":989.125,"top":144.9375,"engine":"field","fallback":false,"count":30,"bytes":1428335,"change":43336,"tiles":1950,"min":42717,"max":44207}
+{"mode":"wirefix","area":[1411,1042],"left":989.125,"top":144.9375,"engine":"field","fallback":false,"count":30,"bytes":1402572,"change":43522,"tiles":1953,"min":42908,"max":44388}

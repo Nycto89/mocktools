@@ -227,7 +227,7 @@
     controller.viewport = viewport();
     active = controller;
     const sequence = experiment ? trials : scenes;
-    const result = {size:size(), viewport:controller.viewport, dpr:devicePixelRatio, rows:[], experiment};
+    const result = {size:$('build').textContent+' · '+size(), viewport:controller.viewport, dpr:devicePixelRatio, rows:[], experiment};
     $('message').textContent = '';
     $('manual').hidden = true;
     $('stage').hidden = false;

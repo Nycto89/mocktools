@@ -15,7 +15,7 @@ TYPES = {
 }
 
 
-def resources():
+def resources(*, candidate=False):
     """Freeze a fresh fictional session. Serve its HTML only, never its cookie or routes."""
     sys.path.insert(0, str(ROOT))
     os.environ["DJANGO_SETTINGS_MODULE"] = "mocktools.preview_settings"
@@ -45,6 +45,10 @@ def resources():
         )
     pages["/remote/"] = TYPES[".html"], (CHECK / "remote.html").read_bytes()
     pages["/remote.js"] = TYPES[".js"], (CHECK / "remote.js").read_bytes()
+    pages["/detail/"] = TYPES[".html"], (CHECK / "detail.html").read_bytes()
+    if candidate:
+        mime, index = pages["/"]
+        pages["/"] = mime, index.replace(b'id="build">Baseline', b'id="build">Candidate', 1)
     # Only files needed by the two fixtures. The checkout itself is never a web root.
     static = ROOT / "static"
     assets = [
@@ -62,7 +66,11 @@ def resources():
         "holocron", "logo-dark", "oryn", "waypoint", "wellspring",
     )]
     for name in assets:
+        # The test server substitutes only these modules, at their original
+        # URLs so imports in the main thread and the worker stay consistent.
         asset = static / name
+        if candidate and name in {"dashboard/motion.js", "dashboard/tweaks.js", "soctools_login/soctools.js"}:
+            asset = CHECK.parent / "render_audit" / "candidate" / "static" / name
         pages["/static/" + name] = TYPES[asset.suffix], asset.read_bytes()
     return pages
 
@@ -83,7 +91,8 @@ class CheckHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(content)))
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "SAMEORIGIN")
-        self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; "
+        fonts = "font-src data:; " if urlsplit(self.path).path == "/detail/" else ""
+        self.send_header("Content-Security-Policy", fonts + "default-src 'self'; script-src 'self' 'unsafe-inline'; "
                          "style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; "
                          "worker-src 'self'; "
                          "frame-ancestors 'self'; form-action 'none'; object-src 'none'; base-uri 'none'")
@@ -98,16 +107,19 @@ class CheckHandler(BaseHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765, help="Loopback port (default 8765)")
+    parser.add_argument("--candidate", action="store_true",
+                        help="Try revised frame timing, Wireframe and wave math in the profiler only.")
     args = parser.parse_args()
     if not 0 <= args.port <= 65535:
         parser.error("Choose a port between 0 and 65535.")
-    pages = resources()
+    pages = resources(candidate=args.candidate)
     try:
         server = ThreadingHTTPServer(("127.0.0.1", args.port), CheckHandler)
     except OSError as exc:
         parser.error(f"{exc}. Try --port 0 to choose a free port.")
     with server:
         server.pages = pages
+        print("Candidate" if args.candidate else "Baseline", flush=True)
         print(f"Open http://127.0.0.1:{server.server_port}/ in the browser to compare. Ctrl+C stops the check.",
               flush=True)
         try:

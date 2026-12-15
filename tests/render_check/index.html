@@ -12,11 +12,12 @@
 <main>
   <header>
     <img src="/static/ascendancy/logo-dark.svg" width="151" height="28" alt="SOCTools">
-    <span>Atlas &nbsp; / &nbsp; Local preview</span>
+    <span>Atlas &nbsp; / &nbsp; <strong id="build">Baseline</strong></span>
   </header>
   <div class="row">
     <h1>Rendering check<span>.</span></h1>
     <div class="actions">
+      <a class="remote-link" href="/detail/">Detail &amp; speed</a>
       <a class="remote-link" href="/remote/">Remote comparison</a>
       <button id="experiments">Compare renderers</button>
       <button id="start" class="primary">Start check</button>
@@ -34,6 +35,7 @@
     </ol>
     <aside>
       <h2>Still seeing lag or blocky text?</h2>
+      <p>Use <strong>Detail &amp; speed</strong> to compare the same experimental globe and ocean in either build. Start at full detail. Press <kbd>S</kbd> for half speed, then press it again before changing density with <kbd>A</kbd>, <kbd>B</kbd> or <kbd>C</kbd>.</p>
       <p>Choose <strong>Remote comparison</strong> to try the controls yourself. Compare Original and Flow while the globe rotates. Then use Steady and Still to check how the detail changes when motion settles.</p>
       <p>Choose <strong>Compare renderers</strong> for a 25-second trial. Watch the globe on the main thread and in a worker. Compare Binary in Canvas and WebGL2, then look at the larger letters. Your preferences stay unchanged.</p>
     </aside>

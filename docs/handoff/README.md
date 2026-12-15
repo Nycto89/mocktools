@@ -27,7 +27,7 @@ For all three handoffs, use the [design standards](../../DESIGN.md) and [interac
 | Analyst and manager | 0:19 dashboard · 0:41 Case Queue · 0:47 profile · 0:59 roles · 1:13 team analytics · 1:25 display controls | Pages 3–12 cover the dashboard, profile, teams and roles. Page 6 covers motion. |
 | Administrator | 0:19 overview · 0:31 API activity · 0:46 exports · 0:58 registry · 1:11 team catalog · 1:25 access · 1:32 offboarding · 1:43 audit | Pages 13–24 cover reporting and administration. Page 25 covers the port. |
 
-The films use synthetic records. Use the running preview for interaction details. The [performance worksheet](performance.md) and [audit examples](audit/README.md) support the redesign. They are separate from the AI pilot.
+The films use synthetic records. Use the running preview for interaction details. The [performance worksheet](performance.md), [rendering audit and test steps](rendering/README.md) and [audit examples](audit/README.md) support the redesign. They are separate from the AI pilot.
 
 ## First read-only request for a coding assistant
 

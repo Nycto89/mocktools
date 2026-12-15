@@ -1,0 +1,190 @@
+{
+  "/static/dashboard/motion.js": {
+    "baseHash": "b315f040629e7126b99aa588d17fbeb161ddfa966f583386cced0a8275838e7f",
+    "sourceHash": "8457f39a68666c9622910e16e6b61c9c2499dc03ff97a1f5f6e863d163f73ee3"
+  },
+  "/static/dashboard/tweaks.js": {
+    "baseHash": "04a7156fa039c26cacd31a0ee7529b4291c261cf52100bacfc03c04e8f567486",
+    "sourceHash": "efc5960776ef811d00982c7abb94917134e58bc9b3ca9e892d727b23e36e0d17"
+  },
+  "/static/soctools_login/soctools.js": {
+    "baseHash": "f5b42e434707049c1eebf881ebedeb6e8ecbc1c8c890576f167c03208edeb9ff",
+    "sourceHash": "18ea84dc91af7e469e49924bbe890af27b6980d2e346cee956b8e92bac1546d3"
+  },
+  "/tests/render_check/detail.html": {
+    "baseHash": "7faad8037d1d7ec7ac089b96b3330e9981500d55d76cb971774c15069e4361a6",
+    "sourceHash": "6a218ccddba727029bdff0d0cc3868cd47ff0872d98249579752b75d1b5c016d",
+    "edits": [
+      [
+        161635,
+        295,
+        ""
+      ],
+      [
+        165346,
+        186,
+        "small>Atlas &nbsp; / &nbsp; Detail comparison</small"
+      ],
+      [
+        165681,
+        71,
+        "ompare the density of the land dots. All 366 cities, their lights and the routes stay in place"
+      ],
+      [
+        167599,
+        40,
+        "Use A, B or C to compare detail levels"
+      ],
+      [
+        455286,
+        187,
+        ""
+      ],
+      [
+        455566,
+        25,
+        ""
+      ],
+      [
+        455817,
+        201,
+        "ompare the length of the Binary trails. All four waves keep the same speed, height and color.':'Compare the density of the land dots. All 366 cities, their lights and the routes stay in place"
+      ],
+      [
+        456296,
+        9,
+        "'366'"
+      ],
+      [
+        457071,
+        5,
+        ""
+      ],
+      [
+        457881,
+        51,
+        ""
+      ],
+      [
+        460932,
+        193,
+        "w=map.canvas.width,h=map.canvas.height"
+      ],
+      [
+        461285,
+        46,
+        "w/width,h/height);\n    gl.uniform3f(view,cx,c"
+      ],
+      [
+        461497,
+        21,
+        "0,0,width,height"
+      ],
+      [
+        608648,
+        149,
+        "The globe and text waves share a 30 Hz budget. Pass browser frame timestamps.\n// A new clock after pause/resume avoids advancing the scene by the time away"
+      ],
+      [
+        608862,
+        70,
+        ""
+      ],
+      [
+        608968,
+        41,
+        "previous, due"
+      ],
+      [
+        609037,
+        40,
+        "previous === undefined) {\n      previous"
+      ],
+      [
+        609111,
+        37,
+        ""
+      ],
+      [
+        609174,
+        618,
+        "const elapsed = now - previous;\n    // Allow 10 ms of delivery jitter around a 30 Hz remote session. Keep the\n    // original deadlines on fast displays, and never replay missed draws.\n    if (now < due - 10 || elapsed < 20) return null;\n    due = (now - due >= period ? now : due) + period;\n    previous"
+      ],
+      [
+        616165,
+        31,
+        ""
+      ],
+      [
+        618366,
+        564,
+        ""
+      ],
+      [
+        623272,
+        385,
+        "for(let i=0;i<layer.crest.length;i++){\n          layer.crest[i]=surface(layer,i*spacing-padding,0,t"
+      ],
+      [
+        624130,
+        289,
+        "return {setLevel(f){layers.forEach((layer,i)=>layer.depth=initial[i]*f);width=undefined;resize();}"
+      ],
+      [
+        625444,
+        2,
+        "cons"
+      ],
+      [
+        625620,
+        192,
+        "const network=createNetwork(data,d3,land,routeRandom"
+      ],
+      [
+        625996,
+        40,
+        "let lightSeed;function particles(density){seed=seedStart;"
+      ],
+      [
+        626289,
+        148,
+        "const pixels=m.getImageData(0,0,1440,720).data"
+      ],
+      [
+        627260,
+        178,
+        "const sets=fractions.map(f=>particles(f));let {dots,lightsStart}=sets[0];landCount=lightsStart/4"
+      ],
+      [
+        629126,
+        13,
+        ""
+      ],
+      [
+        630973,
+        11,
+        "lightsStart"
+      ],
+      [
+        631838,
+        84,
+        "drawFast(map,width,height,cx,cy,radius,s1,c1,s2,c2);else"
+      ],
+      [
+        632670,
+        290,
+        ""
+      ],
+      [
+        636846,
+        58,
+        "sets[i]);landCount=lightsStart/4;refill(dots,lightsStart"
+      ],
+      [
+        641308,
+        5,
+        ""
+      ]
+    ]
+  }
+}
