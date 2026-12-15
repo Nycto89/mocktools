@@ -24,7 +24,7 @@ void main(){
   color=texelFetch(sheet,ivec2(pixel),0)*alpha;
 }`;
 
-export function glyphBatch(canvas,fail){
+export function glyphBatch(canvas){
   const gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:true,
     antialias:false,depth:false,stencil:false});
   if(!gl)throw Error('WebGL2 unavailable');
@@ -43,11 +43,13 @@ export function glyphBatch(canvas,fail){
   const cellSize=gl.getUniformLocation(program,'cell');
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+  const texture=gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D,texture);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
-  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+  const buffer=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
   for(const index of [0,1]){
     gl.enableVertexAttribArray(index);
     gl.vertexAttribPointer(index,index===0?4:1,gl.FLOAT,false,20,index*16);
@@ -84,8 +86,14 @@ export function glyphBatch(canvas,fail){
       // Check setup once, outside measured frames. Never force a GPU readback.
       if(check){
         check=false;
-        if(gl.getError()!==gl.NO_ERROR)fail();
+        if(gl.getError()!==gl.NO_ERROR)throw Error('Glyph upload failed');
       }
+    },
+    dispose(){
+      gl.deleteTexture(texture);
+      gl.deleteBuffer(buffer);
+      gl.deleteProgram(program);
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
     }
   };
 }

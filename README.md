@@ -50,8 +50,8 @@ Open [the preview](http://127.0.0.1:8000/) in a desktop browser. Stop with Ctrl+
 
 For a choppy globe or a pixelated ocean, run `python tests/profile_render.py` with the preview environment active. Restart the check after updating the checkout. This separate loopback server works independently of the regular preview.
 
-- **[Remote comparison](http://127.0.0.1:8765/remote/)** lets you drag the globe and try search and a tool dialog under Original, Steady and Still. Use the same steps in person and remotely. [What to compare](docs/handoff/performance.md#remote-comparison)
-- **[Start check](http://127.0.0.1:8765/)** measures seven scenes in about 40 seconds. Choose **Compare renderers** for a separate 25-second trial. See [what the measurements mean](docs/handoff/performance.md#compare-rendering-on-a-workstation) and [why Canvas remains the default](docs/handoff/performance.md#renderer-decision).
+- **[Remote comparison](http://127.0.0.1:8765/remote/)** lets you drag the globe and try search and a tool dialog under Original, Flow, Steady and Still. Flow keeps the rotation and moving crests while holding fine patterns in place. [What to compare](docs/handoff/performance.md#remote-comparison)
+- **[Start check](http://127.0.0.1:8765/)** measures seven scenes in about 40 seconds. Choose **Compare renderers** for a separate 25-second trial. See [what the measurements mean](docs/handoff/performance.md#compare-rendering-on-a-workstation) and [how the preview selects its renderers](docs/handoff/performance.md#renderer-decision).
 
 Run the following from the checkout root in a second terminal. The Python application tests and the independent synthetic event checks have different scopes.
 
@@ -68,6 +68,7 @@ The globe tests need Node.js with native module support. The browser walkthrough
 node --test tests/globe.test.mjs
 node tests/preview.cjs http://127.0.0.1:8000
 node tests/motion.cjs http://127.0.0.1:8000
+node tests/ocean.cjs http://127.0.0.1:8000
 ```
 
 ## Porting the design

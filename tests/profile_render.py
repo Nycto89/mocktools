@@ -39,7 +39,7 @@ def resources():
         )
         pages[f"/compare-{name}/"] = TYPES[".html"], trial
 
-    for file in ("index.html", "check.js", "check.css", "trial.js", "globe-worker.js", "glyph-batch.js"):
+    for file in ("index.html", "check.js", "check.css", "trial.js", "globe-worker.js"):
         pages["/" if file == "index.html" else "/" + file] = (
             TYPES[Path(file).suffix], (CHECK / file).read_bytes()
         )
@@ -50,6 +50,7 @@ def resources():
     assets = [
         "bootstrap/css/bootstrap.min.css", "bootstrap/js/bootstrap.bundle.min.js",
         "css/secops.css", "dashboard/tweaks.js", "dashboard/motion.js", "preview/frame.css", "preview/session.js",
+        "dashboard/glyph-batch.js",
         "preview/tools.js", "preview/tools.css", "soctools_login/soctools.css",
         "soctools_login/soctools.js", "soctools_login/geography.js", "soctools_login/routes.js",
         "soctools_login/sphere.js",

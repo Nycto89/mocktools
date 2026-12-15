@@ -36,30 +36,37 @@ The check renders fresh sample Login and Tools pages in memory and serves them w
 **Check direct and remote use before accepting a display change.** A browser can draw steadily while a viewer sees blurred characters or uneven motion. The profiler has no access to the remote display stream.
 
 1. Start `python tests/profile_render.py` on the computer running the browser. Restart this process after updating. Open [Remote comparison](http://127.0.0.1:8765/remote/) or choose it on the profiler home page. It uses local sample data and leaves the regular site and saved preferences alone.
-2. Use **Original**, **Steady**, then **Still**. Try them again in reverse order. Each change restarts the sample with the same routes and starting view. Only one scene runs at a time. The toolbar occupies some height. Match browser size and zoom between sessions.
+2. Use **Original**, **Flow**, **Steady**, then **Still**. Try them again in reverse order. Each change restarts the same sample. Only one scene runs at a time. Match browser size and zoom between sessions. Note the first few seconds separately from the settled picture. On Tools the hint identifies the active renderer.
 3. In **Globe**, watch the land dots and moving packets for 10 seconds. Drag, release and use the arrow keys. In **Tools**, watch the digits where the waves cross. Type `prettify`, press Enter and close the sample dialog. Only the comparison controls and sample interactions are enabled. No tool runs.
 4. Repeat over the normal remote connection and any other supported delivery path. Keep a private note for each combination of screen, mode and connection. Rate fine detail, motion at rest, manual rotation and input response separately. If available, compare the session's actual frame rate, codec and latency in the approved support tools. Leave workstation policy and user settings unchanged.
 
 | Mode | Globe | Binary ocean |
 | --- | --- | --- |
 | Original | Automatic rotation, live routes and manual rotation | Four moving waves and changing characters |
+| Flow | Continents, borders, city lights and routes move across a fixed dot pattern and longitude grid. | Four waves of light travel through larger stationary digits. Each position shows the strongest passing color. |
 | Steady | The camera holds between manual turns. Routes, packets and arrival pulses stay live. | The four wave shapes stay in place. Highlights travel along them and the leading digits change. |
 | Still | Paused until manually turned | Fixed image with the normal dialog opening |
 
-Steady is an experiment in the profiler only. Both animated modes target 30 FPS at the same canvas scale. Still starts selected when the browser requests reduced motion. There is no remote-session detection or new display preference.
+Flow and Steady are experiments in the profiler only. The animated modes target 30 FPS with the same backing pixel ratio. Still starts selected when the browser requests reduced motion. No remote-session detection or new display preference is needed. Original and Steady now use the same WebGL2 selection and fallback as Tools. Earlier versions of this comparison used Canvas for both.
 
-**How to decide.** If Steady looks clearer than Original on repeated remote trials, compare the loss of automatic rotation and wave travel with the improvement. If drag alone still breaks up, assess it separately because dragging changes the whole map. If even Still looks soft, inspect scaling and remote delivery before changing the animation. If typing or controls lag in Still, investigate that delay independently.
+**How to decide.** Start with Original and Flow. Look for a clear coastline in motion, attached traces, readable digits and responsive dragging. If Steady looks clearer, weigh that benefit against losing automatic rotation and wave travel. If even Still looks soft, inspect scaling and remote delivery before changing the animation. If typing or controls lag in Still, investigate that delay independently.
 
 Keep a proposed default in review until real users can read the screen, follow the packets and use search and dialogs comfortably across the supported connections. A good result on a direct desktop alone leaves the remote case open. Recheck the actual application after integrating any change. Restore the original presentation if it regresses. Ordinary users should never have to select a connection type.
 
 ### Local evidence and limits
 
-One synthetic Chrome run at 2560 × 1271 CSS pixels and 1× scale used identical starting frames and fixed 30 Hz timestamps. The first measurement counted 16 × 16 tiles where any RGB channel of a pixel changed by at least 8 on a 0–255 scale. The second encoded each canvas independently at the same quality. Both used a solid dark background (`#060d1b`), with no manual rotation or other interaction.
+One synthetic Chrome run at 2560 × 1271 CSS pixels and 1× scale used identical simulation times at 30 Hz. A changed pixel had a difference of at least 8 in any RGB channel on a 0–255 scale. A 16 × 16 tile counted once if any pixel in it changed. A separate test encoded the same screen regions against a solid dark background (`#060d1b`), without manual interaction. Binary used WebGL2. The ocean sample includes the full host height to keep character margins comparable.
 
-| Canvas | Mean changed tiles per update, Original → Steady | Encoded size reduction |
-| --- | ---: | ---: |
-| Globe, 1411 × 1042 | 1,048 → 140 | about 84% |
-| Binary, 2560 × 234 | 899 → 20 | about 58% |
+| Region and mode | Changed pixels per update | Changed tiles per update | Encoded bytes over 4 seconds | Reduction from Original |
+| --- | ---: | ---: | ---: | ---: |
+| Globe 1411 × 1042 · Original | 47,196 | 1,048 | 4,507,390 | — |
+| Globe · Flow | 20,570 | 762 | 2,746,453 | 39% |
+| Globe · Steady | 5,428 | 140 | 682,759 | 85% |
+| Binary 2560 × 394 · Original | 20,432 | 899 | 1,238,018 | — |
+| Binary · Flow | 603 | 20 | 951,129 | 23% |
+| Binary · Steady | 560 | 20 | 430,257 | 65% |
+
+Small changes in brightness below the pixel threshold can still contribute to the encoded size. Flow and Steady illustrate this in the Binary rows. Flow also changes both character size and motion. Use the renderer comparison to isolate WebGL2 from typography.
 
 With the [optional browser test setup](../../README.md#verify-the-reference), run `node tests/remote.cjs http://127.0.0.1:8765/` to check interactions, isolation and 60 frame differences per scene. The separate lab encode used 120 frames per scene, H.264 via libx264, YUV 4:2:0, CRF 20, veryfast, zerolatency, four threads and a 120-frame keyframe interval. The odd globe width was padded by one pixel. The profiler needs no encoder.
 
@@ -67,7 +74,7 @@ These numbers describe isolated artwork and one encoding configuration. They can
 
 ## Compare renderers
 
-Use the same local check and choose **Compare renderers**. This separate 25-second test plays five scenes at the same 30 FPS target. It uses browser features and the libraries already in the checkout. No new packages, browser flags or policy changes are required. The experiments run only in the local check. The sign-in page and Tools keep their current Canvas renderer.
+Use the same local check and choose **Compare renderers**. This separate 25-second test plays five scenes at the same 30 FPS target. It uses browser features and the libraries already in the checkout. No new packages, browser flags or policy changes are required. Only the local check can force a renderer or try the globe worker.
 
 | Scenes | Change under test | Decision |
 | --- | --- | --- |
@@ -83,7 +90,15 @@ For maintainers, `node tests/renderers.cjs http://127.0.0.1:8765/` uses the exis
 
 ## Renderer decision
 
-**Keep Canvas 2D for the globe and character waves at 30 FPS. Keep SVG for Particles.** The worker, WebGL2 and larger characters stay in **Compare renderers**. The visual comparison did not establish a clear improvement in motion or readability.
+**Use Canvas 2D for the globe, WebGL2 for the character waves when available and SVG for Particles.** Keep the 30 FPS target. The visual review favored the original Canvas globe and found WebGL2 clearer for Binary. The worker stays in the comparison. Wireframe now redraws its grid on each camera change, including slow rotation. A stationary grid remains cached while packets move.
+
+Ship [the glyph batch](../../static/dashboard/glyph-batch.js) with [the ocean module](../../static/dashboard/tweaks.js). Binary, Matrix, Travelers and Sci-Fi share the renderer and retain their four waves. The browser submits the visible characters in one instanced draw. If setup fails, a texture fails to upload or the context is lost, the page switches to larger Canvas characters without reloading or changing saved preferences. It retries WebGL2 on a future page load. The normal check labels Binary rows **WebGL2** or **Larger**. A forced WebGL2 trial still reports **Unavailable** if it fails.
+
+Run `node tests/ocean.cjs http://127.0.0.1:8000` against the Django preview for animation, theme and size changes, a blocked context, shader or texture failure and loss while paused. Confirm legibility of all four alphabets on target machines. The direct visual feedback so far covered Binary.
+
+In one local check at 2560 × 1271 CSS pixels and 1× scale, the globe, Wireframe and WebGL2 Binary each drew 30 times per second. P95 draw times were 2.5, 1.5 and 1.2 ms respectively, with no callback gaps over 50 ms. That run did not reproduce the intermittent long gaps reported in a remote test. The changes to Wireframe address the cadence of the grid itself. A cached grid could previously stay still across multiple packet updates. Retest the filled globe over the actual connection.
+
+### Earlier renderer comparison
 
 The table shows one local automated run of the synthetic comparison on the `8d92a60` baseline. A test harness paced browser callbacks at approximately 30 Hz. Each scene ran for four measured seconds after warm-up at 2560 × 1271 CSS pixels and 1× scale. The built-in comparison uses the browser's actual callbacks. Treat these examples as interpretation aids. Measure each deployment separately.
 
@@ -124,7 +139,7 @@ Use the same 30 FPS background target for everyone. No user needs to identify a 
 
 - Ship [the shared clock](../../static/dashboard/motion.js) with both JavaScript modules. Preserve their relative imports and the module script tag in [the base template](../../templates/base.html). Release the templates and static files together. Restart any running preview or rendering check after a pull.
 - Use browser animation timestamps for the globe and all four character patterns. Keep rotation, packet travel and wave speed independent of the refresh rate. Skip missed updates, stop canvas loops in a hidden tab and restart with a fresh clock. Keep the particle waves on stepped SVG transforms. Apply the budget only to decorative motion. Search, navigation and dialog controls remain independent.
-- Reuse terrain, dots and lighting between small camera changes. Project the next coastline on a lighter frame during steady rotation. Check its position before reuse and discard it on resize. Keep sites and packets live on the foreground canvas.
+- Reuse the filled terrain, dots and lighting between subpixel camera changes. Project the next coastline on a lighter frame during steady rotation. Check its position before reuse and discard it on resize. Keep sites and packets live on the foreground canvas. Keep Wireframe synchronized with each turn.
 - Draw the wave symbols at their final backing size, with whole-pixel placement and space between trails. Preserve the existing resolution limits of 2× for both canvases and three million backing pixels for the globe. Avoid scaling the canvas with a CSS transform.
 
 ### Release checks

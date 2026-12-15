@@ -91,19 +91,22 @@
   function measure(win, canvas, scene, signal) {
     return new Promise((resolve,reject) => {
       const draws = [], gaps = [];
-      const ctx = canvas?.getContext('2d');
-      const original = ctx?.clearRect;
+      const renderer = canvas?.dataset.renderer;
+      const gpu = renderer === 'webgl2';
+      const ctx = canvas?.getContext(gpu ? 'webgl2' : '2d');
+      const clear = gpu ? 'clear' : 'clearRect';
+      const original = ctx?.[clear];
       let first, last, recording = false, handle;
       function cleanup() {
         recording = false;
-        if (ctx) ctx.clearRect = original;
+        if (ctx) ctx[clear] = original;
         win.cancelAnimationFrame(handle);
         signal.removeEventListener('abort', cleanup);
       }
       signal.addEventListener('abort', cleanup, {once:true});
       // Both real canvas painters clear the visible surface exactly once per redraw.
       // Time only the issuing task, never force pixel readback or a GPU flush.
-      if (ctx) ctx.clearRect = function(...args) {
+      if (ctx) ctx[clear] = function(...args) {
         if (recording) {
           const start = performance.now();
           queueMicrotask(() => { if (recording) draws.push(performance.now() - start); });
@@ -111,6 +114,11 @@
         return original.apply(this, args);
       };
       function tick() {
+        if (canvas && !canvas.isConnected) {
+          cleanup();
+          reject(new Error('The renderer changed during measurement. Run the check again.'));
+          return;
+        }
         const now = performance.now();
         if (first === undefined) {
           first = now;
@@ -131,7 +139,9 @@
           return;
         }
         const scale = canvas ? Number((canvas.width / canvas.getBoundingClientRect().width).toFixed(2)) : null;
-        resolve({name:scene.name, callbacks:round(gaps.length / seconds), gap:p95(gaps),
+        const engine = gpu ? 'WebGL2' : renderer === 'large' ? 'Larger' : '';
+        const name = engine ? scene.name+' · '+engine : scene.name;
+        resolve({name, callbacks:round(gaps.length / seconds), gap:p95(gaps),
           stalls:gaps.filter(gap => gap > 50).length, draws:canvas ? round(draws.length / seconds) : null,
           draw:p95(draws), scale});
       }
@@ -298,7 +308,7 @@
         : 'The two runs used different viewport sizes or pixel ratios. Match them before comparing.';
     }
     $('compare').textContent = comparison;
-    $('summary').value = ['Atlas rendering check v2 | ' + result.size + ' | 4 s per scene | 30 FPS target',
+    $('summary').value = ['Atlas rendering check v3 | ' + result.size + ' | 4 s per scene | 30 FPS target',
       'Scene | callbacks/s | P95 gap ms | gaps >50 ms | redraws/s | P95 draw ms | canvas scale',
       ...result.rows.map(row => [row.name,row.callbacks,row.gap,row.stalls,row.draws,row.draw,row.scale]
         .map(v => v === null ? '-' : v).join(' | '))].join('\n');

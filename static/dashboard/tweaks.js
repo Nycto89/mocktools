@@ -1,4 +1,5 @@
 import {backgroundClock} from './motion.js';
+import {glyphBatch} from './glyph-batch.js';
 
 (() => {
   const $ = s=>document.querySelector(s);
@@ -370,18 +371,54 @@ import {backgroundClock} from './motion.js';
     return sheet;
   }
 
+  let gpuUnavailable=false;
   function characterWaves(host,style){
     const alphabet=oceanAlphabet(style);
     // A new Sci-Fi mix on each selection, stable while paused or recoloring.
     const sequenceSeed=style==='sci-fi' ? Math.floor(Math.random()*4294967296) : 1842;
-    const canvas=document.createElement('canvas');
-    // Only the standalone comparison can supply a different sprite batch,
-    // character size or steady field. The site uses the original Canvas 2D path.
+    // Explicit renderer selection belongs only to the isolated comparison.
+    // Ordinary pages try one GPU batch, then use the more legible Canvas
+    // spacing if the browser cannot keep a working WebGL2 context.
     const steady=trial?.steady;
-    const gpu=trial?.batch?.(canvas);
-    const large=trial?.large;
-    const ctx=gpu ? null : canvas.getContext('2d');
+    const fixedDigits=trial?.flow;
+    const plain=trial?.mode==='canvas';
+    let large=trial?.mode==='large'||!!fixedDigits||gpuUnavailable;
+    let canvas=document.createElement('canvas'),gpu,ctx;
+    if(!plain&&trial?.mode!=='large'&&!gpuUnavailable){
+      try{
+        gpu=glyphBatch(canvas);
+        canvas.addEventListener('webglcontextlost',fallback);
+      }catch{
+        // A failed shader can leave the canvas bound to WebGL.
+        if(trial?.mode==='webgl')trial.fail();
+        gpuUnavailable=large=true;
+        canvas=document.createElement('canvas');
+      }
+    }
+    if(!gpu)ctx=canvas.getContext('2d');
+    canvas.dataset.renderer=gpu?'webgl2':large?'large':'canvas';
     host.append(canvas);
+    function dispose(){
+      if(!gpu)return;
+      canvas.removeEventListener('webglcontextlost',fallback);
+      gpu.dispose();
+      gpu=null;
+    }
+    function fallback(){
+      if(!gpu)return;
+      if(trial?.mode==='webgl')trial.fail();
+      dispose();
+      gpuUnavailable=large=true;
+      const replacement=canvas.cloneNode(false);
+      replacement.dataset.renderer='large';
+      canvas.replaceWith(replacement);
+      canvas=replacement;
+      ctx=canvas.getContext('2d');
+      // Rebuild the glyphs immediately, even in Still. Preserve the clock
+      // and random sequence without starting a second animation loop.
+      width=cell=undefined;
+      resize();
+    }
     // Four crests like Particles, ordered from farthest to nearest.
     // Speed controls travel direction while the rain always falls down the face.
     const layers=[
@@ -492,21 +529,34 @@ import {backgroundClock} from './motion.js';
           c.crestY=y;
           c.visible=alpha>.28;
         }
-        // A one-to-one copy avoids resampling tiny bright strokes as the wave moves.
-        const leftPx=Math.round(x*ratio-cell/2);
-        const topPx=Math.round((y-top)*ratio-cell/2);
-        if(gpu)gpu.add(leftPx,topPx,ch,ink,alpha);
-        else{
-          ctx.globalAlpha=alpha;
-          ctx.drawImage(sheet,cell*ch,cell*ink,cell,cell,leftPx,topPx,cell,cell);
-        }
+        put(x,y,ink,ch,alpha);
+      }
+    }
+    function put(x,y,ink,ch,alpha){
+      // A one-to-one copy avoids resampling tiny bright strokes as the wave moves.
+      const leftPx=Math.round(x*ratio-cell/2);
+      const topPx=Math.round((y-top)*ratio-cell/2);
+      if(gpu)gpu.add(leftPx,topPx,ch,ink,alpha);
+      else{
+        ctx.globalAlpha=alpha;
+        ctx.drawImage(sheet,cell*ch,cell*ink,cell,cell,leftPx,topPx,cell,cell);
       }
     }
     function paint(){
       if(!sheet||!width||!height)return;
+      if(!gpu)return render();
+      try{render();}catch{fallback();}
+    }
+    function render(){
       const started=trial && performance.now();
       if(gpu)gpu.begin(sheet,cell);
       else ctx.clearRect(0,0,canvas.width,canvas.height);
+      if(fixedDigits)fixedDigits(layers,elapsed,surface,width,height,top,put);
+      else drawStreams();
+      gpu?.end();
+      trial?.record(started);
+    }
+    function drawStreams(){
       // The Steady trial sends light along fixed crests. Only their leading
       // symbols change, so entire columns of small strokes no longer drift.
       const position=steady ? 0 : elapsed;
@@ -520,8 +570,6 @@ import {backgroundClock} from './motion.js';
         const t=position*layer.speed,light=elapsed*layer.speed;
         for(const current of layer.streams)stream(layer,current,t,ink,light);
       }
-      gpu?.end();
-      trial?.record(started);
     }
     resize();
     function crests(bounds){
@@ -529,7 +577,7 @@ import {backgroundClock} from './motion.js';
         x:bounds.left+c.crestX,y:bounds.top+c.crestY,color:'var('+layer.ink+')',sheet,row,cell
       })));
     }
-    return {resize,palette,crests,advance(seconds){elapsed+=seconds;paint();}};
+    return {resize,palette,crests,dispose,advance(seconds){elapsed+=seconds;paint();}};
   }
 
   const host=$('.ocean');
@@ -678,6 +726,7 @@ import {backgroundClock} from './motion.js';
     const style=motion==='off'?'off':ocean;
     if(host.dataset.rendered===style)return;
     host.dataset.rendered=style;
+    scene?.dispose();
     scene=null;
     host.replaceChildren();
     if(style==='particles')particles(host);

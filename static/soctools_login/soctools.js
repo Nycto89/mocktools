@@ -8,7 +8,7 @@ const tau=2*PI, rad=PI/180, spin=1.5;
 
 // The renderer only needs canvas surfaces and camera state. The local
 // comparison can run exactly the same drawing code on an OffscreenCanvas.
-export function createGlobePainter(canvas,makeCanvas,seed,routeRandom=Math.random){
+export function createGlobePainter(canvas,makeCanvas,seed,routeRandom=Math.random,landPattern){
   const ctx=canvas.getContext('2d');
   if(!ctx)return null;
   const countries = data.world.objects.features;
@@ -22,7 +22,7 @@ export function createGlobePainter(canvas,makeCanvas,seed,routeRandom=Math.rando
   // stay on the foreground canvas and use the current rotation every frame.
   const atlas=makeCanvas();
   const map=atlas.getContext('2d');
-  let mapLon,mapLat,mapWire,nextLand;
+  let mapLon,mapLat,mapWire,nextLand,texture;
   let s1,c1,s2,c2;
   const random=()=>(seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296;
   const network=createNetwork(data,d3,land,routeRandom);
@@ -75,7 +75,10 @@ export function createGlobePainter(canvas,makeCanvas,seed,routeRandom=Math.rando
       map.strokeStyle=stroke;map.lineWidth=weight;map.stroke(nextLand.path);
       return;
     }
-    map.beginPath();obj(map,cx,cy,radius,lon,lat);
+    // In Flow the faint grid stays aligned with the viewing angle. The
+    // coast, borders, sites, routes and Wireframe always turn together.
+    const fixedGrid=texture&&!wire&&obj===mesh;
+    map.beginPath();obj(map,cx,cy,radius,fixedGrid?0:lon,lat);
     if(fill){map.fillStyle=fill;map.fill();}
     map.strokeStyle=stroke;map.lineWidth=weight;map.stroke();
   }
@@ -108,7 +111,7 @@ export function createGlobePainter(canvas,makeCanvas,seed,routeRandom=Math.rando
       map.strokeStyle='#cbe2ff66';map.lineWidth=.55;map.stroke();
       geo(coast,'#d7ecff',1,'#a6bcd514');geo(boundaries,'#92abca99',.5);
     }else{
-      geo(coast,'#a0c9ff62',.7,'#689fea16');geo(boundaries,'#d1d1ef26',.55);
+      geo(coast,'#a0c9ff62',.7,texture||'#689fea16');geo(boundaries,'#d1d1ef26',.55);
       paintDots();
     }
     const rim=map.createRadialGradient(cx,cy,radius*.5,cx,cy,radius);
@@ -147,7 +150,7 @@ export function createGlobePainter(canvas,makeCanvas,seed,routeRandom=Math.rando
   }
   function paintDots(){
     lengths.fill(0);
-    projectDots(0,lightsStart);
+    if(!texture)projectDots(0,lightsStart);
     fieldEnds.set(lengths);
     projectDots(lightsStart,dots.length);
     // One fill per color for the background. Keep separate fills for the
@@ -170,7 +173,9 @@ export function createGlobePainter(canvas,makeCanvas,seed,routeRandom=Math.rando
     const shift=cameraShift(mapLon,mapLat);
     const threshold=min(.55,1/dpr);
     const turn=spin/backgroundFps;
-    if(wire!==mapWire||shift>=threshold||((drag||paused)&&shift>0)){
+    // High-contrast grid lines visibly step if they share the dot layer's
+    // subpixel cache threshold. Repaint every turn, reuse a stationary grid.
+    if(wire!==mapWire||shift>=threshold||((wire||drag||paused)&&shift>0)){
       paintMap();
       nextLand=null;
     }else if(spinning && !nextLand && shift+turn*radius*rad>=threshold){
@@ -277,6 +282,8 @@ export function createGlobePainter(canvas,makeCanvas,seed,routeRandom=Math.rando
         surface.width=Math.round(width*dpr);surface.height=Math.round(height*dpr);
         layer.setTransform(surface.width/width,0,0,surface.height/height,0,0);
       }
+      // Only the isolated Flow trial supplies a fixed dot texture.
+      texture=landPattern?.(map,cx,cy,radius,tones);
       mapWire=undefined;nextLand=null;
     }
     s1=sin(lon*rad);c1=cos(lon*rad);

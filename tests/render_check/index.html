@@ -34,7 +34,7 @@
     </ol>
     <aside>
       <h2>Still seeing lag or blocky text?</h2>
-      <p>Choose <strong>Remote comparison</strong> to try the controls yourself. Compare the original animations with moving highlights on a steady background and a still image. Repeat on the same computer in person and remotely.</p>
+      <p>Choose <strong>Remote comparison</strong> to try the controls yourself. Compare Original and Flow while the globe rotates. Then use Steady and Still to check how the detail changes when motion settles.</p>
       <p>Choose <strong>Compare renderers</strong> for a 25-second trial. Watch the globe on the main thread and in a worker. Compare Binary in Canvas and WebGL2, then look at the larger letters. Your preferences stay unchanged.</p>
     </aside>
   </section>
@@ -67,7 +67,7 @@
       <summary>How to compare the renderers</summary>
       <p>Look for steady <strong>Draws/s</strong> near 30 and few gaps over 50 ms. <strong>P95 spacing</strong> shows how far apart 95% of drawing updates were. At 30 FPS, evenly spaced updates are about 33 ms apart.</p>
       <p><strong>P95 main</strong> measures time spent issuing the drawing work on the main thread. For the worker this is just the dispatch. <strong>P95 return</strong> includes the wait for the worker to reply. Neither measures GPU completion or remote video delivery.</p>
-      <p>Compare the first two Binary rows for timing and the last for legibility. If larger characters look clearer, spacing and size may help even on the original renderer. Unavailable means the trial could not run. The site continues to use Canvas.</p>
+      <p>Compare the first two Binary rows for timing and the last for legibility. Unavailable means the trial could not run. The globe uses Canvas. Binary uses WebGL2 when available and switches to Larger on Canvas if needed.</p>
     </details>
     <details id="standardGuide" open>
       <summary>How to read these numbers</summary>

@@ -6,7 +6,7 @@
   const hint=document.getElementById('hint')
   const screens=document.querySelectorAll('[data-screen]')
   const views=document.querySelectorAll('[data-view]')
-  let screen='login', view=matchMedia('(prefers-reduced-motion: reduce)').matches?'still':'canvas'
+  let screen='login', view=matchMedia('(prefers-reduced-motion: reduce)').matches?'still':'original'
   let current, timer
 
   function show(){
@@ -15,9 +15,18 @@
     const globe=screen==='login'
     for(const button of screens)button.setAttribute('aria-pressed',button.dataset.screen===screen)
     for(const button of views)button.setAttribute('aria-pressed',button.dataset.view===view)
-    hint.textContent=globe
-      ? 'Drag and release the globe. In Steady, only the packets and routes move on their own.'
-      : 'Search for “prettify” and press Enter. In Steady, light moves along fixed waves.'
+    const hints=globe ? {
+      original:'Drag the globe or use the arrow keys. Watch the moving land and packets.',
+      flow:'The coastlines rotate over a fixed pattern of dots. Drag to turn the globe.',
+      steady:'Only the packets and routes move on their own. Drag to turn the globe.',
+      still:'The globe is paused. Drag to compare fine detail after the map settles.'
+    } : {
+      original:'Search for “prettify” and press Enter to try the tool animation.',
+      flow:'Waves of light travel through larger, stationary digits.',
+      steady:'The wave shapes hold still while the highlights move.',
+      still:'Check individual digits and try opening a tool without animation.'
+    }
+    hint.textContent=hints[view]
     notice.textContent='Loading sample…'
     const frame=current=document.createElement('iframe')
     frame.setAttribute('aria-busy','true')
@@ -35,6 +44,18 @@
       if(!doc || win.atlasRenderTrial?.mode!==view || win.atlasRenderTrial.failed ||
          !doc.querySelector(globe?'#network-globe.drawn':'.ocean canvas'))return failed()
 
+      if(!globe){
+        const host=doc.querySelector('.ocean')
+        function label(){
+          const engine=host.querySelector('canvas')?.dataset.renderer
+          hint.textContent=(engine==='webgl2'?'WebGL2':'Larger Canvas')+' · '+hints[view]
+        }
+        label()
+        const observer=new win.MutationObserver(label)
+        observer.observe(host,{childList:true})
+        win.addEventListener('pagehide',()=>observer.disconnect(),{once:true})
+      }
+
       // The fixture server supplies no account, app navigation or write endpoints.
       // Leave the globe, search, paging, filters and modal tools interactive.
       for(const item of doc.querySelectorAll('.mast,.foot,.pin,a:not(.soc-signin)'))item.inert=true
@@ -48,7 +69,7 @@
         const motion=doc.querySelector('[data-motion]')
         if(motion.getAttribute('aria-label')==='Pause animation')motion.click()
         motion.disabled=true
-        motion.title='Select Original or Steady to play'
+        motion.title='Choose a moving view to play'
       }
       notice.textContent=''
       frame.removeAttribute('aria-busy')

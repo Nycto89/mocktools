@@ -18,7 +18,8 @@ if (!/^http:\/\/127\.0\.0\.1:\d+\/?$/.test(baseURL)) throw Error('Use the loopba
     page.setDefaultTimeout(4500)
     // Query strings on the ordinary fixtures cannot turn on the trials.
     await page.goto('/tools/?renderer=webgl&motion=live&ocean=binary')
-    assert.ok(await page.locator('.ocean canvas').evaluate(c=>!window.atlasRenderTrial && !!c.getContext('2d')))
+    assert.ok(await page.locator('.ocean canvas').evaluate(c=>!window.atlasRenderTrial &&
+      (c.dataset.renderer==='webgl2' ? !!c.getContext('webgl2') : c.dataset.renderer==='large' && !!c.getContext('2d'))))
     await page.addInitScript(()=>{
       if (location.pathname==='/login/') HTMLCanvasElement.prototype.getContext=()=>null
     })

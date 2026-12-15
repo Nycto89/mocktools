@@ -11,10 +11,12 @@ async function measure(page, url, hz, steps = hz) {
   await page.waitForTimeout(100)
   return page.evaluate(({hz, steps}) => {
     const canvas = document.querySelector('#network-globe, .ocean canvas')
-    const ctx = canvas.getContext('2d')
-    const paint = ctx.clearRect
+    const gpu = canvas.dataset.renderer==='webgl2'
+    const ctx = canvas.getContext(gpu?'webgl2':'2d')
+    const key = gpu?'clear':'clearRect'
+    const paint = ctx[key]
     const draws = []
-    ctx.clearRect = function(...args) {
+    ctx[key] = function(...args) {
       draws.push(window.testTime)
       return paint.apply(this, args)
     }
@@ -57,10 +59,12 @@ async function measure(page, url, hz, steps = hz) {
       }
       const lifecycle = await page.evaluate(() => {
         const canvas = document.querySelector('#network-globe, .ocean canvas')
-        const ctx = canvas.getContext('2d')
-        const draw = ctx.clearRect
+        const gpu = canvas.dataset.renderer==='webgl2'
+        const ctx = canvas.getContext(gpu?'webgl2':'2d')
+        const key = gpu?'clear':'clearRect'
+        const draw = ctx[key]
         let n = 0
-        ctx.clearRect = function(...args) { n++; return draw.apply(this,args) }
+        ctx[key] = function(...args) { n++; return draw.apply(this,args) }
         function hidden(value) {
           Object.defineProperty(document,'hidden',{configurable:true,value})
           document.dispatchEvent(new Event('visibilitychange'))
@@ -79,6 +83,33 @@ async function measure(page, url, hz, steps = hz) {
       check(lifecycle.sleeping === 0 && lifecycle.resumed >= 1 && lifecycle.afterDelay === 1,
         scene+' must sleep, resume and skip missed updates without a burst '+JSON.stringify(lifecycle))
     }
+
+    // Count changes to the actual mesh. Foreground packets can mask a
+    // stationary grid if we count only clears of the visible canvas.
+    await page.goto('/')
+    const wire=await page.evaluate(()=>{
+      document.querySelector('[data-wire]').click()
+      window.stepFrame(0)
+      const globe=document.getElementById('network-globe')
+      const proto=CanvasRenderingContext2D.prototype
+      const clear=proto.clearRect
+      let surface=0,frames=0
+      proto.clearRect=function(...args){
+        if(this.canvas===globe)frames++
+        else surface++
+        return clear.apply(this,args)
+      }
+      for(let n=1;n<=30;n++)window.stepFrame(n*1000/30)
+      const spin={frames,surface}
+      globe.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}))
+      window.stepFrame(31*1000/30)
+      surface=frames=0
+      for(let n=32;n<=61;n++)window.stepFrame(n*1000/30)
+      proto.clearRect=clear
+      return {spin,hold:{frames,surface}}
+    })
+    check(wire.spin.frames===30 && wire.spin.surface===30 && wire.hold.frames===30 && wire.hold.surface===0,
+      'Wireframe must move on every turn and cache a held grid '+JSON.stringify(wire))
 
     // Compare the prepared coast with D3 independently of browser timing,
     // dots and illumination. Allow small differences along antialiased edges.
@@ -170,9 +201,18 @@ async function measure(page, url, hz, steps = hz) {
       'Group the field of dots and draw overlapping city lights individually '+JSON.stringify(held))
 
     await measure(page,'/dashboard/?ocean=binary&motion=still',60)
-    const still = await page.evaluate(() => {
+    const still = await page.evaluate(async () => {
       const canvas = document.querySelector('.ocean canvas')
-      const ctx = canvas.getContext('2d')
+      // Trigger one palette refresh and sample before the compositor clears
+      // the WebGL back buffer. The production renderer never reads pixels.
+      const root=document.documentElement
+      root.setAttribute('data-theme',root.dataset.theme)
+      await Promise.resolve()
+      const buffer=document.createElement('canvas')
+      buffer.width=canvas.width
+      buffer.height=canvas.height
+      const ctx=buffer.getContext('2d')
+      ctx.drawImage(canvas,0,0)
       const rgba = ctx.getImageData(0,0,canvas.width,canvas.height).data
       let heights=[]
       // Isolate bright crest characters from faint trails using their alpha.
