@@ -2,6 +2,27 @@
 
 15 December 2026 · Local study of MockTools revision `4ead7b4f3b77234c7414259c17352acd7589a3a1`
 
+## Office cities
+
+The current login, both profiler builds and the offline comparison share [114 city centers with public sources](../../soctools_login/corporate-cities.json). The previous 366 markers generated 3,305 decorative lights. The new set generates 1,087 after the land mask. All three detail levels retain those lights. Full detail still uses 22,241 land dots.
+
+Use [Citi Careers](https://jobs.citi.com/search-jobs) to find candidates. The list follows vacancies and includes retail roles. Keep a city when another public source documents an office, headquarters, campus, technology hub or operations center there. For example, [employee facilities](https://www.citibenefits.com/Well-Being/Fitness-Centers) support Irving and [Citi Poland](https://www.citigroup.com/global/about-us/global-presence/poland) identifies the Olsztyn center. A branch listing or a job alone is insufficient. Public records span several years. This sample illustrates the design and cannot establish current occupancy or complete coverage.
+
+Use one approximate city center per entry. Keep addresses, internal records and employee details out of the register. The simulation draws 12 blue routes between cities and 12 red routes from land to cities, with regional coverage for Europe and Asia. The site loads bundled geography only. Source links stay in the documentation.
+
+To revise the selection, edit the register and run the following from the checkout root.
+
+```powershell
+node tests/sync_globe_cities.cjs
+node --test tests/globe.test.mjs
+```
+
+Run the [renderer checks](../../../tests/render_audit/README.md) and review any change to the expected light count in `tests/render_audit/field.json`. Compare the opening, Europe and Asia angles at the same size and speed. Check the image through the remote client as well as on the workstation.
+
+**Local comparison.** Four paired four-second Chrome runs used the candidate login at 2560 × 1271 and 1× scale. The mean time to submit a draw fell from 1.68 to 1.52 ms. Both sets averaged about 30 draws per second. The new set had one interval over 50 ms. Separate 60-transition samples at each of the four starting views averaged 46,440 changed pixels per frame before and 47,178 after. The opening view improved while other routes covered more of the screen. The sample shows a small saving in browser work and no consistent reduction in moving pixels. Remote delivery remains unmeasured.
+
+**Historical measurements.** The study tables and saved results below use 366 cities. Use revision [ba77307](https://github.com/Nycto89/mocktools/commit/ba77307544f64167c00a7153b269412801073fb4) to replay that workload. Both current profiler builds use the smaller set so a renderer comparison keeps the geography constant.
+
 ## Run the comparison
 
 **Start with the candidate.** Use the [preview Python environment](../../../README.md#run-the-preview) from the root of the clone. Stop an older profiler first. Run the following with that environment active.
@@ -119,7 +140,7 @@ A changed pixel has at least one RGB channel that differs by 8 or more on a 0–
 | Omit trails | 10,429 | 387 |
 | Omit bright crests | 10,069 | 603 |
 
-These are [60 transitions on the canvas alone](results/layers-2560.jsonl). Removing decorative lights saves about 6% of the changed pixels while touching the same number of tiles. Site markers hide a small amount of motion under them. Removing them can even increase the count. This is why cutting sites is a poor trade.
+These are [60 transitions on the canvas alone](results/layers-2560.jsonl). Removing decorative lights saves about 6% of the changed pixels while touching the same number of tiles. Site markers hide a small amount of motion under them. Removing them can even increase the count. The office review improves which cities the illustration represents. Changes in remote image quality need a separate visual check.
 
 ### Composed page and encoding cross-check
 

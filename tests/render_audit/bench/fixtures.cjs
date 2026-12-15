@@ -1,5 +1,5 @@
 // Reconstruct the old offline page in memory. Offsets are UTF-8 bytes with LF
-// line endings. Both hashes pin the 4ead7b4 comparison even in a shallow clone.
+// line endings. Pin the renderer versions independently of the shared map.
 const {readFileSync}=require('node:fs')
 const {join}=require('node:path')
 const {createHash}=require('node:crypto')
@@ -28,13 +28,21 @@ function earlier(bytes,edits){
   }
   return Buffer.concat([...parts,bytes.subarray(start)])
 }
+const geography=load(root,'static/soctools_login/geography.js').toString('utf8').trim().replace(/^export default /,'const data=')
+const placeholder='const data={};'
 for(const [name,entry] of Object.entries(files)){
   const detail=name===page
-  const source=load(detail?root:candidate,name)
+  let source=load(detail?root:candidate,name)
+  if(detail){
+    const html=source.toString('utf8')
+    assert.ok(html.includes(geography),'Run node tests/sync_globe_cities.cjs to update the comparison')
+    source=Buffer.from(html.replace(geography,placeholder))
+  }
+  const restore=text=>detail?text.replace(placeholder,()=>geography):text
   const baseline=detail?earlier(source,entry.edits):load(root,name)
   app.set(name,{
-    baseline:verify(baseline,entry.baseHash,name),
-    candidate:verify(source,entry.sourceHash,name)
+    baseline:restore(verify(baseline,entry.baseHash,name)),
+    candidate:restore(verify(source,entry.sourceHash,name))
   })
 }
 const detail=app.get(page)

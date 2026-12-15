@@ -90,7 +90,8 @@ async function pageFor(browser,mode){
  if(mode.startsWith('three')){
    if(!real)await page.evaluate(()=>window.advance(0))
    meta.lib=await page.evaluate(()=>[window.libVersion,window.libCalls,window.labCount])
-   assert.deepEqual(meta.lib,['187',1,mode==='threeFast'?25546:22241])
+   const {land,lights}=require('../field.json')
+   assert.deepEqual(meta.lib,['187',1,mode==='threeFast'?land+lights:land])
  }
  assert.deepEqual(errs,[])
  return {page,meta,errs}

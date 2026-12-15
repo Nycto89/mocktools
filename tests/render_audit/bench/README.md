@@ -31,7 +31,7 @@ Use widths 960, 1440, 1920, 2560 or 3440. Heights are 980 at 960, 900 at 1440 an
 | `detail`, `detailwave` | Previous standalone globe and ocean. |
 | `candidate`, `candidatewave` | Revised standalone globe and ocean. Append `50` to any standalone mode to select C. |
 
-The harness intercepts the differing modules in Playwright. The original scripts, [candidate scripts](../candidate/) and a [small text delta](baseline.json) reproduce the 4ead7b4 comparison in a shallow clone. [Fixture checks](fixtures.cjs) verify the original and revised contents with SHA-256 after CRLF normalization. A mismatch means the current files and the frozen study differ. Use the unmodified audit revision to reproduce it.
+The harness intercepts the differing modules in Playwright. The original scripts, [candidate scripts](../candidate/) and a [small text delta](baseline.json) compare both renderers in a shallow clone. [Fixture checks](fixtures.cjs) confirm that the offline map matches the preview, replace it with a placeholder for both SHA-256 checks after CRLF normalization, then restore the same map to both versions. The [office city selection](../../../docs/handoff/rendering/README.md#office-cities) applies to both sides. Use revision `ba77307` for the archived 366-city workload.
 
 ## Reading results
 

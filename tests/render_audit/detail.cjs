@@ -48,7 +48,7 @@ try{
  assert.equal(init[0],'22,241')
  assert.equal(init[5],!!width)
  assert.equal(init[2],width||1280)
- assert.equal(init[1],'366')
+ assert.equal(init[1],String(require('../../docs/soctools_login/corporate-cities.json').length))
  await page.locator('[data-motion]').click()
  await page.keyboard.press('b');assert.equal((await check())[0],'16,716')
  await page.keyboard.press('c');assert.equal((await check())[0],'11,144')

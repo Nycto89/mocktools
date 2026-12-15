@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import data from '../static/soctools_login/geography.js';
 import geo from '../static/soctools_login/vendor/d3-7.9.0.min.js';
 import topo from '../static/soctools_login/vendor/topojson-client-3.1.0.min.js';
@@ -11,6 +12,25 @@ function simulation(seed){
   return createNetwork(data,geo,land,random);
 }
 const sites = new Set(data.siteCities.map(name => data.cities[name]));
+
+test('login and offline comparison use exactly the reviewed office city centers',()=>{
+  const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
+  const offices=JSON.parse(read('../docs/soctools_login/corporate-cities.json'));
+  assert.equal(data.siteCities.length,offices.length);
+  assert.deepEqual(data.siteCities,offices.map(row=>row.city));
+  assert.deepEqual(data.cities,Object.fromEntries(offices.map(row=>[row.city,row.center])));
+  for(const {city,country,type,url,evidence} of offices){
+    assert.match(country,/^[A-Z]{2}$/,city);
+    assert.ok(['headquarters','campus','office','services','technology'].includes(type),city);
+    const source=new URL(url);
+    assert.equal(source.protocol,'https:',city);
+    assert.doesNotMatch(source.hostname,/(^|\.)(jobs|careers)\./i,city);
+    assert.ok(evidence.trim(),city);
+  }
+  const inline=read('render_check/detail.html').match(/^const data=(\{.+\});\r?$/m);
+  assert.ok(inline,'standalone page needs bundled geography');
+  assert.deepEqual(JSON.parse(inline[1]),data);
+});
 
 test('sampling new inbound routes does not scan every coastline',()=>{
   let seed=318,checked=0;
@@ -67,7 +87,7 @@ test('all example cities have an unlabeled marker and unique coordinates',()=>{
   assert.equal(new Set(data.siteCities).size,network.sites.length);
   assert.equal(new Set(network.sites.map(s=>s.coord.join(','))).size,network.sites.length);
   assert.equal(network.labels,undefined);
-  for(const name of ['New York','Irving','London','Budapest','Singapore','Mississauga','Heredia','Nairobi','São Paulo']){
+  for(const name of ['New York','Irving','London','Budapest','Singapore','Olsztyn','Mississauga','Heredia','Nairobi','São Paulo']){
     assert.ok(data.siteCities.includes(name),name);
   }
   for(const {name,coord} of network.sites){

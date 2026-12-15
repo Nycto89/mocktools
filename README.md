@@ -60,7 +60,7 @@ Open [Rendering check](http://127.0.0.1:8765/) and confirm **Candidate**. Use **
 
 **[Globe and Binary ocean detail comparison](tests/render_check/detail.html)** runs offline. Open `tests/render_check/detail.html` from your local checkout in a desktop browser. No server or installation is required.
 
-Both profiler builds also link to this same experiment under [Detail & speed](http://127.0.0.1:8765/detail/). Choose **Globe** or **Binary ocean**. Start at **A** and press **S** to compare normal and half speed. Press **S** again before comparing **A** for 100%, **B** for 75% or **C** for 50%. The globe changes land density and retains all 366 sites and their decorative lights. The ocean changes trail length across all four waves. These controls only affect the comparison page.
+Both profiler builds also link to this same experiment under [Detail & speed](http://127.0.0.1:8765/detail/). Choose **Globe** or **Binary ocean**. Start at **A** and press **S** to compare normal and half speed. Press **S** again before comparing **A** for 100%, **B** for 75% or **C** for 50%. The globe changes land density and retains all [114 office cities](docs/handoff/rendering/README.md#office-cities) and their decorative lights. The ocean changes trail length across all four waves. These controls only affect the comparison page.
 
 Restart the profiler after updating the checkout. It runs on loopback independently of the regular preview.
 

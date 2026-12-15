@@ -183,7 +183,8 @@ async function measure(page, url, hz, steps = hz) {
       const proto = CanvasRenderingContext2D.prototype
       const fill = proto.fillRect, rect = proto.rect
       let fills = 0, grouped = 0
-      proto.fillRect = function(...args) { fills++; return fill.apply(this,args) }
+      // Count the offscreen terrain layer separately from moving packets.
+      proto.fillRect = function(...args) { if(this.canvas!==canvas) fills++; return fill.apply(this,args) }
       proto.rect = function(...args) { grouped++; return rect.apply(this,args) }
       canvas.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}))
       window.stepFrame(1034)
@@ -195,7 +196,7 @@ async function measure(page, url, hz, steps = hz) {
       proto.rect = rect
       return {rotated,batched,held:fills,regrouped:grouped,changed:before!==canvas.toDataURL()}
     })
-    check(held.changed && held.rotated > 1000 && held.held < held.rotated,
+    check(held.changed && held.rotated > require('../docs/soctools_login/corporate-cities.json').length && held.held === 0,
       'Replay the cached terrain while packets keep moving '+JSON.stringify(held))
     check(held.batched>held.rotated*3 && !held.regrouped,
       'Group the field of dots and draw overlapping city lights individually '+JSON.stringify(held))
