@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#060d1b">
+<link rel="icon" href="data:,">
+<title>Oryn performance check</title>
+<style>
+  :root {
+    color-scheme:dark; --line:#263851; --mint:#78e3d2; --soft:#b0c1d6;
+    --opening:clamp(218px,36vh,420px); --compact:clamp(76px,15vh,152px);
+    font:15px/1.45 system-ui,"Segoe UI",sans-serif;
+    color:#f4f7fd; background:#060d1b; font-variant-numeric:tabular-nums;
+  }
+  * {box-sizing:border-box}
+  html {overflow-y:scroll}
+  body,h1,p {margin:0}
+  .wrap {width:min(1040px,92%);margin:auto}
+  header,.controls,.summary {display:flex;gap:12px;align-items:center;justify-content:space-between}
+  header {padding:clamp(16px,3vh,36px) 0 12px;flex-wrap:wrap}
+  h1 {font-size:clamp(22px,2.6vw,31px);letter-spacing:-.045em;font-weight:600}
+  p,#details {color:var(--soft);font-size:14px}
+  .controls {gap:9px}
+  button {min-height:44px;border:1px solid #455b75;border-radius:24px;background:#10203a;
+    color:inherit;font:600 14px system-ui,sans-serif;padding:0 19px;cursor:pointer}
+  button:enabled:hover {filter:brightness(1.17)}
+  button:disabled {opacity:.55;cursor:default}
+  button:focus-visible,textarea:focus-visible {outline:2px solid var(--mint);outline-offset:4px}
+  #run {background:#9acfff;color:#071c37;border-color:transparent;min-width:126px}
+  #run.running {background:#f7c797}
+  .stage {display:grid;align-items:center;height:var(--opening);
+    background:radial-gradient(ellipse at center,#102b515e,transparent 72%)}
+  oryn-mark {display:block;width:100%;height:var(--opening);--oryn-size:calc(var(--opening) * 1.04)}
+  oryn-mark.compact {height:var(--compact);--oryn-size:calc(var(--compact) * 1.12)}
+  .summary {min-height:48px;padding:10px 0;flex-wrap:wrap;gap:4px 12px}
+  #status {font-weight:550;color:var(--mint)}
+  table {width:100%;border-collapse:collapse;text-align:right;font-size:15px}
+  tr {border-bottom:1px solid var(--line)}
+  thead {background:#0e1c30}
+  th,td {padding:12px 10px;font-weight:500}
+  th:first-child {text-align:left}
+  thead th,td::before {font-size:13px;color:var(--soft)}
+  tr.current {background:#0c2330;color:var(--mint)}
+  footer {padding:18px 0 28px}
+  footer p+p {margin-top:7px}
+  textarea {resize:vertical;width:100%;margin-top:10px;border:1px solid var(--line);padding:8px}
+  @media(max-width:760px) {
+    :root {--opening:clamp(186px,33vh,310px);--compact:clamp(66px,12vh,108px)}
+    oryn-mark {--oryn-size:min(70vw,calc(var(--opening) * 1.02))}
+    .wrap {width:90%}
+    .controls {flex-wrap:wrap}
+    .summary {display:grid}
+    thead {position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+    table,tbody {display:block}
+    tbody tr {display:grid;grid-template-columns:repeat(4,1fr);text-align:left;padding:10px 0}
+    tbody th {grid-column:1/-1;padding:0 0 4px}
+    td {padding:4px 0}
+    td::before {content:attr(data-label);display:block;font-size:12px}
+  }
+  @media(max-width:530px) {
+    :root {--opening:clamp(178px,31vh,292px)}
+    oryn-mark {--oryn-size:min(66vw,calc(var(--opening) * 1.015))}
+  }
+  @media(max-height:620px) {
+    :root {--opening:150px;--compact:57px}
+  }
+  @media(max-width:460px) {
+    .controls {width:100%}
+    button {flex:auto;padding:0 12px}
+    tbody tr {grid-template-columns:repeat(3,1fr)}
+    td,td::before {font-size:13px}
+  }
+  @media(max-height:450px) {
+    header {padding:5px 0}
+    .stage {margin-top:4px}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="wrap">
+    <h1>Oryn performance check</h1>
+    <div class="controls">
+      <button id="run" type="button">Start check</button>
+      <button id="copy" type="button" disabled>Copy results</button>
+    </div>
+  </header>
+  <p id="guide" class="wrap">Keep the animation in view and the window at the same size for about 16 seconds.</p>
+  <div class="stage">
+    <oryn-mark ocean theme="dark" state="idle" paused aria-hidden="true"></oryn-mark>
+  </div>
+  <div class="wrap">
+    <div class="summary">
+      <span id="status" role="status">Ready</span>
+      <span id="details"></span>
+    </div>
+    <table aria-label="Oryn rendering measurements">
+      <thead><tr>
+        <th scope="col">Scene</th><th scope="col">Draws</th><th scope="col">Draws/s</th>
+        <th scope="col">Mean ms</th><th scope="col">P95 ms</th>
+        <th scope="col">Draw gaps</th><th scope="col">Browser Hz</th><th scope="col">Browser gaps</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    <textarea hidden readonly rows="7" aria-label="Results to copy manually"></textarea>
+    <footer>
+      <p>Each moving scene warms up for 0.9 seconds and runs for 4 seconds. Replying uses the built-in pulse. The 1-second pause should show zero draws.</p>
+      <p>Mean and P95 measure time spent in each draw call. Browser Hz counts animation callbacks per second. Both gap counts cover intervals over 50 ms. Remote display and network delays are outside this check.</p>
+    </footer>
+  </div>
+</main>
+<script src="./oryn.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = selector => document.querySelector(selector);
+  const mark = $('oryn-mark'), run = $('#run'), copy = $('#copy');
+  const status = $('#status'), details = $('#details'), manual = $('textarea');
+  if (typeof mark._render !== 'function') {
+    status.textContent = 'Place this file beside the matching oryn.js and reload.';
+    run.disabled = true;
+    return;
+  }
+  if (mark.reduced) $('#guide').textContent += ' Starting the check temporarily enables motion.';
+  const scenes = ['Opening', 'Chat header', 'Replying', 'Paused'];
+  const labels = Array.from(document.querySelectorAll('thead th'), th => th.textContent);
+  const rows = scenes.map(name => {
+    const row = $('tbody').insertRow();
+    const th = document.createElement('th');
+    th.scope = 'row';
+    th.textContent = name;
+    row.append(th);
+    for (const label of labels.slice(1)) {
+      const cell = row.insertCell();
+      cell.dataset.label = label;
+      cell.textContent = '—';
+    }
+    return row;
+  });
+  const viewport = () => [innerWidth, innerHeight, devicePixelRatio].join('/');
+  const renderer = () => mark.shadowRoot.querySelector('[data-renderer]')?.dataset.renderer === 'webgl2' ? 'WebGL2 ocean' : 'Canvas ocean';
+  function describe() {
+    return innerWidth + ' × ' + innerHeight + ' px · DPR ' + devicePixelRatio + ' · ' + renderer();
+  }
+  details.textContent = describe();
+  const render = mark._render;
+  let active = false, frame = 0, sample = null, scene = 0, start, bounds, results;
+  function timedRender(...args) {
+    const s = sample;
+    if (!s) return render.apply(this, args);
+    const now = performance.now();
+    const value = render.apply(this, args);
+    s.cost.push(performance.now() - now);
+    if (s.lastDraw !== null && now - s.lastDraw > 50) s.drawGaps++;
+    s.lastDraw = now;
+    return value;
+  }
+  function finish(message, complete = false) {
+    active = false;
+    cancelAnimationFrame(frame);
+    sample = null;
+    mark._render = render;
+    mark.paused = true;
+    mark.removeAttribute('motion');
+    mark.state = 'idle';
+    mark.classList.remove('compact');
+    rows.forEach(row => row.classList.remove('current'));
+    run.textContent = 'Start check';
+    run.classList.remove('running');
+    copy.disabled = !complete;
+    status.textContent = message;
+  }
+  function setup(index) {
+    scene = index;
+    sample = null;
+    rows[scene].classList.add('current');
+    mark.classList.toggle('compact', scene !== 0);
+    mark.paused = scene === 3;
+    mark.state = scene === 2 ? 'replying' : 'idle';
+    start = performance.now();
+    status.textContent = (scene + 1) + ' of 4 · ' + scenes[scene];
+    frame = requestAnimationFrame(tick);
+  }
+  function record(s, duration) {
+    const costs = s.cost.sort((a, b) => a - b), n = costs.length;
+    const mean = n ? (costs.reduce((a, b) => a + b, 0) / n).toFixed(2) : '—';
+    const p95 = n ? costs[Math.ceil(n * .95) - 1].toFixed(2) : '—';
+    const values = [n, (n * 1000 / duration).toFixed(1), mean, p95, s.drawGaps,
+      (s.callbacks * 1000 / duration).toFixed(1), s.callbackGaps];
+    values.forEach((value, i) => {rows[scene].cells[i + 1].textContent = value;});
+    rows[scene].classList.remove('current');
+    const size = mark.clientWidth + '×' + mark.clientHeight;
+    results.push([scenes[scene], ...values, size, renderer(), duration.toFixed(0)].join('\t'));
+  }
+  function tick(stamp) {
+    if (!active) return;
+    if (document.hidden || viewport() !== bounds) return finish('Check cancelled. Keep the tab visible at a fixed size.');
+    const now = performance.now();
+    if (!sample) {
+      // Allow observers and the final paused paint to settle outside the sample.
+      if (now - start >= (scene === 3 ? 100 : 900)) {
+        details.textContent = describe();
+        sample = {begin:now, cost:[], lastDraw:null, drawGaps:0, lastCallback:stamp, callbacks:0, callbackGaps:0};
+      }
+    } else {
+      sample.callbacks++;
+      if (stamp - sample.lastCallback > 50) sample.callbackGaps++;
+      sample.lastCallback = stamp;
+      const elapsed = now - sample.begin;
+      if (elapsed >= (scene === 3 ? 1000 : 4000)) {
+        record(sample, elapsed);
+        if (scene === 3) return finish('Check complete', true);
+        return setup(scene + 1);
+      }
+    }
+    frame = requestAnimationFrame(tick);
+  }
+  run.addEventListener('click', () => {
+    if (active) return finish('Check stopped');
+    if (document.hidden) return;
+    manual.hidden = true;
+    copy.disabled = true;
+    run.textContent = 'Stop check';
+    run.classList.add('running');
+    for (const row of rows) for (const cell of row.querySelectorAll('td')) cell.textContent = '—';
+    bounds = viewport();
+    results = ['Oryn · ' + describe(), 'Gaps over 50 ms. Draw cost measures synchronous calls only.',
+      [...labels, 'Size px', 'Renderer', 'Sample ms'].join('\t')];
+    active = true;
+    mark._render = timedRender;
+    mark.setAttribute('motion', 'play');
+    setup(0);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (active && document.hidden) finish('Check cancelled because the tab was hidden.');
+  });
+  window.addEventListener('resize', () => {
+    if (active) finish('Check cancelled because the window changed size.');
+    if (copy.disabled) details.textContent = describe();
+  });
+  new IntersectionObserver(entries => {
+    if (active && !entries.at(-1).isIntersecting) finish('Check cancelled. Keep the animation in view.');
+  }).observe(mark);
+  copy.addEventListener('click', async () => {
+    const text = results.join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      status.textContent = 'Results copied';
+    } catch {
+      manual.value = text;
+      manual.hidden = false;
+      manual.select();
+      status.textContent = 'Copy the selected text below.';
+    }
+  });
+})();
+</script>
+</body>
+</html>
