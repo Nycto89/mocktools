@@ -1,6 +1,10 @@
 # Oryn chat mark
 
-Open **Oryn.html** in a browser to try the chat. Type a message or select a sample prompt. The large opening mark folds into a compact header once a conversation starts. Select the mark to preview each state, switch the ocean on or off, and see both color themes. Press Escape to return to chat.
+**All data shown is fictional and for demonstration purposes only.**
+
+Open **Oryn.html** in a browser and choose **Overnight brief**. Follow the suggested questions to see how a threat analyst compares DNS activity with a software rollout and decides where to begin a hunt. You can also type a question or start with **Check the rollout** or **Plan a hunt**.
+
+The large opening mark folds into a compact header once a conversation starts. Select the mark to preview each state, switch the ocean on or off, and see both color themes. Press Escape to return to chat.
 
 The demo is silent. Select **Preview pulse** in the expanded view to see the original 7.5-second rhythm once. Select **Replying** to keep it looping. The glow expands on strong beats and settles between phrases. The demo and the component contain only brightness values for this effect. Neither includes recordings or a speech player.
 
@@ -12,11 +16,11 @@ All three MP4 files are silent. Download them for offline playback.
 
 | Video | Length | What it shows |
 | --- | ---: | --- |
-| [Oryn-Walkthrough.mp4](./Oryn-Walkthrough.mp4) | 41 s | An analyst opens Oryn from the SOCTools Case Queue, reviews the timeline for case 1042 and drafts a shift handoff. |
+| [Oryn-Walkthrough.mp4](./Oryn-Walkthrough.mp4) | 43 s | An analyst asks Oryn what changed overnight, tests a hunch about a rollout and plans a hunt. |
 | [Oryn-loop.mp4](./Oryn-loop.mp4) | 12 s | A seamless idle loop with the digital ocean. |
 | [Oryn-speaking.mp4](./Oryn-speaking.mp4) | 9.7 s | The glow following the rhythm of a reply, then settling back to idle. |
 
-The walkthrough uses a fictional case to illustrate the SOCTools workflow. Open **Oryn.html** for the standalone chat. It runs offline and never loads the videos.
+The walkthrough and chat use the same simulated DNS activity and deployment records. The standalone chat runs offline and never loads the videos.
 
 ## Embed in a chat header
 
