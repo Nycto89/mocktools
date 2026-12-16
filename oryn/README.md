@@ -4,6 +4,8 @@
 
 Open **Oryn.html** in a browser and choose **Overnight brief**. Follow the suggested questions to see how a threat analyst compares DNS activity with a software rollout and decides where to begin a hunt. You can also type a question or start with **Check the rollout** or **Plan a hunt**.
 
+Select **View 18 hostnames** to see which laptops looked up `cdn.valesync.example`. **Copy hostnames** puts one name per line on the clipboard. The rollout comparison identifies the three laptops outside the rollout directly in the chat.
+
 The large opening mark folds into a compact header once a conversation starts. Select the mark to preview each state, switch the ocean on or off, and see both color themes. Press Escape to return to chat.
 
 The demo is silent. Select **Preview pulse** in the expanded view to see the original 7.5-second rhythm once. Select **Replying** to keep it looping. The glow expands on strong beats and settles between phrases. The demo and the component contain only brightness values for this effect. Neither includes recordings or a speech player.
@@ -16,7 +18,7 @@ All three MP4 files are silent. Download them for offline playback.
 
 | Video | Length | What it shows |
 | --- | ---: | --- |
-| [Oryn-Walkthrough.mp4](./Oryn-Walkthrough.mp4) | 43 s | An analyst asks Oryn what changed overnight, tests a hunch about a rollout and plans a hunt. |
+| [Oryn-Walkthrough.mp4](./Oryn-Walkthrough.mp4) | 56 s | An analyst reviews a DNS lookup, opens the hostname list and asks Oryn about three laptops outside a software rollout. |
 | [Oryn-loop.mp4](./Oryn-loop.mp4) | 12 s | A seamless idle loop with the digital ocean. |
 | [Oryn-speaking.mp4](./Oryn-speaking.mp4) | 9.7 s | The glow following the rhythm of a reply, then settling back to idle. |
 
