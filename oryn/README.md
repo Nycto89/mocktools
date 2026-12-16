@@ -12,11 +12,11 @@ All three MP4 files are silent. Download them for offline playback.
 
 | Video | Length | What it shows |
 | --- | ---: | --- |
-| [Oryn-Walkthrough.mp4](./Oryn-Walkthrough.mp4) | 41 s | A close-up of Oryn’s globe, a sample chat, the reply pulse, theme switching and the pause control. |
+| [Oryn-Walkthrough.mp4](./Oryn-Walkthrough.mp4) | 41 s | An analyst opens Oryn from the SOCTools Case Queue, reviews the timeline for case 1042 and drafts a shift handoff. |
 | [Oryn-loop.mp4](./Oryn-loop.mp4) | 12 s | A seamless idle loop with the digital ocean. |
 | [Oryn-speaking.mp4](./Oryn-speaking.mp4) | 9.7 s | The glow following the rhythm of a reply, then settling back to idle. |
 
-Open **Oryn.html** to interact with the demo. The videos are optional and the page never loads them.
+The walkthrough uses a fictional case to illustrate the SOCTools workflow. Open **Oryn.html** for the standalone chat. It runs offline and never loads the videos.
 
 ## Embed in a chat header
 
