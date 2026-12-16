@@ -6,6 +6,18 @@ The demo is silent. Select **Preview pulse** in the expanded view to see the ori
 
 The preview runs offline. It uses local examples for Ask, Plan and Agent. It has no model connection, tool calls, account access or message storage. The SOCTools wordmark and Public Sans belong to the preview only. The font license is embedded in the HTML.
 
+## Watch the demo
+
+All three MP4 files are silent. Download them for offline playback.
+
+| Video | Length | What it shows |
+| --- | ---: | --- |
+| [Oryn-Walkthrough.mp4](./Oryn-Walkthrough.mp4) | 41 s | A close-up of Oryn’s globe, a sample chat, the reply pulse, theme switching and the pause control. |
+| [Oryn-loop.mp4](./Oryn-loop.mp4) | 12 s | A seamless idle loop with the digital ocean. |
+| [Oryn-speaking.mp4](./Oryn-speaking.mp4) | 9.7 s | The glow following the rhythm of a reply, then settling back to idle. |
+
+Open **Oryn.html** to interact with the demo. The videos are optional and the page never loads them.
+
 ## Embed in a chat header
 
 Copy **oryn.js** into your static assets and load it once. This is the only runtime file. The example chat, fonts, benchmark and alternate image formats are separate from the component. No packages or network calls are required. Keep the text name and the accessible status in your chat UI.
